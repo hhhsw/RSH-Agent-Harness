@@ -1,0 +1,5 @@
+{
+  "version": "1.0.0",
+  "requiredTools": ["read", "apply_patch"],
+  "optionalTools": ["mcp__rules__lookup", "shell"]
+}

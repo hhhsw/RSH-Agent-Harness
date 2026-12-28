@@ -1,0 +1,62 @@
+# 开发与调试
+
+[源码导读](README.md) · [系统架构](architecture.md) · [测试清单](testing/README.md)
+
+## 准备工作区
+
+推荐 Node.js 24.12.0 和 pnpm 10.30.3。先从仓库根目录执行下列命令。TypeScript 包使用项目引用，CLI 和评测工具读取构建后的模块。修改源码后先重新构建。
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm build
+node examples/minimal-agent/dist/index.js
+corepack pnpm rsh --help
+```
+
+最小示例用内存会话和脚本模型调用一次 echo 工具。检查终态与会话节点后，再尝试[科研演示](../README.md)。Node 的 SQLite 实验性提示不代表执行失败。若 Corepack 不可用，安装与根目录 `packageManager` 对应的 pnpm 并确认 Corepack 命令可用。
+
+## 选择接入层
+
+- **构建自己的宿主**。从 [AgentOptions](../packages/agent/src/config.ts) 了解 `workspace`、模型、`allowedTools` 和 `interaction`。先给最少工具权限。传入带 `complete` 方法的 ModelPort 可在无凭据条件下调试。会话用完后在 finally 中执行 `dispose()`。
+- **保留和恢复会话**。为 `storage: 'local'` 设置稳定的 sessionId 与独立的 storageDirectory。设置 `resumeOnly: true` 可防止用错误 ID 静默创建新会话。System B 另有作用域和存储目录，不能把会话记录当作已审核记忆。
+- **增加科研能力**。把输入校验和精确解析放入[科研模块](../packages/agent/src/research)，把跨回合验收放入[任务模块](../packages/agent/src/tasks)。在宿主注册工具和审批。新增命令只做参数解析、调用和展示。增加指标时明确单位、方向、可比条件、缺失处理和引用位置。
+- **接入 MCP 或定时操作**。先读[调度单测](../tests/agent/schedule.test.mjs)和[MCP 对照](../tests/mcp/schedule-mcp.test.mjs)。宿主提供时钟和执行回调，明确取消时哪些工作已提交。模型或外部材料不能代替用户授权。
+
+## 用自己的报告验证
+
+先按首页创建 `study`。读取样例并准备两个 UTF-8 文件。CLI 识别固定列名，支持的表格语法是 Markdown 的子集。每份报告只提供一条目标指标，保留明确的单位和实验条件。
+
+```markdown
+| Metric | Value | Unit | Dataset | Dataset Version | Split | Setting |
+| --- | --- | --- | --- | --- | --- | --- |
+| Accuracy | 80.1 | % | RSH-1 | 1 | holdout | single trial |
+```
+
+```sh
+corepack pnpm rsh report a --data-dir "$study"
+corepack pnpm rsh replace a --from ./a.md --data-dir "$study"
+corepack pnpm rsh replace b --from ./b.md --data-dir "$study"
+corepack pnpm rsh recheck --data-dir "$study" --approve
+```
+
+`report` 返回当前材料和摘要。向 `replace` 传入 `--expect SHA256` 可检查旧版本。默认 CLI 命令使用固定演示模型，比较由工具实际完成。启用在线模式时只在受信任进程中设置 [.env.example](../.env.example) 所列变量。CLI 从进程环境读取配置，不自动导入项目根目录的 .env。
+
+| 退出码 | 含义 | 排查方式 |
+|---|---|---|
+| 0 | 操作达到预期，包括已确认不可比 | 看检查原因和来源 |
+| 1 | 宿主错误或材料版本冲突 | 核对目录、数据租约、文件和摘要 |
+| 2 | 参数无效 | 运行 `rsh --help` |
+| 3 | 授权被拒绝 | 核对操作及材料，确认允许后再批准 |
+| 4 | 验收未通过或结果不完整 | 查看 `status` 和 `trace`，补齐缺失条件 |
+
+## 修改与提交
+
+1. 从对应模块的最小回归开始，记录输入、预期、观察和失败原因。测试使用合成材料和临时目录。
+2. 修改接口时检查依赖方向。运行 `corepack pnpm lint` 检查源码和包边界，执行 `corepack pnpm build`。例如修改表格解析后运行 `node --test tests/unit/research-reader.test.mjs`。
+3. 执行 `corepack pnpm check` 做完整回归。HTTP 和本地 MCP 测试需要回环网络或子进程。命令测试依赖平台进程组，推荐 Linux 或 macOS。
+4. 如果源码摘要变化导致历史对账失败，重跑对应实验并核对逐条差异。不要为消除失败直接手改评分或原始结果。治理 165 条矩阵另按[实验说明](testing/README.md)运行。
+5. 提交变更时给出验证环境与未测范围。保留最小反例，排除 .env、私有会话、数据库、模型原文与个人路径。
+
+## 技术调研与复用
+
+使用外部组件前核对维护来源、版本、许可、数据边界和验证方式。优先复用仓库里的公开接口。评测采用单独的预期与证据规则，不能让模型直接看到答案。新增依赖时更新锁文件。有关数据存储、故障恢复和迁移，见[长期记忆设计](memory.md)。

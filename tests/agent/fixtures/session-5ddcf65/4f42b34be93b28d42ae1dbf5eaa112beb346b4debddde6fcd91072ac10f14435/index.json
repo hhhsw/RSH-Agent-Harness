@@ -1,0 +1,1 @@
+{"version":1,"active":"main","branches":[{"branchId":"main","version":3,"headNodeId":"694e0e84-6cee-4cfb-93e1-d992be57a7c5"},{"branchId":"legacy-side","version":1,"headNodeId":"c938a7b9-de55-4692-9824-e679c43faaa6"}],"requests":[{"requestId":"legacy-root","head":{"branchId":"main","version":1,"headNodeId":"a21e870c-5601-4aed-b755-15d7a6fa25a6"}}]}

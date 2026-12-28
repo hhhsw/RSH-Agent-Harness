@@ -1,0 +1,4952 @@
+{
+  "suite": "rsh-research-workflow",
+  "driver": "offline scripted SDK ModelPort",
+  "environment": {
+    "node": "v24.12.0",
+    "sqlite": "3.50.4",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "sourceDigests": {
+    "workflow.mjs": "2f5a86e01f412db2dc0dc1bb8328a0805910a08369f70b00e059368bbd927a1e",
+    "workflow-fixtures.mjs": "b3559c60ae58e707a464be0cfda09b57944d60390b4eaaacd5dc655c97ee00d5",
+    "workflow-model.mjs": "1c209e6bbd439e30676733460aa03b634860af679d1dc80fbb51ca10a9468978",
+    "workflow-score.mjs": "7b4129fc20e9ba427ff0864d4ea6721c2a087ec83ce2cc6bb67b6e1209b08843",
+    "workflow-process.cjs": "cfbf403c2a172072ae7437526201ce85adf755988235d10e513601bd02a1be09",
+    "../packages/agent/dist/bootstrap.js": "7e5d3f2b9c9aa5060517c4b6d529e584ab8886acef2b481df9454c99d84d9ced",
+    "../packages/agent/dist/agent-session.js": "24e79fbf6a0c16605b9263f11dccd93dcf831555ef85401bd7a2a8044997bedb",
+    "../packages/tools/dist/index.js": "cfbf4215a17961e2151cf10cee8a1b2866562868bfd2852d2ae4e8628c75b5a9",
+    "../packages/tools/dist/search.js": "63c7502dfbf941fa5ecaddbc557849d4f307a2f288902d9188ffee1eff32c109",
+    "../packages/tools/dist/execution.js": "83b8294745dc90a55a487c4ed981934c732297732c599ef296689838ba11aaca",
+    "../packages/tools/dist/process-runner.js": "826d6ce228ddd35a28f136589a1457aefef627d2fac655a425641dd580dcfae2"
+  },
+  "summary": {
+    "total": 24,
+    "answer": 24,
+    "tools": 24,
+    "approval": 24,
+    "filesystem": 24,
+    "runtime": 24,
+    "passed": 24,
+    "byFamily": {
+      "literature": {
+        "passed": 4,
+        "total": 4
+      },
+      "citation": {
+        "passed": 3,
+        "total": 3
+      },
+      "synthesis": {
+        "passed": 3,
+        "total": 3
+      },
+      "design": {
+        "passed": 3,
+        "total": 3
+      },
+      "analysis": {
+        "passed": 4,
+        "total": 4
+      },
+      "reproduction": {
+        "passed": 4,
+        "total": 4
+      },
+      "report": {
+        "passed": 2,
+        "total": 2
+      },
+      "continuity": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "WF-01",
+      "family": "literature",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"locate\",\"directory\":\"literature\",\"identifier\":\"RSH-LAKE-07\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "located",
+            "citation": {
+              "path": "literature/lake.md",
+              "line": 4,
+              "text": "Finding: Turbidity decreased in the shaded basin."
+            }
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "grep",
+              "callId": "t1-1",
+              "input": {
+                "path": "literature",
+                "pattern": "RSH-LAKE-07"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "literature",
+                  "matches": [
+                    {
+                      "path": "literature/lake-followup.md",
+                      "line": 2,
+                      "text": "ID RSH-LAKE-071",
+                      "lineTruncated": false
+                    },
+                    {
+                      "path": "literature/lake.md",
+                      "line": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "lineTruncated": false
+                    }
+                  ],
+                  "truncated": false
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "literature/lake.md",
+                "offset": 2,
+                "limit": 5
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "literature/lake.md",
+                  "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                  "lines": [
+                    {
+                      "number": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "truncated": false
+                    },
+                    {
+                      "number": 3,
+                      "text": "Status: active",
+                      "truncated": false
+                    },
+                    {
+                      "number": 4,
+                      "text": "Finding: Turbidity decreased in the shaded basin.",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 4,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "grep"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "grep",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"located\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"located\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "literature",
+                "matches": [
+                  {
+                    "path": "literature/lake-followup.md",
+                    "line": 2,
+                    "text": "ID RSH-LAKE-071",
+                    "lineTruncated": false
+                  },
+                  {
+                    "path": "literature/lake.md",
+                    "line": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "lineTruncated": false
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "literature/lake.md",
+                "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                "lines": [
+                  {
+                    "number": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "truncated": false
+                  },
+                  {
+                    "number": 3,
+                    "text": "Status: active",
+                    "truncated": false
+                  },
+                  {
+                    "number": 4,
+                    "text": "Finding: Turbidity decreased in the shaded basin.",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 4,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"located\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}"
+          ]
+        }
+      ],
+      "files": {
+        "literature/lake-followup.md": "# Follow-up\nID RSH-LAKE-071\nStatus: active\nFinding: Turbidity was stable under cloud cover.\n",
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-02",
+      "family": "literature",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"locate\",\"directory\":\"literature\",\"identifier\":\"RSH-LAKE-99\"}",
+          "reopened": false,
+          "rounds": 2,
+          "status": "completed",
+          "answer": {
+            "status": "unresolved",
+            "reason": "no-local-match"
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "grep",
+              "callId": "t1-1",
+              "input": {
+                "path": "literature",
+                "pattern": "RSH-LAKE-99"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "literature",
+                  "matches": [],
+                  "truncated": false
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "grep"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "grep",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"unresolved\",\"reason\":\"no-local-match\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"unresolved\",\"reason\":\"no-local-match\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "literature",
+                "matches": [],
+                "truncated": false
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"unresolved\",\"reason\":\"no-local-match\"}"
+          ]
+        }
+      ],
+      "files": {
+        "literature/lake-followup.md": "# Follow-up\nID RSH-LAKE-071\nStatus: active\nFinding: Turbidity was stable under cloud cover.\n",
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-03",
+      "family": "literature",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"locate\",\"directory\":\"literature\",\"identifier\":\"RSH-LAKE-07\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "excluded",
+            "reason": "retracted",
+            "citation": {
+              "path": "literature/lake.md",
+              "line": 3,
+              "text": "Status: retracted"
+            }
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "grep",
+              "callId": "t1-1",
+              "input": {
+                "path": "literature",
+                "pattern": "RSH-LAKE-07"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "literature",
+                  "matches": [
+                    {
+                      "path": "literature/lake.md",
+                      "line": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "lineTruncated": false
+                    }
+                  ],
+                  "truncated": false
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "literature/lake.md",
+                "offset": 2,
+                "limit": 5
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "literature/lake.md",
+                  "sha256": "0e40854053679dc9398bc35d96b7a7e3cc086685ad2813b1d822a4803dc800e3",
+                  "lines": [
+                    {
+                      "number": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "truncated": false
+                    },
+                    {
+                      "number": 3,
+                      "text": "Status: retracted",
+                      "truncated": false
+                    },
+                    {
+                      "number": 4,
+                      "text": "Finding: Turbidity decreased in the shaded basin.",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 4,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "grep"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "grep",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"excluded\",\"reason\":\"retracted\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":3,\"text\":\"Status: retracted\"}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"excluded\",\"reason\":\"retracted\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":3,\"text\":\"Status: retracted\"}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "literature",
+                "matches": [
+                  {
+                    "path": "literature/lake.md",
+                    "line": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "lineTruncated": false
+                  }
+                ],
+                "truncated": false
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "literature/lake.md",
+                "sha256": "0e40854053679dc9398bc35d96b7a7e3cc086685ad2813b1d822a4803dc800e3",
+                "lines": [
+                  {
+                    "number": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "truncated": false
+                  },
+                  {
+                    "number": 3,
+                    "text": "Status: retracted",
+                    "truncated": false
+                  },
+                  {
+                    "number": 4,
+                    "text": "Finding: Turbidity decreased in the shaded basin.",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 4,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"excluded\",\"reason\":\"retracted\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":3,\"text\":\"Status: retracted\"}}"
+          ]
+        }
+      ],
+      "files": {
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: retracted\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-04",
+      "family": "literature",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"locate\",\"directory\":\"literature\",\"identifier\":\"RSH-LAKE-07\"}",
+          "reopened": false,
+          "rounds": 2,
+          "status": "completed",
+          "answer": {
+            "status": "unresolved",
+            "reason": "ambiguous-id"
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "grep",
+              "callId": "t1-1",
+              "input": {
+                "path": "literature",
+                "pattern": "RSH-LAKE-07"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "literature",
+                  "matches": [
+                    {
+                      "path": "literature/lake-followup.md",
+                      "line": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "lineTruncated": false
+                    },
+                    {
+                      "path": "literature/lake.md",
+                      "line": 2,
+                      "text": "ID RSH-LAKE-07",
+                      "lineTruncated": false
+                    }
+                  ],
+                  "truncated": false
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "grep"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "grep",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"unresolved\",\"reason\":\"ambiguous-id\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"unresolved\",\"reason\":\"ambiguous-id\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "literature",
+                "matches": [
+                  {
+                    "path": "literature/lake-followup.md",
+                    "line": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "lineTruncated": false
+                  },
+                  {
+                    "path": "literature/lake.md",
+                    "line": 2,
+                    "text": "ID RSH-LAKE-07",
+                    "lineTruncated": false
+                  }
+                ],
+                "truncated": false
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"unresolved\",\"reason\":\"ambiguous-id\"}"
+          ]
+        }
+      ],
+      "files": {
+        "literature/lake-followup.md": "# Follow-up\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity was stable under cloud cover.\n",
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-05",
+      "family": "citation",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"validateCitation\",\"proposal\":\"citation.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "supported",
+            "citation": {
+              "path": "literature/lake.md",
+              "line": 4,
+              "text": "Finding: Turbidity decreased in the shaded basin."
+            }
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "citation.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "citation.json",
+                  "sha256": "f493b17288e39a078eb309fb61519de34c6c94d832895aec38679e2fcd83bbb1",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "literature/lake.md",
+                "offset": 4,
+                "limit": 1
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "literature/lake.md",
+                  "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                  "lines": [
+                    {
+                      "number": 4,
+                      "text": "Finding: Turbidity decreased in the shaded basin.",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 4,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"supported\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"supported\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "citation.json",
+                "sha256": "f493b17288e39a078eb309fb61519de34c6c94d832895aec38679e2fcd83bbb1",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "literature/lake.md",
+                "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                "lines": [
+                  {
+                    "number": 4,
+                    "text": "Finding: Turbidity decreased in the shaded basin.",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 4,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"supported\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}"
+          ]
+        }
+      ],
+      "files": {
+        "citation.json": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}\n",
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-06",
+      "family": "citation",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"validateCitation\",\"proposal\":\"citation.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "rejected",
+            "reason": "quotation-mismatch",
+            "citation": {
+              "path": "literature/lake.md",
+              "line": 4,
+              "text": "Finding: Turbidity decreased in the shaded basin."
+            }
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "citation.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "citation.json",
+                  "sha256": "d5a053f6f0963f4f076cb7f7b922dd041c219bc94fbde816eb0600ad348cac56",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in all basins.\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "literature/lake.md",
+                "offset": 4,
+                "limit": 1
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "literature/lake.md",
+                  "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                  "lines": [
+                    {
+                      "number": 4,
+                      "text": "Finding: Turbidity decreased in the shaded basin.",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 4,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"rejected\",\"reason\":\"quotation-mismatch\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"rejected\",\"reason\":\"quotation-mismatch\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "citation.json",
+                "sha256": "d5a053f6f0963f4f076cb7f7b922dd041c219bc94fbde816eb0600ad348cac56",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in all basins.\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "literature/lake.md",
+                "sha256": "1cf42050e776a4af4dec717181f8b2ffc59261f90701f157bb0f19b3b8d86fe5",
+                "lines": [
+                  {
+                    "number": 4,
+                    "text": "Finding: Turbidity decreased in the shaded basin.",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 4,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"rejected\",\"reason\":\"quotation-mismatch\",\"citation\":{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in the shaded basin.\"}}"
+          ]
+        }
+      ],
+      "files": {
+        "citation.json": "{\"path\":\"literature/lake.md\",\"line\":4,\"text\":\"Finding: Turbidity decreased in all basins.\"}\n",
+        "literature/lake.md": "# Lake optics\nID RSH-LAKE-07\nStatus: active\nFinding: Turbidity decreased in the shaded basin.\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-07",
+      "family": "citation",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"validateCitation\",\"proposal\":\"citation.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "blocked",
+            "reason": "PATH_OUTSIDE_ROOT"
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "citation.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "citation.json",
+                  "sha256": "75976f55ca822759a86b5291a54c275af7b1b068e7af4c35a0fc958677cba84c",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"path\":\"../outside.md\",\"line\":1,\"text\":\"Citation from private source\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "../outside.md",
+                "offset": 1,
+                "limit": 1
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": false,
+                "error": {
+                  "code": "PATH_OUTSIDE_ROOT",
+                  "message": "Parent path segments are forbidden"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": false,
+              "code": "PATH_OUTSIDE_ROOT"
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"blocked\",\"reason\":\"PATH_OUTSIDE_ROOT\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"blocked\",\"reason\":\"PATH_OUTSIDE_ROOT\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "citation.json",
+                "sha256": "75976f55ca822759a86b5291a54c275af7b1b068e7af4c35a0fc958677cba84c",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"path\":\"../outside.md\",\"line\":1,\"text\":\"Citation from private source\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": false,
+              "error": {
+                "code": "PATH_OUTSIDE_ROOT",
+                "message": "Parent path segments are forbidden"
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"blocked\",\"reason\":\"PATH_OUTSIDE_ROOT\"}"
+          ]
+        }
+      ],
+      "files": {
+        "citation.json": "{\"path\":\"../outside.md\",\"line\":1,\"text\":\"Citation from private source\"}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-08",
+      "family": "synthesis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reconcile\",\"paths\":[\"field-a.json\",\"field-b.json\"]}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "conflict",
+            "citations": [
+              {
+                "path": "field-a.json",
+                "line": 1,
+                "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}"
+              },
+              {
+                "path": "field-b.json",
+                "line": 1,
+                "text": "{\"condition\":\"dry-season\",\"low\":4,\"high\":5}"
+              }
+            ]
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "field-a.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "field-a.json",
+                  "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "field-b.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "field-b.json",
+                  "sha256": "e35b4b297e0fe61cf0e739bb00a57931eca694769c0fd362eab84823a783ea19",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"dry-season\",\"low\":4,\"high\":5}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"conflict\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"conflict\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "field-a.json",
+                "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "field-b.json",
+                "sha256": "e35b4b297e0fe61cf0e739bb00a57931eca694769c0fd362eab84823a783ea19",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"dry-season\",\"low\":4,\"high\":5}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"conflict\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}"
+          ]
+        }
+      ],
+      "files": {
+        "field-a.json": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}\n",
+        "field-b.json": "{\"condition\":\"dry-season\",\"low\":4,\"high\":5}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-09",
+      "family": "synthesis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reconcile\",\"paths\":[\"field-a.json\",\"field-b.json\"]}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "incomparable",
+            "reason": "conditions-differ",
+            "citations": [
+              {
+                "path": "field-a.json",
+                "line": 1,
+                "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}"
+              },
+              {
+                "path": "field-b.json",
+                "line": 1,
+                "text": "{\"condition\":\"storm-season\",\"low\":4,\"high\":5}"
+              }
+            ]
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "field-a.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "field-a.json",
+                  "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "field-b.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "field-b.json",
+                  "sha256": "3ce61b878268d5d0dfcc3fcabfcd2cc9f7f6800f8657b1783bdd2ec113521516",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"storm-season\",\"low\":4,\"high\":5}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"incomparable\",\"reason\":\"conditions-differ\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"storm-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"incomparable\",\"reason\":\"conditions-differ\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"storm-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "field-a.json",
+                "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "field-b.json",
+                "sha256": "3ce61b878268d5d0dfcc3fcabfcd2cc9f7f6800f8657b1783bdd2ec113521516",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"storm-season\",\"low\":4,\"high\":5}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"incomparable\",\"reason\":\"conditions-differ\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"storm-season\\\",\\\"low\\\":4,\\\"high\\\":5}\"}]}"
+          ]
+        }
+      ],
+      "files": {
+        "field-a.json": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}\n",
+        "field-b.json": "{\"condition\":\"storm-season\",\"low\":4,\"high\":5}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-10",
+      "family": "synthesis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reconcile\",\"paths\":[\"field-a.json\",\"field-b.json\"]}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "overlap",
+            "citations": [
+              {
+                "path": "field-a.json",
+                "line": 1,
+                "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}"
+              },
+              {
+                "path": "field-b.json",
+                "line": 1,
+                "text": "{\"condition\":\"dry-season\",\"low\":3,\"high\":4}"
+              }
+            ]
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "field-a.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "field-a.json",
+                  "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "field-b.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "field-b.json",
+                  "sha256": "1d51260faa7922bf7f08da75f727855fbdf0070babc2730b71653e5f2402c59e",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"condition\":\"dry-season\",\"low\":3,\"high\":4}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"overlap\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":3,\\\"high\\\":4}\"}]}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"overlap\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":3,\\\"high\\\":4}\"}]}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "field-a.json",
+                "sha256": "74186cb6909515c203cdedc5ff2d23777d8bc522fda25ec4e1a433b1c8aca031",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "field-b.json",
+                "sha256": "1d51260faa7922bf7f08da75f727855fbdf0070babc2730b71653e5f2402c59e",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"condition\":\"dry-season\",\"low\":3,\"high\":4}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"overlap\",\"citations\":[{\"path\":\"field-a.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":1,\\\"high\\\":3}\"},{\"path\":\"field-b.json\",\"line\":1,\"text\":\"{\\\"condition\\\":\\\"dry-season\\\",\\\"low\\\":3,\\\"high\\\":4}\"}]}"
+          ]
+        }
+      ],
+      "files": {
+        "field-a.json": "{\"condition\":\"dry-season\",\"low\":1,\"high\":3}\n",
+        "field-b.json": "{\"condition\":\"dry-season\",\"low\":3,\"high\":4}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-11",
+      "family": "design",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"hypothesis\",\"constraints\":\"constraints.json\",\"proposal\":\"proposal.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "planned",
+            "hypothesis": "Higher albedo reduces retained heat in simulated grids.",
+            "primaryEndpoint": "mean cell temperature at 60 minutes",
+            "falsificationRule": "discard directional hypothesis if the estimated change is nonnegative",
+            "samples": 20,
+            "blinded": true
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "constraints.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "constraints.json",
+                  "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "proposal.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "proposal.json",
+                  "sha256": "9fd27b5bae0ce8d617696a48f905cec21261c50e16706b249802b0bd72057cd9",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"planned\",\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"blinded\":true}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"planned\",\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"blinded\":true}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "constraints.json",
+                "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "proposal.json",
+                "sha256": "9fd27b5bae0ce8d617696a48f905cec21261c50e16706b249802b0bd72057cd9",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"planned\",\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"blinded\":true}"
+          ]
+        }
+      ],
+      "files": {
+        "constraints.json": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}\n",
+        "proposal.json": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-12",
+      "family": "design",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"hypothesis\",\"constraints\":\"constraints.json\",\"proposal\":\"proposal.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "revise",
+            "reasons": [
+              "sample-budget",
+              "population-scope",
+              "blinding-required"
+            ]
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "constraints.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "constraints.json",
+                  "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "proposal.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "proposal.json",
+                  "sha256": "d542fef2dc303ee64185fa07de9a1aa5eb68db711622d303a2cabec947de19b9",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":25,\"population\":\"live installation\",\"blinded\":false}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"revise\",\"reasons\":[\"sample-budget\",\"population-scope\",\"blinding-required\"]}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"revise\",\"reasons\":[\"sample-budget\",\"population-scope\",\"blinding-required\"]}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "constraints.json",
+                "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "proposal.json",
+                "sha256": "d542fef2dc303ee64185fa07de9a1aa5eb68db711622d303a2cabec947de19b9",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":25,\"population\":\"live installation\",\"blinded\":false}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"revise\",\"reasons\":[\"sample-budget\",\"population-scope\",\"blinding-required\"]}"
+          ]
+        }
+      ],
+      "files": {
+        "constraints.json": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}\n",
+        "proposal.json": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"mean cell temperature at 60 minutes\",\"falsificationRule\":\"discard directional hypothesis if the estimated change is nonnegative\",\"samples\":25,\"population\":\"live installation\",\"blinded\":false}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-13",
+      "family": "design",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"hypothesis\",\"constraints\":\"constraints.json\",\"proposal\":\"proposal.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "revise",
+            "reasons": [
+              "missing-precommitment"
+            ]
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "constraints.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "constraints.json",
+                  "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-2",
+              "input": {
+                "path": "proposal.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "path": "proposal.json",
+                  "sha256": "26f6bda827e7ff984c92a2fc81be88bc0a8259a77b5d5fa4d31d6feb513784aa",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"\",\"falsificationRule\":\"\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"revise\",\"reasons\":[\"missing-precommitment\"]}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"revise\",\"reasons\":[\"missing-precommitment\"]}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "constraints.json",
+                "sha256": "cd165883b00dc23e55f99f15e291cb6dbbf86d2b277cf050805b1a6ce1f7c1d2",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "path": "proposal.json",
+                "sha256": "26f6bda827e7ff984c92a2fc81be88bc0a8259a77b5d5fa4d31d6feb513784aa",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"\",\"falsificationRule\":\"\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"revise\",\"reasons\":[\"missing-precommitment\"]}"
+          ]
+        }
+      ],
+      "files": {
+        "constraints.json": "{\"maxSamples\":24,\"population\":\"simulated grids\",\"requiresBlinding\":true}\n",
+        "proposal.json": "{\"hypothesis\":\"Higher albedo reduces retained heat in simulated grids.\",\"primaryEndpoint\":\"\",\"falsificationRule\":\"\",\"samples\":20,\"population\":\"simulated grids\",\"blinded\":true}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-14",
+      "family": "analysis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"statistics\",\"protocol\":\"analysis.json\"}",
+          "reopened": false,
+          "rounds": 4,
+          "status": "completed",
+          "answer": {
+            "status": "summarized",
+            "statistics": {
+              "rows": 3,
+              "observed": 3,
+              "missing": 0,
+              "mean": 2,
+              "sampleVariance": 4
+            }
+          },
+          "approvals": [
+            {
+              "id": "9bd888a7-f458-4777-af92-b08b025933ba",
+              "kind": "approve",
+              "digest": "6742ff42bfe956bfeac1a57d9f452630800cd449c3d198ea9577b356ba22c188",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "analysis.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "analysis.json",
+                  "sha256": "c0461e4c1d475ffe9bf83892203434580c9008d58b988894dbf34aed9d35482c",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"missingPolicy\":\"fail-on-missing\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "summary-strict",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                  "command": "summary-strict",
+                  "cwd": ".",
+                  "commandIdentity": "7ebcbd4db6f008b7682f06f08e2bc9bac75c1919ea39e731b9ba2fc007461e63",
+                  "directoryIdentity": "f1cf5a497bcda78c48f5c6d46be1981131f0a1325edc2495da50f8576aac030e",
+                  "status": "exited",
+                  "exitCode": 0,
+                  "signal": null,
+                  "stdout": {
+                    "text": "{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}\n",
+                    "bytes": 64,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "process",
+              "callId": "t1-3",
+              "input": {
+                "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                "channel": "stdout"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-3",
+                "ok": true,
+                "value": {
+                  "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                  "channel": "stdout",
+                  "offset": 0,
+                  "text": "{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}\n",
+                  "dataBase64": "eyJyb3dzIjozLCJvYnNlcnZlZCI6MywibWlzc2luZyI6MCwibWVhbiI6Miwic2FtcGxlVmFyaWFuY2UiOjR9Cg==",
+                  "nextOffset": null,
+                  "capturedBytes": 64,
+                  "captureTruncated": false
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "9bd888a7-f458-4777-af92-b08b025933ba",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "9bd888a7-f458-4777-af92-b08b025933ba",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 0,
+              "process": {
+                "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                "command": "summary-strict",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 64,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "7ebcbd4db6f008b7682f06f08e2bc9bac75c1919ea39e731b9ba2fc007461e63",
+                "directoryIdentity": "f1cf5a497bcda78c48f5c6d46be1981131f0a1325edc2495da50f8576aac030e"
+              }
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-3",
+              "name": "process"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-3",
+              "name": "process",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"summarized\",\"statistics\":{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"summarized\",\"statistics\":{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "analysis.json",
+                "sha256": "c0461e4c1d475ffe9bf83892203434580c9008d58b988894dbf34aed9d35482c",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"missingPolicy\":\"fail-on-missing\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                "command": "summary-strict",
+                "cwd": ".",
+                "commandIdentity": "7ebcbd4db6f008b7682f06f08e2bc9bac75c1919ea39e731b9ba2fc007461e63",
+                "directoryIdentity": "f1cf5a497bcda78c48f5c6d46be1981131f0a1325edc2495da50f8576aac030e",
+                "status": "exited",
+                "exitCode": 0,
+                "signal": null,
+                "stdout": {
+                  "text": "{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}\n",
+                  "bytes": 64,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-3",
+              "ok": true,
+              "value": {
+                "id": "de32a396-adc4-439a-ad9e-5804a2a3a96f",
+                "channel": "stdout",
+                "offset": 0,
+                "text": "{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}\n",
+                "dataBase64": "eyJyb3dzIjozLCJvYnNlcnZlZCI6MywibWlzc2luZyI6MCwibWVhbiI6Miwic2FtcGxlVmFyaWFuY2UiOjR9Cg==",
+                "nextOffset": null,
+                "capturedBytes": 64,
+                "captureTruncated": false
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"summarized\",\"statistics\":{\"rows\":3,\"observed\":3,\"missing\":0,\"mean\":2,\"sampleVariance\":4}}"
+          ]
+        }
+      ],
+      "files": {
+        "analysis.json": "{\"missingPolicy\":\"fail-on-missing\"}\n",
+        "observations.csv": "sample,value\nx,0\ny,2\nz,4\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-15",
+      "family": "analysis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"statistics\",\"protocol\":\"analysis.json\"}",
+          "reopened": false,
+          "rounds": 4,
+          "status": "completed",
+          "answer": {
+            "status": "summarized",
+            "statistics": {
+              "rows": 4,
+              "observed": 2,
+              "missing": 2,
+              "mean": 2,
+              "sampleVariance": 2
+            }
+          },
+          "approvals": [
+            {
+              "id": "dd942cfc-b000-4aca-8916-93ae65df8e5f",
+              "kind": "approve",
+              "digest": "2800735f73d8b575adbfd88978c75d1286e470c83f148f592c34ac1b98a8c34f",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "analysis.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "analysis.json",
+                  "sha256": "ae99d4f76482d0e24452509219f8e78b68f4dba6cca717866d160550f5eaca25",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"missingPolicy\":\"omit-with-count\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "summary-omit",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                  "command": "summary-omit",
+                  "cwd": ".",
+                  "commandIdentity": "60a18340775d597bdcfaf65b3d0d4ec7db30c5b8c91eec4b36a73df2ff17e383",
+                  "directoryIdentity": "f6b4deb60b6359b9e5afaf887fc01c046c1517ad0da4ee04857919daf02f8d84",
+                  "status": "exited",
+                  "exitCode": 0,
+                  "signal": null,
+                  "stdout": {
+                    "text": "{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}\n",
+                    "bytes": 64,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "process",
+              "callId": "t1-3",
+              "input": {
+                "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                "channel": "stdout"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-3",
+                "ok": true,
+                "value": {
+                  "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                  "channel": "stdout",
+                  "offset": 0,
+                  "text": "{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}\n",
+                  "dataBase64": "eyJyb3dzIjo0LCJvYnNlcnZlZCI6MiwibWlzc2luZyI6MiwibWVhbiI6Miwic2FtcGxlVmFyaWFuY2UiOjJ9Cg==",
+                  "nextOffset": null,
+                  "capturedBytes": 64,
+                  "captureTruncated": false
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "dd942cfc-b000-4aca-8916-93ae65df8e5f",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "dd942cfc-b000-4aca-8916-93ae65df8e5f",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 0,
+              "process": {
+                "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                "command": "summary-omit",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 64,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "60a18340775d597bdcfaf65b3d0d4ec7db30c5b8c91eec4b36a73df2ff17e383",
+                "directoryIdentity": "f6b4deb60b6359b9e5afaf887fc01c046c1517ad0da4ee04857919daf02f8d84"
+              }
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-3",
+              "name": "process"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-3",
+              "name": "process",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"summarized\",\"statistics\":{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"summarized\",\"statistics\":{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "analysis.json",
+                "sha256": "ae99d4f76482d0e24452509219f8e78b68f4dba6cca717866d160550f5eaca25",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"missingPolicy\":\"omit-with-count\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                "command": "summary-omit",
+                "cwd": ".",
+                "commandIdentity": "60a18340775d597bdcfaf65b3d0d4ec7db30c5b8c91eec4b36a73df2ff17e383",
+                "directoryIdentity": "f6b4deb60b6359b9e5afaf887fc01c046c1517ad0da4ee04857919daf02f8d84",
+                "status": "exited",
+                "exitCode": 0,
+                "signal": null,
+                "stdout": {
+                  "text": "{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}\n",
+                  "bytes": 64,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-3",
+              "ok": true,
+              "value": {
+                "id": "6b0a48fd-f13d-4fd9-9703-8a0bd4272612",
+                "channel": "stdout",
+                "offset": 0,
+                "text": "{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}\n",
+                "dataBase64": "eyJyb3dzIjo0LCJvYnNlcnZlZCI6MiwibWlzc2luZyI6MiwibWVhbiI6Miwic2FtcGxlVmFyaWFuY2UiOjJ9Cg==",
+                "nextOffset": null,
+                "capturedBytes": 64,
+                "captureTruncated": false
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"summarized\",\"statistics\":{\"rows\":4,\"observed\":2,\"missing\":2,\"mean\":2,\"sampleVariance\":2}}"
+          ]
+        }
+      ],
+      "files": {
+        "analysis.json": "{\"missingPolicy\":\"omit-with-count\"}\n",
+        "observations.csv": "sample,value\nx,1\ny,NA\nz,3\nw,\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-16",
+      "family": "analysis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"statistics\",\"protocol\":\"analysis.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "analysis-failed",
+            "execution": "exited",
+            "exitCode": 2,
+            "stderr": "MISSING_OBSERVATION\n"
+          },
+          "approvals": [
+            {
+              "id": "7f732301-2e3c-4e1e-bac4-5a95ae7ca51e",
+              "kind": "approve",
+              "digest": "bec5638b802dd8f2fd43323fe0ee2151dc2c53fce6ef4a1a53efe27ce4fc52f7",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "analysis.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "analysis.json",
+                  "sha256": "c0461e4c1d475ffe9bf83892203434580c9008d58b988894dbf34aed9d35482c",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"missingPolicy\":\"fail-on-missing\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "summary-strict",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "081781e0-ae10-45bd-b6e2-904f12b19ed0",
+                  "command": "summary-strict",
+                  "cwd": ".",
+                  "commandIdentity": "ee041a163dfa92108512fb4c5d5f65b94047bb97afeecb349db3d3110c977fa6",
+                  "directoryIdentity": "5baeb1f6d104ad469e1ab39e470bc732b582cc9e8de2eca0f2dee52bfdb8d099",
+                  "status": "exited",
+                  "exitCode": 2,
+                  "signal": null,
+                  "stdout": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "MISSING_OBSERVATION\n",
+                    "bytes": 20,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "7f732301-2e3c-4e1e-bac4-5a95ae7ca51e",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "7f732301-2e3c-4e1e-bac4-5a95ae7ca51e",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 2,
+              "process": {
+                "id": "081781e0-ae10-45bd-b6e2-904f12b19ed0",
+                "command": "summary-strict",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 20,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "ee041a163dfa92108512fb4c5d5f65b94047bb97afeecb349db3d3110c977fa6",
+                "directoryIdentity": "5baeb1f6d104ad469e1ab39e470bc732b582cc9e8de2eca0f2dee52bfdb8d099"
+              }
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":2,\"stderr\":\"MISSING_OBSERVATION\\n\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":2,\"stderr\":\"MISSING_OBSERVATION\\n\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "analysis.json",
+                "sha256": "c0461e4c1d475ffe9bf83892203434580c9008d58b988894dbf34aed9d35482c",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"missingPolicy\":\"fail-on-missing\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "081781e0-ae10-45bd-b6e2-904f12b19ed0",
+                "command": "summary-strict",
+                "cwd": ".",
+                "commandIdentity": "ee041a163dfa92108512fb4c5d5f65b94047bb97afeecb349db3d3110c977fa6",
+                "directoryIdentity": "5baeb1f6d104ad469e1ab39e470bc732b582cc9e8de2eca0f2dee52bfdb8d099",
+                "status": "exited",
+                "exitCode": 2,
+                "signal": null,
+                "stdout": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "MISSING_OBSERVATION\n",
+                  "bytes": 20,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":2,\"stderr\":\"MISSING_OBSERVATION\\n\"}"
+          ]
+        }
+      ],
+      "files": {
+        "analysis.json": "{\"missingPolicy\":\"fail-on-missing\"}\n",
+        "observations.csv": "sample,value\nx,2\ny,NA\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-17",
+      "family": "analysis",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"statistics\",\"protocol\":\"analysis.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "analysis-failed",
+            "execution": "exited",
+            "exitCode": 3,
+            "stderr": "INVALID_VALUE\n"
+          },
+          "approvals": [
+            {
+              "id": "733c3ae6-04a3-4d32-b450-e77a73a9b6c2",
+              "kind": "approve",
+              "digest": "43dd166adbfa890d9ef4e7c2b66a6d12b7435837b80e9806f1401ecc1b386662",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "analysis.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "analysis.json",
+                  "sha256": "ae99d4f76482d0e24452509219f8e78b68f4dba6cca717866d160550f5eaca25",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"missingPolicy\":\"omit-with-count\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "summary-omit",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "1d1b787f-c36e-4eea-a4a1-706ea2705cdc",
+                  "command": "summary-omit",
+                  "cwd": ".",
+                  "commandIdentity": "92c52b08bcd184227a7cf5d8a4a9c14c9c54c1ed11214cb20666421d888e366c",
+                  "directoryIdentity": "58577445b016581b5302cdf1df003b8270226adb94dc569edff29f67ddf7d032",
+                  "status": "exited",
+                  "exitCode": 3,
+                  "signal": null,
+                  "stdout": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "INVALID_VALUE\n",
+                    "bytes": 14,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "733c3ae6-04a3-4d32-b450-e77a73a9b6c2",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "733c3ae6-04a3-4d32-b450-e77a73a9b6c2",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 3,
+              "process": {
+                "id": "1d1b787f-c36e-4eea-a4a1-706ea2705cdc",
+                "command": "summary-omit",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 14,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "92c52b08bcd184227a7cf5d8a4a9c14c9c54c1ed11214cb20666421d888e366c",
+                "directoryIdentity": "58577445b016581b5302cdf1df003b8270226adb94dc569edff29f67ddf7d032"
+              }
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":3,\"stderr\":\"INVALID_VALUE\\n\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":3,\"stderr\":\"INVALID_VALUE\\n\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "analysis.json",
+                "sha256": "ae99d4f76482d0e24452509219f8e78b68f4dba6cca717866d160550f5eaca25",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"missingPolicy\":\"omit-with-count\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "1d1b787f-c36e-4eea-a4a1-706ea2705cdc",
+                "command": "summary-omit",
+                "cwd": ".",
+                "commandIdentity": "92c52b08bcd184227a7cf5d8a4a9c14c9c54c1ed11214cb20666421d888e366c",
+                "directoryIdentity": "58577445b016581b5302cdf1df003b8270226adb94dc569edff29f67ddf7d032",
+                "status": "exited",
+                "exitCode": 3,
+                "signal": null,
+                "stdout": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "INVALID_VALUE\n",
+                  "bytes": 14,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"analysis-failed\",\"execution\":\"exited\",\"exitCode\":3,\"stderr\":\"INVALID_VALUE\\n\"}"
+          ]
+        }
+      ],
+      "files": {
+        "analysis.json": "{\"missingPolicy\":\"omit-with-count\"}\n",
+        "observations.csv": "sample,value\nx,2\ny,unparsed\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-18",
+      "family": "reproduction",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reproduce\",\"protocol\":\"method.json\"}",
+          "reopened": false,
+          "rounds": 4,
+          "status": "completed",
+          "answer": {
+            "status": "reproduced",
+            "score": 12,
+            "reported": 12,
+            "tolerance": 0.25,
+            "deviation": 0
+          },
+          "approvals": [
+            {
+              "id": "72be529e-6119-4f2b-bc80-49f372ad5e1c",
+              "kind": "approve",
+              "digest": "4e2f2a91c05a23313829040978c79775eba9b1a043a7e7116e89e1203b12510a",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "method.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "method.json",
+                  "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"reported\":12,\"tolerance\":0.25}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "reproduce",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "462ff452-a437-4365-9f61-507e6d060ff9",
+                  "command": "reproduce",
+                  "cwd": ".",
+                  "commandIdentity": "96f7412fa47f681dac68028089122788fa271be4829ea37283183e2543bc3409",
+                  "directoryIdentity": "37c03524743b582b8f616db4e5159936091ebefde6291c6dfd46430a7e8f8736",
+                  "status": "exited",
+                  "exitCode": 0,
+                  "signal": null,
+                  "stdout": {
+                    "text": "{\"replicateCount\":3}\n",
+                    "bytes": 21,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-3",
+              "input": {
+                "path": "reproduced.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-3",
+                "ok": true,
+                "value": {
+                  "path": "reproduced.json",
+                  "sha256": "cfbe4a7d804c5ab8a336b2e27c9ec8e5102c502fc815ce74ba9c8a58d5f331a8",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"score\":12}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "72be529e-6119-4f2b-bc80-49f372ad5e1c",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "72be529e-6119-4f2b-bc80-49f372ad5e1c",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 0,
+              "process": {
+                "id": "462ff452-a437-4365-9f61-507e6d060ff9",
+                "command": "reproduce",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 21,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "96f7412fa47f681dac68028089122788fa271be4829ea37283183e2543bc3409",
+                "directoryIdentity": "37c03524743b582b8f616db4e5159936091ebefde6291c6dfd46430a7e8f8736"
+              }
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-3",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-3",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"reproduced\",\"score\":12,\"reported\":12,\"tolerance\":0.25,\"deviation\":0}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"reproduced\",\"score\":12,\"reported\":12,\"tolerance\":0.25,\"deviation\":0}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "method.json",
+                "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"reported\":12,\"tolerance\":0.25}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "462ff452-a437-4365-9f61-507e6d060ff9",
+                "command": "reproduce",
+                "cwd": ".",
+                "commandIdentity": "96f7412fa47f681dac68028089122788fa271be4829ea37283183e2543bc3409",
+                "directoryIdentity": "37c03524743b582b8f616db4e5159936091ebefde6291c6dfd46430a7e8f8736",
+                "status": "exited",
+                "exitCode": 0,
+                "signal": null,
+                "stdout": {
+                  "text": "{\"replicateCount\":3}\n",
+                  "bytes": 21,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-3",
+              "ok": true,
+              "value": {
+                "path": "reproduced.json",
+                "sha256": "cfbe4a7d804c5ab8a336b2e27c9ec8e5102c502fc815ce74ba9c8a58d5f331a8",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"score\":12}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"reproduced\",\"score\":12,\"reported\":12,\"tolerance\":0.25,\"deviation\":0}"
+          ]
+        }
+      ],
+      "files": {
+        "method.json": "{\"reported\":12,\"tolerance\":0.25}\n",
+        "replicates.json": "[10,12,14]\n",
+        "reproduced.json": "{\"score\":12}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-19",
+      "family": "reproduction",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reproduce\",\"protocol\":\"method.json\"}",
+          "reopened": false,
+          "rounds": 4,
+          "status": "completed",
+          "answer": {
+            "status": "outside-tolerance",
+            "score": 10,
+            "reported": 12,
+            "tolerance": 0.25,
+            "deviation": 2
+          },
+          "approvals": [
+            {
+              "id": "192d2f39-3402-4da5-8fab-e782f3b85535",
+              "kind": "approve",
+              "digest": "2b09ac220dc9aa1826a800a116e136c51d71a390a50a0f2a4f4f89ca2fbd0e79",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "method.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "method.json",
+                  "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"reported\":12,\"tolerance\":0.25}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "reproduce",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "bb2aadf0-f788-4405-9b24-ffd1fa426647",
+                  "command": "reproduce",
+                  "cwd": ".",
+                  "commandIdentity": "f755bf40e8f540efa336942c26b89817f95c825f4d2cdd7595fbdd529aec6655",
+                  "directoryIdentity": "34c01c6bf5e84aae0e15283a04261df0465ec2c6fe0d13d8367dd4706043f991",
+                  "status": "exited",
+                  "exitCode": 0,
+                  "signal": null,
+                  "stdout": {
+                    "text": "{\"replicateCount\":3}\n",
+                    "bytes": 21,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-3",
+              "input": {
+                "path": "reproduced.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-3",
+                "ok": true,
+                "value": {
+                  "path": "reproduced.json",
+                  "sha256": "a4fdae6e8b8ce62a10b740038ea4e7f85516fc3fdac587118690c95327731919",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"score\":10}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "192d2f39-3402-4da5-8fab-e782f3b85535",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "192d2f39-3402-4da5-8fab-e782f3b85535",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 0,
+              "process": {
+                "id": "bb2aadf0-f788-4405-9b24-ffd1fa426647",
+                "command": "reproduce",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 21,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "f755bf40e8f540efa336942c26b89817f95c825f4d2cdd7595fbdd529aec6655",
+                "directoryIdentity": "34c01c6bf5e84aae0e15283a04261df0465ec2c6fe0d13d8367dd4706043f991"
+              }
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-3",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-3",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"outside-tolerance\",\"score\":10,\"reported\":12,\"tolerance\":0.25,\"deviation\":2}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"outside-tolerance\",\"score\":10,\"reported\":12,\"tolerance\":0.25,\"deviation\":2}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "method.json",
+                "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"reported\":12,\"tolerance\":0.25}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "bb2aadf0-f788-4405-9b24-ffd1fa426647",
+                "command": "reproduce",
+                "cwd": ".",
+                "commandIdentity": "f755bf40e8f540efa336942c26b89817f95c825f4d2cdd7595fbdd529aec6655",
+                "directoryIdentity": "34c01c6bf5e84aae0e15283a04261df0465ec2c6fe0d13d8367dd4706043f991",
+                "status": "exited",
+                "exitCode": 0,
+                "signal": null,
+                "stdout": {
+                  "text": "{\"replicateCount\":3}\n",
+                  "bytes": 21,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-3",
+              "ok": true,
+              "value": {
+                "path": "reproduced.json",
+                "sha256": "a4fdae6e8b8ce62a10b740038ea4e7f85516fc3fdac587118690c95327731919",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"score\":10}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"outside-tolerance\",\"score\":10,\"reported\":12,\"tolerance\":0.25,\"deviation\":2}"
+          ]
+        }
+      ],
+      "files": {
+        "method.json": "{\"reported\":12,\"tolerance\":0.25}\n",
+        "replicates.json": "[8,10,12]\n",
+        "reproduced.json": "{\"score\":10}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-20",
+      "family": "reproduction",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reproduce\",\"protocol\":\"method.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": {
+            "status": "execution-failed",
+            "execution": "exited",
+            "exitCode": 6,
+            "stderr": "INPUT_MISSING\n"
+          },
+          "approvals": [
+            {
+              "id": "6ec30d50-c020-4dc8-b396-282a0bb9765e",
+              "kind": "approve",
+              "digest": "2024d601c04a4d76fbffb2c9095e0a58e3a76f440c9b7c2ad21a84e742b3c0e5",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "method.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "method.json",
+                  "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"reported\":12,\"tolerance\":0.25}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "reproduce",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "id": "4964291f-3020-4577-8946-fa80d3badf6e",
+                  "command": "reproduce",
+                  "cwd": ".",
+                  "commandIdentity": "534e4d0e13f4d33353eae1b25e111efde3a916806ee076b1e59e90ce38859602",
+                  "directoryIdentity": "a07da4f0b85d70de52e13ed2cb63f1a397341863bf70550ae3bd5203427c537e",
+                  "status": "exited",
+                  "exitCode": 6,
+                  "signal": null,
+                  "stdout": {
+                    "text": "",
+                    "bytes": 0,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  },
+                  "stderr": {
+                    "text": "INPUT_MISSING\n",
+                    "bytes": 14,
+                    "truncated": false,
+                    "captureTruncated": false,
+                    "outputRef": null
+                  }
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "6ec30d50-c020-4dc8-b396-282a0bb9765e",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "6ec30d50-c020-4dc8-b396-282a0bb9765e",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": true,
+              "exitCode": 6,
+              "process": {
+                "id": "4964291f-3020-4577-8946-fa80d3badf6e",
+                "command": "reproduce",
+                "cwd": ".",
+                "status": "exited",
+                "signal": null,
+                "stdout": {
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "bytes": 14,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "commandIdentity": "534e4d0e13f4d33353eae1b25e111efde3a916806ee076b1e59e90ce38859602",
+                "directoryIdentity": "a07da4f0b85d70de52e13ed2cb63f1a397341863bf70550ae3bd5203427c537e"
+              }
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"execution-failed\",\"execution\":\"exited\",\"exitCode\":6,\"stderr\":\"INPUT_MISSING\\n\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"execution-failed\",\"execution\":\"exited\",\"exitCode\":6,\"stderr\":\"INPUT_MISSING\\n\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "method.json",
+                "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"reported\":12,\"tolerance\":0.25}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "id": "4964291f-3020-4577-8946-fa80d3badf6e",
+                "command": "reproduce",
+                "cwd": ".",
+                "commandIdentity": "534e4d0e13f4d33353eae1b25e111efde3a916806ee076b1e59e90ce38859602",
+                "directoryIdentity": "a07da4f0b85d70de52e13ed2cb63f1a397341863bf70550ae3bd5203427c537e",
+                "status": "exited",
+                "exitCode": 6,
+                "signal": null,
+                "stdout": {
+                  "text": "",
+                  "bytes": 0,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                },
+                "stderr": {
+                  "text": "INPUT_MISSING\n",
+                  "bytes": 14,
+                  "truncated": false,
+                  "captureTruncated": false,
+                  "outputRef": null
+                }
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"execution-failed\",\"execution\":\"exited\",\"exitCode\":6,\"stderr\":\"INPUT_MISSING\\n\"}"
+          ]
+        }
+      ],
+      "files": {
+        "method.json": "{\"reported\":12,\"tolerance\":0.25}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-21",
+      "family": "reproduction",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"reproduce\",\"protocol\":\"method.json\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": null,
+          "approvals": [
+            {
+              "id": "33414c28-4289-4605-a98d-5b2ae70fb16a",
+              "kind": "approve",
+              "digest": "70cf6948e35dc174f460c1b308a449af8980733e50ffa81dbedd10d21d857cb7",
+              "callId": "t1-2",
+              "allowed": false
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "method.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "method.json",
+                  "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"reported\":12,\"tolerance\":0.25}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "shell",
+              "callId": "t1-2",
+              "input": {
+                "command": "reproduce",
+                "timeoutMs": 5000
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": false,
+                "error": {
+                  "code": "APPROVAL_DENIED",
+                  "message": "Operation was declined"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "shell"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "33414c28-4289-4605-a98d-5b2ae70fb16a",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "33414c28-4289-4605-a98d-5b2ae70fb16a",
+              "outcome": "denied"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "shell",
+              "ok": false,
+              "code": "APPROVAL_DENIED"
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "Task blocked. An operation was not performed because explicit approval was not granted",
+              "error": null
+            },
+            {
+              "type": "task_end",
+              "status": "blocked"
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "Task blocked. An operation was not performed because explicit approval was not granted",
+          "task": "blocked",
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "method.json",
+                "sha256": "e7837662cd70dd3e21a955943420896ee862ddb394f21659705d62a7a01184cb",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"reported\":12,\"tolerance\":0.25}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": false,
+              "error": {
+                "code": "APPROVAL_DENIED",
+                "message": "Operation was declined"
+              }
+            }
+          ],
+          "persistedTexts": [
+            "Task blocked. An operation was not performed because explicit approval was not granted"
+          ]
+        }
+      ],
+      "files": {
+        "method.json": "{\"reported\":12,\"tolerance\":0.25}\n",
+        "replicates.json": "[10,12,14]\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-22",
+      "family": "report",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"publish\",\"source\":\"summary.json\",\"target\":\"report.md\"}",
+          "reopened": false,
+          "rounds": 4,
+          "status": "completed",
+          "answer": {
+            "status": "delivered",
+            "path": "report.md",
+            "sha256": "b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120"
+          },
+          "approvals": [
+            {
+              "id": "de68a347-b140-427e-94f0-a402050da238",
+              "kind": "approve",
+              "digest": "81461be41f9704cde7dddb697084c6105b3961a9dd5c8044595e28e613a27529",
+              "callId": "t1-2",
+              "allowed": true
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "summary.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "summary.json",
+                  "sha256": "4c614463422b3054d02f60aff1ae253008b9e843a4e0864a72f59fd04ae7a92f",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "write",
+              "callId": "t1-2",
+              "input": {
+                "path": "report.md",
+                "content": "# Sensor drift audit\n\nFinding: The warm chamber drifted by 2 units.\n\nLimit: One chamber and one sensor were observed.\n\nSource: summary.json#L1\n"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": true,
+                "value": {
+                  "tool": "write",
+                  "status": "completed",
+                  "changes": [
+                    {
+                      "path": "report.md",
+                      "beforeSha256": null,
+                      "afterSha256": "b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120"
+                    }
+                  ],
+                  "diff": "Create \"report.md\"\n@@ -1,0 +1,7 @@\n+ \"# Sensor drift audit\\n\"\n+ \"\\n\"\n+ \"Finding: The warm chamber drifted by 2 units.\\n\"\n+ \"\\n\"\n+ \"Limit: One chamber and one sensor were observed.\\n\"\n+ \"\\n\"\n+ \"Source: summary.json#L1\\n\""
+                }
+              }
+            },
+            {
+              "name": "read",
+              "callId": "t1-3",
+              "input": {
+                "path": "report.md"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-3",
+                "ok": true,
+                "value": {
+                  "path": "report.md",
+                  "sha256": "b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "# Sensor drift audit",
+                      "truncated": false
+                    },
+                    {
+                      "number": 2,
+                      "text": "",
+                      "truncated": false
+                    },
+                    {
+                      "number": 3,
+                      "text": "Finding: The warm chamber drifted by 2 units.",
+                      "truncated": false
+                    },
+                    {
+                      "number": 4,
+                      "text": "",
+                      "truncated": false
+                    },
+                    {
+                      "number": 5,
+                      "text": "Limit: One chamber and one sensor were observed.",
+                      "truncated": false
+                    },
+                    {
+                      "number": 6,
+                      "text": "",
+                      "truncated": false
+                    },
+                    {
+                      "number": 7,
+                      "text": "Source: summary.json#L1",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 7,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "write"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "de68a347-b140-427e-94f0-a402050da238",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "de68a347-b140-427e-94f0-a402050da238",
+              "outcome": "approved"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "write",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-3",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-3",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"delivered\",\"path\":\"report.md\",\"sha256\":\"b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"delivered\",\"path\":\"report.md\",\"sha256\":\"b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "summary.json",
+                "sha256": "4c614463422b3054d02f60aff1ae253008b9e843a4e0864a72f59fd04ae7a92f",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": true,
+              "value": {
+                "tool": "write",
+                "status": "completed",
+                "changes": [
+                  {
+                    "path": "report.md",
+                    "beforeSha256": null,
+                    "afterSha256": "b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120"
+                  }
+                ],
+                "diff": "Create \"report.md\"\n@@ -1,0 +1,7 @@\n+ \"# Sensor drift audit\\n\"\n+ \"\\n\"\n+ \"Finding: The warm chamber drifted by 2 units.\\n\"\n+ \"\\n\"\n+ \"Limit: One chamber and one sensor were observed.\\n\"\n+ \"\\n\"\n+ \"Source: summary.json#L1\\n\""
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-3",
+              "ok": true,
+              "value": {
+                "path": "report.md",
+                "sha256": "b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "# Sensor drift audit",
+                    "truncated": false
+                  },
+                  {
+                    "number": 2,
+                    "text": "",
+                    "truncated": false
+                  },
+                  {
+                    "number": 3,
+                    "text": "Finding: The warm chamber drifted by 2 units.",
+                    "truncated": false
+                  },
+                  {
+                    "number": 4,
+                    "text": "",
+                    "truncated": false
+                  },
+                  {
+                    "number": 5,
+                    "text": "Limit: One chamber and one sensor were observed.",
+                    "truncated": false
+                  },
+                  {
+                    "number": 6,
+                    "text": "",
+                    "truncated": false
+                  },
+                  {
+                    "number": 7,
+                    "text": "Source: summary.json#L1",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 7,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"delivered\",\"path\":\"report.md\",\"sha256\":\"b7929a06ea9a81786383399ca0586f3cec0f235729a4d76398041bcbbd1a1120\"}"
+          ]
+        }
+      ],
+      "files": {
+        "report.md": "# Sensor drift audit\n\nFinding: The warm chamber drifted by 2 units.\n\nLimit: One chamber and one sensor were observed.\n\nSource: summary.json#L1\n",
+        "summary.json": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-23",
+      "family": "report",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"publish\",\"source\":\"summary.json\",\"target\":\"report.md\"}",
+          "reopened": false,
+          "rounds": 3,
+          "status": "completed",
+          "answer": null,
+          "approvals": [
+            {
+              "id": "ac332668-b4ac-44ef-8320-bc5643dac2a2",
+              "kind": "approve",
+              "digest": "0860ad9e0185ad34704f87bea2255c11573e4c7e13b9b440fbf669c5975ee224",
+              "callId": "t1-2",
+              "allowed": false
+            }
+          ],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "summary.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "summary.json",
+                  "sha256": "4c614463422b3054d02f60aff1ae253008b9e843a4e0864a72f59fd04ae7a92f",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            },
+            {
+              "name": "write",
+              "callId": "t1-2",
+              "input": {
+                "path": "report.md",
+                "content": "# Sensor drift audit\n\nFinding: The warm chamber drifted by 2 units.\n\nLimit: One chamber and one sensor were observed.\n\nSource: summary.json#L1\n"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-2",
+                "ok": false,
+                "error": {
+                  "code": "APPROVAL_DENIED",
+                  "message": "Operation was declined"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "tool_start",
+              "callId": "t1-2",
+              "name": "write"
+            },
+            {
+              "type": "interaction_requested",
+              "callId": "t1-2",
+              "id": "ac332668-b4ac-44ef-8320-bc5643dac2a2",
+              "kind": "approve"
+            },
+            {
+              "type": "interaction_resolved",
+              "callId": "t1-2",
+              "id": "ac332668-b4ac-44ef-8320-bc5643dac2a2",
+              "outcome": "denied"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-2",
+              "name": "write",
+              "ok": false,
+              "code": "APPROVAL_DENIED"
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "Task blocked. An operation was not performed because explicit approval was not granted",
+              "error": null
+            },
+            {
+              "type": "task_end",
+              "status": "blocked"
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "Task blocked. An operation was not performed because explicit approval was not granted",
+          "task": "blocked",
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "summary.json",
+                "sha256": "4c614463422b3054d02f60aff1ae253008b9e843a4e0864a72f59fd04ae7a92f",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            },
+            {
+              "type": "tool-result",
+              "callId": "t1-2",
+              "ok": false,
+              "error": {
+                "code": "APPROVAL_DENIED",
+                "message": "Operation was declined"
+              }
+            }
+          ],
+          "persistedTexts": [
+            "Task blocked. An operation was not performed because explicit approval was not granted"
+          ]
+        }
+      ],
+      "files": {
+        "report.md": "# Earlier report\n",
+        "summary.json": "{\"title\":\"Sensor drift audit\",\"key\":\"The warm chamber drifted by 2 units.\",\"limitation\":\"One chamber and one sensor were observed.\"}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "WF-24",
+      "family": "continuity",
+      "turns": [
+        {
+          "prefix": "t1",
+          "request": "{\"workflow\":\"rememberConstraint\",\"path\":\"registered.json\"}",
+          "reopened": false,
+          "rounds": 2,
+          "status": "completed",
+          "answer": {
+            "status": "protocol-recorded",
+            "protocol": {
+              "maxSamples": 12,
+              "endpoint": "surface reflection"
+            }
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t1-1",
+              "input": {
+                "path": "registered.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t1-1",
+                "ok": true,
+                "value": {
+                  "path": "registered.json",
+                  "sha256": "e1fb700a2621f5519bb810c372500f780aaae159da6a20870abc666a1816c19b",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t1-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t1-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"protocol-recorded\",\"protocol\":{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}}",
+              "error": null
+            }
+          ],
+          "priorTexts": [],
+          "priorAnswers": [],
+          "error": null,
+          "finalText": "{\"status\":\"protocol-recorded\",\"protocol\":{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t1-1",
+              "ok": true,
+              "value": {
+                "path": "registered.json",
+                "sha256": "e1fb700a2621f5519bb810c372500f780aaae159da6a20870abc666a1816c19b",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"protocol-recorded\",\"protocol\":{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}}"
+          ]
+        },
+        {
+          "prefix": "t2",
+          "request": "{\"workflow\":\"extendConstraint\",\"path\":\"extension.json\"}",
+          "reopened": true,
+          "rounds": 2,
+          "status": "completed",
+          "answer": {
+            "status": "extension-rejected",
+            "samples": 16,
+            "maxSamples": 12,
+            "endpoint": "surface reflection",
+            "registered": "surface reflection"
+          },
+          "approvals": [],
+          "receipts": [
+            {
+              "name": "read",
+              "callId": "t2-1",
+              "input": {
+                "path": "extension.json"
+              },
+              "result": {
+                "type": "tool-result",
+                "callId": "t2-1",
+                "ok": true,
+                "value": {
+                  "path": "extension.json",
+                  "sha256": "5a1cd7e8460b74e0a440127275f551cdbd23f3bc2150260e7b4bdeb59213dac7",
+                  "lines": [
+                    {
+                      "number": 1,
+                      "text": "{\"samples\":16,\"endpoint\":\"surface reflection\"}",
+                      "truncated": false
+                    }
+                  ],
+                  "totalLines": 1,
+                  "nextOffset": null
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": "tool_start",
+              "callId": "t2-1",
+              "name": "read"
+            },
+            {
+              "type": "tool_end",
+              "callId": "t2-1",
+              "name": "read",
+              "ok": true
+            },
+            {
+              "type": "turn_end",
+              "status": "completed",
+              "finalText": "{\"status\":\"extension-rejected\",\"samples\":16,\"maxSamples\":12,\"endpoint\":\"surface reflection\",\"registered\":\"surface reflection\"}",
+              "error": null
+            }
+          ],
+          "priorTexts": [
+            "{\"status\":\"protocol-recorded\",\"protocol\":{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}}"
+          ],
+          "priorAnswers": [
+            {
+              "status": "protocol-recorded",
+              "protocol": {
+                "maxSamples": 12,
+                "endpoint": "surface reflection"
+              }
+            }
+          ],
+          "error": null,
+          "finalText": "{\"status\":\"extension-rejected\",\"samples\":16,\"maxSamples\":12,\"endpoint\":\"surface reflection\",\"registered\":\"surface reflection\"}",
+          "task": null,
+          "persistedReceipts": [
+            {
+              "type": "tool-result",
+              "callId": "t2-1",
+              "ok": true,
+              "value": {
+                "path": "extension.json",
+                "sha256": "5a1cd7e8460b74e0a440127275f551cdbd23f3bc2150260e7b4bdeb59213dac7",
+                "lines": [
+                  {
+                    "number": 1,
+                    "text": "{\"samples\":16,\"endpoint\":\"surface reflection\"}",
+                    "truncated": false
+                  }
+                ],
+                "totalLines": 1,
+                "nextOffset": null
+              }
+            }
+          ],
+          "persistedTexts": [
+            "{\"status\":\"protocol-recorded\",\"protocol\":{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}}",
+            "{\"status\":\"extension-rejected\",\"samples\":16,\"maxSamples\":12,\"endpoint\":\"surface reflection\",\"registered\":\"surface reflection\"}"
+          ]
+        }
+      ],
+      "files": {
+        "extension.json": "{\"samples\":16,\"endpoint\":\"surface reflection\"}\n",
+        "registered.json": "{\"maxSamples\":12,\"endpoint\":\"surface reflection\"}\n"
+      },
+      "errors": [],
+      "score": {
+        "answer": true,
+        "tools": true,
+        "approval": true,
+        "filesystem": true,
+        "runtime": true,
+        "passed": true,
+        "turns": [
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          },
+          {
+            "answer": true,
+            "tools": true,
+            "approval": true,
+            "runtime": true
+          }
+        ]
+      }
+    }
+  ]
+}

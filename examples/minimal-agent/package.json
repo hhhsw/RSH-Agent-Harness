@@ -1,0 +1,14 @@
+{
+  "name": "@ah/example-minimal-agent",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Embedded agent without a database: in-memory session, scripted model, echo tool, agent loop.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@ah/core": "workspace:*"
+  }
+}

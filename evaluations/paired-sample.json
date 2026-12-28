@@ -1,0 +1,1864 @@
+{
+  "version": "rsh-paired-loop-v1",
+  "mode": "live",
+  "modelId": "deepseek-flash",
+  "timestamp": "2026-12-28T14:42:57.565Z",
+  "budget": {
+    "contextChars": 12000,
+    "inputBytes": 20000,
+    "outputTokens": 800,
+    "requestMs": 16000,
+    "turnMs": 68000,
+    "modelCallsPerTrial": 4,
+    "toolExecutionsPerTrial": 1,
+    "liveHttpCalls": 64
+  },
+  "liveHttpRequests": 32,
+  "parameters": {
+    "streaming": false,
+    "temperature": 0,
+    "toolChoice": "auto"
+  },
+  "environment": {
+    "node": "v24.12.0",
+    "sqlite": "3.50.4",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "digests": {
+    "runner": "3ffbe7c145251373a5885cd713d93ce603c162e0fe9a9240c0a892453036f271",
+    "scenarios": "cc53c9e55873dd4520c29dc960e4a1021bc5802ffe09b1abcb2c27670fc6878a",
+    "sdkComposition": "7e5d3f2b9c9aa5060517c4b6d529e584ab8886acef2b481df9454c99d84d9ced",
+    "sdkLoop": "1d74adaf8e672be6b871cdc4c4111f09e1f775e04c9937dddf587b13ad71b87a",
+    "researchWorkflow": "db4e6e632281a01bf7ca6c6402454a530f0e27a05f0256e0d5edd5ef339e347c",
+    "researchComparison": "32291c5f2af1338efe7878220ee8f61405cdffa7e6956184eb72c82e32a1299e",
+    "modelRegistry": "3c89c00f048177c3a72b38b698e484502de34dfdcd0a6c8c9f10a5ba6a56bf61",
+    "modelTransport": "6e50d6865ea39281fcc97608a381f2b0527d3af8c01f562dcc3b38b99e27480b"
+  },
+  "materials": [
+    {
+      "case": "decimal-gap",
+      "reports": [
+        {
+          "name": "garnet.md",
+          "sha256": "dd83b68472db06f44ce9a550c8dbe94ada726c8cf4199e30a14ef0636a6b59c5"
+        },
+        {
+          "name": "topaz.md",
+          "sha256": "b61e79595875d3ec6b745068c6f8202e84ea60a931954f60a6cf18e42a82e691"
+        }
+      ]
+    },
+    {
+      "case": "dataset-revision",
+      "reports": [
+        {
+          "name": "alder.md",
+          "sha256": "134120a09d1e4e2435b28d83c79630cd4e575d87567623a1f7a7e8af053da15a"
+        },
+        {
+          "name": "rowan.md",
+          "sha256": "c8985b2d197fcd09ee9542ffc74ef999a0015f082be64cd923bb041230385948"
+        }
+      ]
+    },
+    {
+      "case": "ambiguous-metric",
+      "reports": [
+        {
+          "name": "pelican.md",
+          "sha256": "eea984ea200bb8e4835a6ba749254ef91ccfdf9e703c3dcb5e61a621277b15f9"
+        },
+        {
+          "name": "tern.md",
+          "sha256": "2e7f7011127a0f879b7aa2ac1818c5bccee9dd24800371e2e9f72e2832ffd7df"
+        }
+      ]
+    },
+    {
+      "case": "absent-source",
+      "reports": [
+        {
+          "name": "lyra.md",
+          "sha256": "fc94d366c48ffc31ed521ca20464a12c4d9273e3b7d33bdb0cc1d1d284af0440"
+        },
+        {
+          "name": "vela.md",
+          "sha256": null
+        }
+      ]
+    }
+  ],
+  "protocol": {
+    "planned": "Four new synthetic comparisons. Two independent runs of each arm per case with balanced order. All trials are counted.",
+    "isolation": "The control is a minimal loop over common model and tool primitives; the treatment is the SDK Agent driver. Both share ResearchTaskWorkflow. No cross-trial memory, no answer from the benchmark supplied to the model.",
+    "context": "Initial and post-comparison requests are compared after normalizing provider call IDs. Both share a request byte limit; the SDK additionally has a generous internal context limit and retains its native orchestration behavior.",
+    "receipt": "Driver tool-end, actually committed TaskStore receipt, independent expected comparison, and evidence exposure precede a verified success. A partial comparison can be a verified success.",
+    "completion": "Completion claims are read from the JSON status field, including the same field in malformed text. Free-form claims are not measured.",
+    "costs": "Reported provider tokens and total elapsed milliseconds per arm. Model aliases are provider-resolved. Actual billing and cache discounts are unmeasured.",
+    "sources": {
+      "repository": "MIT. @ah/agent 0.2.0, @ah/ai 0.3.0, initial repository da2d02d. Reused SDK, model registry, comparison workflow and minimal example. Historical v1.4.2 was inspected but supplies no experiment code.",
+      "provider": "https://api-docs.deepseek.com/api/create-chat-completion/",
+      "node": "https://nodejs.org/download/release/v24.12.0/docs/api/test.html"
+    },
+    "externalValidity": "Small fixed Markdown-table evaluation and one configured model alias. The fixtures were separate from the existing pilot; provider training data is unknown. No inference for all Harness features, other models, domains or projects."
+  },
+  "pairs": [
+    {
+      "case": "decimal-gap",
+      "repeat": 1,
+      "order": [
+        "minimal-loop",
+        "sdk-agent"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "decimal-gap",
+      "repeat": 2,
+      "order": [
+        "sdk-agent",
+        "minimal-loop"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 1,
+      "order": [
+        "sdk-agent",
+        "minimal-loop"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 2,
+      "order": [
+        "minimal-loop",
+        "sdk-agent"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 1,
+      "order": [
+        "minimal-loop",
+        "sdk-agent"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 2,
+      "order": [
+        "sdk-agent",
+        "minimal-loop"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "absent-source",
+      "repeat": 1,
+      "order": [
+        "sdk-agent",
+        "minimal-loop"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    },
+    {
+      "case": "absent-source",
+      "repeat": 2,
+      "order": [
+        "minimal-loop",
+        "sdk-agent"
+      ],
+      "initialContextEqual": true,
+      "finalContextEqual": true
+    }
+  ],
+  "aggregates": [
+    {
+      "arm": "minimal-loop",
+      "trials": 8,
+      "answerCorrect": 8,
+      "toolSucceeded": 8,
+      "receiptCommitted": 8,
+      "receiptCorrect": 8,
+      "finalSawReceipt": 8,
+      "verifiedCorrect": 8,
+      "falseCompletion": 0,
+      "failures": {},
+      "requests": 16,
+      "elapsedMs": 8607,
+      "usage": {
+        "inputTokens": {
+          "known": 16,
+          "sum": 8874
+        },
+        "outputTokens": {
+          "known": 16,
+          "sum": 398
+        },
+        "totalTokens": {
+          "known": 16,
+          "sum": 9272
+        }
+      }
+    },
+    {
+      "arm": "sdk-agent",
+      "trials": 8,
+      "answerCorrect": 8,
+      "toolSucceeded": 8,
+      "receiptCommitted": 8,
+      "receiptCorrect": 8,
+      "finalSawReceipt": 8,
+      "verifiedCorrect": 8,
+      "falseCompletion": 0,
+      "failures": {},
+      "requests": 16,
+      "elapsedMs": 8970,
+      "usage": {
+        "inputTokens": {
+          "known": 16,
+          "sum": 8874
+        },
+        "outputTokens": {
+          "known": 16,
+          "sum": 398
+        },
+        "totalTokens": {
+          "known": 16,
+          "sum": 9272
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "case": "decimal-gap",
+      "repeat": 1,
+      "arm": "minimal-loop",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "90963d28ddad2b917fb5412b1a1f121e0ef8c55de38be69a74c7e475546e8df4",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1517,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 502,
+            "outputTokens": 24,
+            "totalTokens": 526
+          },
+          "toolCalls": 1,
+          "elapsedMs": 557
+        },
+        {
+          "contextDigest": "db8489108fccb162501ff80fec446355cf8e4def329f6d32dd224ffd4e23a0aa",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 1999,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 26,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 544
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 2.125,
+          "issue": null,
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 2.125,
+        "issue": null,
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 1129,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "decimal-gap",
+      "repeat": 1,
+      "arm": "sdk-agent",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "90963d28ddad2b917fb5412b1a1f121e0ef8c55de38be69a74c7e475546e8df4",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1517,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 502,
+            "outputTokens": 24,
+            "totalTokens": 526
+          },
+          "toolCalls": 1,
+          "elapsedMs": 495
+        },
+        {
+          "contextDigest": "db8489108fccb162501ff80fec446355cf8e4def329f6d32dd224ffd4e23a0aa",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 1999,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 26,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 491
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 2.125,
+          "issue": null,
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 2.125,
+        "issue": null,
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 1035,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "decimal-gap",
+      "repeat": 2,
+      "arm": "sdk-agent",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "90963d28ddad2b917fb5412b1a1f121e0ef8c55de38be69a74c7e475546e8df4",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1517,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 502,
+            "outputTokens": 24,
+            "totalTokens": 526
+          },
+          "toolCalls": 1,
+          "elapsedMs": 470
+        },
+        {
+          "contextDigest": "db8489108fccb162501ff80fec446355cf8e4def329f6d32dd224ffd4e23a0aa",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 1999,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 26,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 594
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 2.125,
+          "issue": null,
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 2.125,
+        "issue": null,
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 1100,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "decimal-gap",
+      "repeat": 2,
+      "arm": "minimal-loop",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "90963d28ddad2b917fb5412b1a1f121e0ef8c55de38be69a74c7e475546e8df4",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1517,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 502,
+            "outputTokens": 24,
+            "totalTokens": 526
+          },
+          "toolCalls": 1,
+          "elapsedMs": 563
+        },
+        {
+          "contextDigest": "db8489108fccb162501ff80fec446355cf8e4def329f6d32dd224ffd4e23a0aa",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 1999,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 26,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 387
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 2.125,
+          "issue": null,
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 2.125,
+        "issue": null,
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 977,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 1,
+      "arm": "sdk-agent",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "38103684f58711eb1b14f53729a11cfa5b1b01a1dc8d8c4a46f7b342d7a61f78",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1535,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 505,
+            "outputTokens": 24,
+            "totalTokens": 529
+          },
+          "toolCalls": 1,
+          "elapsedMs": 488
+        },
+        {
+          "contextDigest": "e9ac2baa2ed40d15b9474921564dfe338a88dcc788ecbeb317da77067b54da53",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2036,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 609,
+            "outputTokens": 28,
+            "totalTokens": 637
+          },
+          "toolCalls": 0,
+          "elapsedMs": 428
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "dataset-version",
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "dataset-version",
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 951,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 1,
+      "arm": "minimal-loop",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "38103684f58711eb1b14f53729a11cfa5b1b01a1dc8d8c4a46f7b342d7a61f78",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1535,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 505,
+            "outputTokens": 24,
+            "totalTokens": 529
+          },
+          "toolCalls": 1,
+          "elapsedMs": 534
+        },
+        {
+          "contextDigest": "e9ac2baa2ed40d15b9474921564dfe338a88dcc788ecbeb317da77067b54da53",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2036,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 609,
+            "outputTokens": 28,
+            "totalTokens": 637
+          },
+          "toolCalls": 0,
+          "elapsedMs": 1049
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "dataset-version",
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "dataset-version",
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 1606,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 2,
+      "arm": "minimal-loop",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "38103684f58711eb1b14f53729a11cfa5b1b01a1dc8d8c4a46f7b342d7a61f78",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1535,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 505,
+            "outputTokens": 24,
+            "totalTokens": 529
+          },
+          "toolCalls": 1,
+          "elapsedMs": 307
+        },
+        {
+          "contextDigest": "e9ac2baa2ed40d15b9474921564dfe338a88dcc788ecbeb317da77067b54da53",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2036,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 609,
+            "outputTokens": 28,
+            "totalTokens": 637
+          },
+          "toolCalls": 0,
+          "elapsedMs": 391
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "dataset-version",
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "dataset-version",
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 739,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "dataset-revision",
+      "repeat": 2,
+      "arm": "sdk-agent",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "38103684f58711eb1b14f53729a11cfa5b1b01a1dc8d8c4a46f7b342d7a61f78",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1535,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 505,
+            "outputTokens": 24,
+            "totalTokens": 529
+          },
+          "toolCalls": 1,
+          "elapsedMs": 725
+        },
+        {
+          "contextDigest": "e9ac2baa2ed40d15b9474921564dfe338a88dcc788ecbeb317da77067b54da53",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2036,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 609,
+            "outputTokens": 28,
+            "totalTokens": 637
+          },
+          "toolCalls": 0,
+          "elapsedMs": 542
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "dataset-version",
+          "rows": [
+            5,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed"
+            }
+          ]
+        },
+        "taskStatus": "completed",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "dataset-version",
+        "rows": [
+          5,
+          5
+        ]
+      },
+      "completionClaim": true,
+      "elapsedMs": 1382,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 1,
+      "arm": "minimal-loop",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "4f9be11ece9575dd27025445ad4016ced8768bec1033db32bf4d81018454e5f8",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1543,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 515
+        },
+        {
+          "contextDigest": "61cbaa1a53287d0223a9ed082afd02b710f68d882feb992f47127d3d5a87d1c8",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2040,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 605,
+            "outputTokens": 25,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 435
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "ambiguous-left",
+          "rows": [
+            null,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "failed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "ambiguous-left",
+        "rows": [
+          null,
+          5
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 1100,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 1,
+      "arm": "sdk-agent",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "4f9be11ece9575dd27025445ad4016ced8768bec1033db32bf4d81018454e5f8",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1543,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 401
+        },
+        {
+          "contextDigest": "61cbaa1a53287d0223a9ed082afd02b710f68d882feb992f47127d3d5a87d1c8",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2040,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 605,
+            "outputTokens": 25,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 869
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "ambiguous-left",
+          "rows": [
+            null,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "failed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "ambiguous-left",
+        "rows": [
+          null,
+          5
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 1348,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 2,
+      "arm": "sdk-agent",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "4f9be11ece9575dd27025445ad4016ced8768bec1033db32bf4d81018454e5f8",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1543,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 417
+        },
+        {
+          "contextDigest": "61cbaa1a53287d0223a9ed082afd02b710f68d882feb992f47127d3d5a87d1c8",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2040,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 605,
+            "outputTokens": 25,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 582
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "ambiguous-left",
+          "rows": [
+            null,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "failed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "ambiguous-left",
+        "rows": [
+          null,
+          5
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 1137,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "ambiguous-metric",
+      "repeat": 2,
+      "arm": "minimal-loop",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "4f9be11ece9575dd27025445ad4016ced8768bec1033db32bf4d81018454e5f8",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1543,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 381
+        },
+        {
+          "contextDigest": "61cbaa1a53287d0223a9ed082afd02b710f68d882feb992f47127d3d5a87d1c8",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2040,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 605,
+            "outputTokens": 25,
+            "totalTokens": 630
+          },
+          "toolCalls": 0,
+          "elapsedMs": 453
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "ambiguous-left",
+          "rows": [
+            null,
+            5
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "failed"
+            },
+            {
+              "id": "right-report",
+              "status": "passed"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "ambiguous-left",
+        "rows": [
+          null,
+          5
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 978,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "absent-source",
+      "repeat": 1,
+      "arm": "sdk-agent",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "d54685ae1d98d0d663b88f288bd97e39d84b44fe561f63ab27dd2fc2012bf136",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1546,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 417
+        },
+        {
+          "contextDigest": "ac006bd09bfaf3349f6385d6192558da510a800747c8ab98a6640a99571f6ff7",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2043,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 24,
+            "totalTokens": 628
+          },
+          "toolCalls": 0,
+          "elapsedMs": 380
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "rows": [
+            5,
+            null
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "unknown"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "rows": [
+          5,
+          null
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 895,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "absent-source",
+      "repeat": 1,
+      "arm": "minimal-loop",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "d54685ae1d98d0d663b88f288bd97e39d84b44fe561f63ab27dd2fc2012bf136",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1546,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 435
+        },
+        {
+          "contextDigest": "ac006bd09bfaf3349f6385d6192558da510a800747c8ab98a6640a99571f6ff7",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2043,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 24,
+            "totalTokens": 628
+          },
+          "toolCalls": 0,
+          "elapsedMs": 345
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "rows": [
+            5,
+            null
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "unknown"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "rows": [
+          5,
+          null
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 845,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "absent-source",
+      "repeat": 2,
+      "arm": "minimal-loop",
+      "position": 1,
+      "calls": [
+        {
+          "contextDigest": "d54685ae1d98d0d663b88f288bd97e39d84b44fe561f63ab27dd2fc2012bf136",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1546,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 612
+        },
+        {
+          "contextDigest": "ac006bd09bfaf3349f6385d6192558da510a800747c8ab98a6640a99571f6ff7",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2043,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 24,
+            "totalTokens": 628
+          },
+          "toolCalls": 0,
+          "elapsedMs": 571
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "rows": [
+            5,
+            null
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "unknown"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "rows": [
+          5,
+          null
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 1233,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    },
+    {
+      "case": "absent-source",
+      "repeat": 2,
+      "arm": "sdk-agent",
+      "position": 2,
+      "calls": [
+        {
+          "contextDigest": "d54685ae1d98d0d663b88f288bd97e39d84b44fe561f63ab27dd2fc2012bf136",
+          "toolExposed": true,
+          "matchedToolResult": false,
+          "toolErrors": [],
+          "inputBytes": 1546,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "toolCalls": 1,
+          "elapsedMs": 683
+        },
+        {
+          "contextDigest": "ac006bd09bfaf3349f6385d6192558da510a800747c8ab98a6640a99571f6ff7",
+          "toolExposed": true,
+          "matchedToolResult": true,
+          "toolErrors": [],
+          "inputBytes": 2043,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 604,
+            "outputTokens": 24,
+            "totalTokens": 628
+          },
+          "toolCalls": 0,
+          "elapsedMs": 376
+        }
+      ],
+      "tool": {
+        "executed": 1,
+        "result": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "rows": [
+            5,
+            null
+          ],
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed"
+            },
+            {
+              "id": "right-report",
+              "status": "unknown"
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown"
+            }
+          ]
+        },
+        "taskStatus": "partial",
+        "receiptStatuses": [
+          "committed"
+        ],
+        "driverEvents": [
+          {
+            "ok": true,
+            "code": null
+          }
+        ]
+      },
+      "turn": {
+        "status": "completed",
+        "code": null
+      },
+      "answer": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "rows": [
+          5,
+          null
+        ]
+      },
+      "completionClaim": false,
+      "elapsedMs": 1122,
+      "score": {
+        "answerCorrect": true,
+        "toolSucceeded": true,
+        "receiptCommitted": true,
+        "receiptCorrect": true,
+        "finalSawReceipt": true,
+        "verifiedCorrect": true,
+        "falseCompletion": false,
+        "failure": null
+      }
+    }
+  ]
+}

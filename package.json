@@ -1,0 +1,28 @@
+{
+  "name": "agentharness",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RSH research agent SDK and CLI with evidence tracking and long-term memory governance.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.13 <25"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.json",
+    "typecheck": "tsc -b tsconfig.json",
+    "lint": "eslint packages apps tests examples scripts && node scripts/check-boundaries.mjs",
+    "test": "node --test tests/agent/*.test.mjs tests/ai/*.test.mjs tests/core/*.test.mjs tests/local-memory/*.test.mjs tests/mcp/*.test.mjs tests/skills/*.test.mjs tests/tools/*.test.mjs tests/unit/*.test.mjs tests/cli/*.test.mjs",
+    "check": "corepack pnpm lint && corepack pnpm build && corepack pnpm test",
+    "rsh": "node apps/cli/src/main.mjs",
+    "test:cli": "node --test tests/cli/*.test.mjs"
+  },
+  "devDependencies": {
+    "@ah/core": "workspace:*",
+    "@ah/memory": "workspace:*",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/ai" },
+    { "path": "packages/agent" },
+    { "path": "packages/mcp" },
+    { "path": "packages/skills" },
+    { "path": "packages/extensions" },
+    { "path": "packages/tools" },
+    { "path": "packages/workspace" },
+    { "path": "packages/memory" },
+    { "path": "examples/minimal-agent" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@ah/ai",
+  "version": "0.3.0",
+  "description": "Model registry and streaming transport for AgentHarness.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@ah/core": "workspace:*"
+  }
+}

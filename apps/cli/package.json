@@ -1,0 +1,10 @@
+{
+  "name": "@ah/research-cli",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local CLI for comparing research reports and reviewing evidence and memory.",
+  "license": "MIT",
+  "dependencies": {
+    "@ah/research-host": "workspace:*"
+  }
+}

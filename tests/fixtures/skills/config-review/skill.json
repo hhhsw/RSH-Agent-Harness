@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "requiredTools": ["read"],
+  "optionalTools": ["grep", "glob"],
+  "outputSchema": "assets/config-review.schema.json"
+}

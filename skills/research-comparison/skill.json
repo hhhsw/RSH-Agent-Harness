@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "requiredTools": ["compare_research_reports"],
+  "optionalTools": ["memory_extract"],
+  "checks": ["left-report", "right-report", "compare-conditions"]
+}

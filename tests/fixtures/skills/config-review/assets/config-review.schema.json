@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["setting", "conflicts", "locations"],
+  "properties": {
+    "setting": { "type": "string" },
+    "conflicts": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+    "locations": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+  }
+}

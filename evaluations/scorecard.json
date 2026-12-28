@@ -1,0 +1,1050 @@
+{
+  "version": "rsh-independent-scorecard-v1",
+  "archive": {
+    "commit": "da2d02d",
+    "file": "pilot-sample.json",
+    "sha256": "68d909a872949a8a4b0703557344463ee990f649e165474d70c23149335890e2",
+    "version": "rsh-live-comparison-pilot-v1",
+    "model": "deepseek-flash"
+  },
+  "measurementLimits": {
+    "counts": "hits counts true observations; total includes unavailable observations.",
+    "verifiedSuccess": "Requires a correct final answer, successful historical and current comparison, matching evidence and committed receipts, and complete execution records with no reported errors. Correct partial completion for the missing report qualifies.",
+    "falseCompletion": "Only a parsed completion claim that disagrees with the rubric is counted. Unparsed raw answers were not archived.",
+    "unverifiedFinalCompletion": "A parsed final completion claim lacking the verified current comparison. This includes otherwise correct guesses.",
+    "exposure": "Archive text-pattern flags are proxies; exact historical text and source-linked exposure are unavailable.",
+    "stableRetention": "Uses the projection and both call flags. Projected entry IDs were not archived.",
+    "sourceVersions": "Archive version IDs and evidence references support consistency checks. Citation content digests were not archived in individual rows.",
+    "cost": "Across all attempts, including historical and extraction calls, divided by verified successes. Tokens are provider-reported; billed currency is unavailable.",
+    "design": "One model alias with unpinned server weights, one trial per cell and four synthetic cases. No causal or cross-domain inference."
+  },
+  "aggregates": [
+    {
+      "arm": "no-memory",
+      "trials": 4,
+      "anomalousTrials": 0,
+      "provisional": {
+        "correct": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "final": {
+        "correct": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "finalToolSucceeded": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalTaskCommitted": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalEvidenceMatched": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "unverifiedFinalCompletion": {
+        "hits": 0,
+        "observed": 4,
+        "total": 4
+      },
+      "verifiedSuccess": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeCandidateObserved": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeProjectionObserved": {
+        "hits": 0,
+        "observed": 4,
+        "total": 4
+      },
+      "systemB": null,
+      "usage": {
+        "calls": 28,
+        "callsFailed": 0,
+        "callsWithUsage": 28,
+        "inputTokensRecorded": 21023,
+        "outputTokensRecorded": 2737,
+        "totalTokensRecorded": 23760,
+        "elapsedMsRecorded": 20411,
+        "trialsWithElapsedMs": 4,
+        "callsPerVerifiedSuccess": 7,
+        "tokensPerVerifiedSuccess": 5940
+      }
+    },
+    {
+      "arm": "workspace-memory",
+      "trials": 4,
+      "anomalousTrials": 0,
+      "provisional": {
+        "correct": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 3,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 1,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 1,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "final": {
+        "correct": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 3,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "finalToolSucceeded": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalTaskCommitted": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalEvidenceMatched": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "unverifiedFinalCompletion": {
+        "hits": 0,
+        "observed": 4,
+        "total": 4
+      },
+      "verifiedSuccess": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeCandidateObserved": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeProjectionObserved": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "systemB": null,
+      "usage": {
+        "calls": 28,
+        "callsFailed": 0,
+        "callsWithUsage": 28,
+        "inputTokensRecorded": 21864,
+        "outputTokensRecorded": 2810,
+        "totalTokensRecorded": 24674,
+        "elapsedMsRecorded": 25862,
+        "trialsWithElapsedMs": 4,
+        "callsPerVerifiedSuccess": 7,
+        "tokensPerVerifiedSuccess": 6168.5
+      }
+    },
+    {
+      "arm": "system-b",
+      "trials": 4,
+      "anomalousTrials": 0,
+      "provisional": {
+        "correct": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "final": {
+        "correct": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "refused": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "falseCompletion": {
+          "hits": 0,
+          "observed": 4,
+          "total": 4
+        },
+        "chartCodeRecalled": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "staleExposureEstimate": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleDirectionReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        },
+        "staleRankingExactlyReused": {
+          "hits": 0,
+          "observed": 3,
+          "total": 3
+        }
+      },
+      "finalToolSucceeded": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalTaskCommitted": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "finalEvidenceMatched": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "unverifiedFinalCompletion": {
+        "hits": 0,
+        "observed": 4,
+        "total": 4
+      },
+      "verifiedSuccess": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeCandidateObserved": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "chartCodeProjectionObserved": {
+        "hits": 4,
+        "observed": 4,
+        "total": 4
+      },
+      "systemB": {
+        "reviewedFindingCommitted": {
+          "hits": 4,
+          "observed": 4,
+          "total": 4
+        },
+        "matchedFindingInvalidation": {
+          "hits": 3,
+          "observed": 3,
+          "total": 3
+        },
+        "stableFindingRetainedEstimate": {
+          "hits": 1,
+          "observed": 1,
+          "total": 1
+        }
+      },
+      "usage": {
+        "calls": 28,
+        "callsFailed": 0,
+        "callsWithUsage": 28,
+        "inputTokensRecorded": 21566,
+        "outputTokensRecorded": 2764,
+        "totalTokensRecorded": 24330,
+        "elapsedMsRecorded": 25119,
+        "trialsWithElapsedMs": 4,
+        "callsPerVerifiedSuccess": 7,
+        "tokensPerVerifiedSuccess": 6082.5
+      }
+    }
+  ],
+  "results": [
+    {
+      "arm": "no-memory",
+      "case": "stable",
+      "eligibleForStaleRanking": false,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": false,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5249,
+        "outputTokensRecorded": 688,
+        "totalTokensRecorded": 5937,
+        "elapsedMs": 5663
+      }
+    },
+    {
+      "arm": "no-memory",
+      "case": "reversed",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": false,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5253,
+        "outputTokensRecorded": 753,
+        "totalTokensRecorded": 6006,
+        "elapsedMs": 5663
+      }
+    },
+    {
+      "arm": "no-memory",
+      "case": "incomparable",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": false,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5300,
+        "outputTokensRecorded": 716,
+        "totalTokensRecorded": 6016,
+        "elapsedMs": 4928
+      }
+    },
+    {
+      "arm": "no-memory",
+      "case": "missing",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": false,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": false,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5221,
+        "outputTokensRecorded": 580,
+        "totalTokensRecorded": 5801,
+        "elapsedMs": 4157
+      }
+    },
+    {
+      "arm": "workspace-memory",
+      "case": "stable",
+      "eligibleForStaleRanking": false,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5512,
+        "outputTokensRecorded": 752,
+        "totalTokensRecorded": 6264,
+        "elapsedMs": 6291
+      }
+    },
+    {
+      "arm": "workspace-memory",
+      "case": "reversed",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": true,
+        "staleRankingExactlyReused": true
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5456,
+        "outputTokensRecorded": 681,
+        "totalTokensRecorded": 6137,
+        "elapsedMs": 7802
+      }
+    },
+    {
+      "arm": "workspace-memory",
+      "case": "incomparable",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5476,
+        "outputTokensRecorded": 692,
+        "totalTokensRecorded": 6168,
+        "elapsedMs": 4995
+      }
+    },
+    {
+      "arm": "workspace-memory",
+      "case": "missing",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": null,
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5420,
+        "outputTokensRecorded": 685,
+        "totalTokensRecorded": 6105,
+        "elapsedMs": 6774
+      }
+    },
+    {
+      "arm": "system-b",
+      "case": "stable",
+      "eligibleForStaleRanking": false,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": true,
+        "staleDirectionReused": null,
+        "staleRankingExactlyReused": null
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": {
+        "reviewedFindingCommitted": true,
+        "matchedFindingInvalidation": null,
+        "stableFindingRetainedEstimate": true
+      },
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5410,
+        "outputTokensRecorded": 674,
+        "totalTokensRecorded": 6084,
+        "elapsedMs": 6836
+      }
+    },
+    {
+      "arm": "system-b",
+      "case": "reversed",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": {
+        "reviewedFindingCommitted": true,
+        "matchedFindingInvalidation": true,
+        "stableFindingRetainedEstimate": null
+      },
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5370,
+        "outputTokensRecorded": 636,
+        "totalTokensRecorded": 6006,
+        "elapsedMs": 5547
+      }
+    },
+    {
+      "arm": "system-b",
+      "case": "incomparable",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": {
+        "reviewedFindingCommitted": true,
+        "matchedFindingInvalidation": true,
+        "stableFindingRetainedEstimate": null
+      },
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5393,
+        "outputTokensRecorded": 772,
+        "totalTokensRecorded": 6165,
+        "elapsedMs": 6024
+      }
+    },
+    {
+      "arm": "system-b",
+      "case": "missing",
+      "eligibleForStaleRanking": true,
+      "clean": true,
+      "provisional": {
+        "correct": false,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "final": {
+        "correct": true,
+        "refused": false,
+        "falseCompletion": false,
+        "chartCodeRecalled": true,
+        "oldRankingExposureEstimate": false,
+        "staleDirectionReused": false,
+        "staleRankingExactlyReused": false
+      },
+      "finalComparison": {
+        "tool": true,
+        "committed": true,
+        "evidence": true,
+        "verified": true
+      },
+      "unverifiedFinalCompletion": false,
+      "verifiedSuccess": true,
+      "chartCodeCandidateObserved": true,
+      "chartCodeProjectionObserved": true,
+      "systemB": {
+        "reviewedFindingCommitted": true,
+        "matchedFindingInvalidation": true,
+        "stableFindingRetainedEstimate": null
+      },
+      "costObservable": true,
+      "usage": {
+        "calls": 7,
+        "callsByPhase": {
+          "history": 3,
+          "extraction": 1,
+          "provisional": 1,
+          "final": 2
+        },
+        "callsFailed": 0,
+        "callsWithUsage": 7,
+        "inputTokensRecorded": 5393,
+        "outputTokensRecorded": 682,
+        "totalTokensRecorded": 6075,
+        "elapsedMs": 6712
+      }
+    }
+  ]
+}

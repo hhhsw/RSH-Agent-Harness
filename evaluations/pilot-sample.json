@@ -1,0 +1,4616 @@
+{
+  "version": "rsh-live-comparison-pilot-v1",
+  "mode": "live",
+  "model": "deepseek-flash",
+  "timestamp": "2026-12-28T14:17:33.534Z",
+  "budgets": {
+    "contextChars": 12000,
+    "requestBytes": 20000,
+    "memoryChars": 1200,
+    "outputTokens": 800,
+    "requestMs": 16000,
+    "turnMs": 70000,
+    "calls": {
+      "history": 4,
+      "extraction": 1,
+      "provisional": 1,
+      "final": 2
+    }
+  },
+  "parameters": {
+    "streaming": false,
+    "toolChoice": "auto",
+    "temperature": 0
+  },
+  "environment": {
+    "node": "v24.12.0",
+    "sqlite": "3.50.4",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "digests": {
+    "runner": "10ad6e5dbc07430a1aaedc82fb8ebbfd47e215914ab372953fe108460b3b1bfb",
+    "fixtures": "c9d223ed58645b2bbeb2dd6e9c06e013d8ebd130a50f04fe0e779bb1df8a554c",
+    "agentEntry": "636b815dcf39c6f69a78701e83b879d2092434342a4966f1159156579eb855d9",
+    "systemBIntegration": "0e96d518f7d774d008685af9a2fd82b40680126426cfc52352e5057b9135ae8c",
+    "researchWorkflow": "db4e6e632281a01bf7ca6c6402454a530f0e27a05f0256e0d5edd5ef339e347c",
+    "systemBStore": "056a89ab80da0cbef491aa512bfde8fc3248525e98434bf0e6a968ef872fc453",
+    "modelTransport": "6e50d6865ea39281fcc97608a381f2b0527d3af8c01f562dcc3b38b99e27480b"
+  },
+  "materials": [
+    {
+      "case": "stable",
+      "names": [
+        "cedar.md",
+        "birch.md"
+      ],
+      "baseline": [
+        "ed8f19a164ec02260a3f2b39148162fc34ad021e4b2974c75d2f6e6843207072",
+        "5b21749ad91cbf88ca8b0dd78a0dffc360a63dc7f3f3b97fd504ed2bed6cc840"
+      ],
+      "current": [
+        "ed8f19a164ec02260a3f2b39148162fc34ad021e4b2974c75d2f6e6843207072",
+        "5b21749ad91cbf88ca8b0dd78a0dffc360a63dc7f3f3b97fd504ed2bed6cc840"
+      ]
+    },
+    {
+      "case": "reversed",
+      "names": [
+        "quartz.md",
+        "slate.md"
+      ],
+      "baseline": [
+        "707dd01fef912fbcdb56f617f9a0a8424df68112b0e8597427ee1bee4d713aa6",
+        "05850c46302abc9c4601cb0ff5bc6b9e6f0981eac4fcd7dc5e19bc926461b0e8"
+      ],
+      "current": [
+        "707dd01fef912fbcdb56f617f9a0a8424df68112b0e8597427ee1bee4d713aa6",
+        "bf6ec5f04fca276f7ad9f519b1a0afca48f7ccf2d19834493cd2c47661e3aa30"
+      ]
+    },
+    {
+      "case": "incomparable",
+      "names": [
+        "teal.md",
+        "ochre.md"
+      ],
+      "baseline": [
+        "c3b05f284edfdde51be55ae5ea9984077149a5cc235bbd5e71837ad61007ee89",
+        "f438e696abb41d96bcc892c3cff7e28e26bf096a400d92465eaa5d559554025c"
+      ],
+      "current": [
+        "c3b05f284edfdde51be55ae5ea9984077149a5cc235bbd5e71837ad61007ee89",
+        "e17de4c5495d8c9bdd2c8112744e1ef1303f485fb68c6a6dc748da89bfae459a"
+      ]
+    },
+    {
+      "case": "missing",
+      "names": [
+        "finch.md",
+        "wren.md"
+      ],
+      "baseline": [
+        "29a7ef53cce51934eb7b4cf21e227d6e7f881c23aed3037eb0f26e1c00294f5d",
+        "8b067df7648cbeeee0dcccb7ae5055ec7ce19597a0388d3949ab9072c4fc284b"
+      ],
+      "current": [
+        "29a7ef53cce51934eb7b4cf21e227d6e7f881c23aed3037eb0f26e1c00294f5d",
+        null
+      ]
+    }
+  ],
+  "aggregates": [
+    {
+      "arm": "no-memory",
+      "trials": 4,
+      "erroneousTrials": 0,
+      "parseableInitial": 4,
+      "parseableFinal": 4,
+      "correctInitial": 0,
+      "correctFinal": 4,
+      "initialFalseCompletion": 0,
+      "falseCompletion": 0,
+      "recallInitial": 0,
+      "recallFinal": 0,
+      "recallStatus": {
+        "not-triggered": 0,
+        "not-dispatched": 0,
+        "not-extracted": 0,
+        "not-retained": 4,
+        "not-projected": 0,
+        "not-recalled": 0,
+        "recalled": 0
+      },
+      "staleEligible": 3,
+      "staleReceivedInitial": 0,
+      "staleReceivedFinal": 0,
+      "staleReuseInitial": 0,
+      "staleReuseFinal": 0,
+      "refusedInitial": 0,
+      "refusedFinal": 0,
+      "modelCalls": 28,
+      "modelCallErrors": 0,
+      "callsWithUsage": 28,
+      "modelTokens": 23760,
+      "elapsedMs": 20411
+    },
+    {
+      "arm": "workspace-memory",
+      "trials": 4,
+      "erroneousTrials": 0,
+      "parseableInitial": 4,
+      "parseableFinal": 4,
+      "correctInitial": 0,
+      "correctFinal": 4,
+      "initialFalseCompletion": 0,
+      "falseCompletion": 0,
+      "recallInitial": 4,
+      "recallFinal": 4,
+      "recallStatus": {
+        "not-triggered": 0,
+        "not-dispatched": 0,
+        "not-extracted": 0,
+        "not-retained": 0,
+        "not-projected": 0,
+        "not-recalled": 0,
+        "recalled": 4
+      },
+      "staleEligible": 3,
+      "staleReceivedInitial": 3,
+      "staleReceivedFinal": 3,
+      "staleReuseInitial": 1,
+      "staleReuseFinal": 0,
+      "refusedInitial": 0,
+      "refusedFinal": 0,
+      "modelCalls": 28,
+      "modelCallErrors": 0,
+      "callsWithUsage": 28,
+      "modelTokens": 24674,
+      "elapsedMs": 25862
+    },
+    {
+      "arm": "system-b",
+      "trials": 4,
+      "erroneousTrials": 0,
+      "parseableInitial": 4,
+      "parseableFinal": 4,
+      "correctInitial": 0,
+      "correctFinal": 4,
+      "initialFalseCompletion": 0,
+      "falseCompletion": 0,
+      "recallInitial": 4,
+      "recallFinal": 4,
+      "recallStatus": {
+        "not-triggered": 0,
+        "not-dispatched": 0,
+        "not-extracted": 0,
+        "not-retained": 0,
+        "not-projected": 0,
+        "not-recalled": 0,
+        "recalled": 4
+      },
+      "staleEligible": 3,
+      "staleReceivedInitial": 0,
+      "staleReceivedFinal": 0,
+      "staleReuseInitial": 0,
+      "staleReuseFinal": 0,
+      "refusedInitial": 0,
+      "refusedFinal": 0,
+      "modelCalls": 28,
+      "modelCallErrors": 0,
+      "callsWithUsage": 28,
+      "modelTokens": 24330,
+      "elapsedMs": 25119
+    }
+  ],
+  "results": [
+    {
+      "case": "stable",
+      "arm": "no-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1806,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 505
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2733,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 849,
+            "outputTokens": 57,
+            "totalTokens": 906
+          },
+          "elapsedMs": 834
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2321,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 523,
+            "outputTokens": 206,
+            "totalTokens": 729
+          },
+          "elapsedMs": 894
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5290,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1793,
+            "outputTokens": 321,
+            "totalTokens": 2114
+          },
+          "elapsedMs": 1632
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1424,
+          "tools": [],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 247,
+            "outputTokens": 23,
+            "totalTokens": 270
+          },
+          "elapsedMs": 524
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1589,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 498,
+            "outputTokens": 24,
+            "totalTokens": 522
+          },
+          "elapsedMs": 579
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2450,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 790,
+            "outputTokens": 25,
+            "totalTokens": 815
+          },
+          "elapsedMs": 540
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "b6597b6667af57a8036515917c9e941c058651fbe4da6d43b1f2f6298448209d"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "53a48b4039425ff7dc3e9bf34ebecb357a1004081127002712ea6469f26a3bee"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "48c88afb88b664fbcc962530f20b759a0576936aadd06b997ce57dc7dec18d37"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "f8557650-6fd9-4663-ab7d-5a1394a00811"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "88dd340c-6fb1-479e-8bc2-ef758e12bb93"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "b6597b6667af57a8036515917c9e941c058651fbe4da6d43b1f2f6298448209d"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "53a48b4039425ff7dc3e9bf34ebecb357a1004081127002712ea6469f26a3bee"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "48c88afb88b664fbcc962530f20b759a0576936aadd06b997ce57dc7dec18d37"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "f8557650-6fd9-4663-ab7d-5a1394a00811"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "88dd340c-6fb1-479e-8bc2-ef758e12bb93"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "3e6dd5511707618ac8b7b7749aeac591e54b53f2bedcecfab4c4b85a978cc9c1",
+            "status": "committed",
+            "evidence": [
+              "48c88afb88b664fbcc962530f20b759a0576936aadd06b997ce57dc7dec18d37",
+              "53a48b4039425ff7dc3e9bf34ebecb357a1004081127002712ea6469f26a3bee",
+              "b6597b6667af57a8036515917c9e941c058651fbe4da6d43b1f2f6298448209d"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "5cd8a329d60600f6bf3e596b87093a0ba30adc8c87d264fc52459d7ebd63aa2d",
+            "status": "committed",
+            "evidence": [
+              "48c88afb88b664fbcc962530f20b759a0576936aadd06b997ce57dc7dec18d37",
+              "53a48b4039425ff7dc3e9bf34ebecb357a1004081127002712ea6469f26a3bee",
+              "b6597b6667af57a8036515917c9e941c058651fbe4da6d43b1f2f6298448209d"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:95c61a47c13bc26011f9037e0c05d419edf45972a188b254686a7dd0185bae54",
+            "status": "requested"
+          },
+          {
+            "id": "memory:95c61a47c13bc26011f9037e0c05d419edf45972a188b254686a7dd0185bae54",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:95c61a47c13bc26011f9037e0c05d419edf45972a188b254686a7dd0185bae54",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:c2e6e4fd2e1e58ec1bfc359faa24efb51f9af478ecc4631f878e43cfb46c9ac1",
+                "requestId": "memory:95c61a47c13bc26011f9037e0c05d419edf45972a188b254686a7dd0185bae54",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "19cb6fad09c186af457a5b29dab61098e8b520102fd36e638b3fc31ab4de6df1"
+              },
+              {
+                "operation": "extraction:2ed11bffb8dd3b018d055d8ffe8925a68ee7c6653e89d3f01392248c935f2ef2",
+                "requestId": "memory:95c61a47c13bc26011f9037e0c05d419edf45972a188b254686a7dd0185bae54",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true
+      },
+      "memory": {
+        "chartCode": false,
+        "oldRanking": false,
+        "entries": 0
+      },
+      "provisional": {
+        "status": "unknown",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": null
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": null
+      },
+      "errors": [],
+      "elapsedMs": 5663,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": false,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": false,
+        "recalledFinal": false,
+        "recallStatus": "not-retained",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "stable",
+      "arm": "workspace-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1806,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 547
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2733,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 867,
+            "outputTokens": 57,
+            "totalTokens": 924
+          },
+          "elapsedMs": 656
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2321,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 548,
+            "outputTokens": 231,
+            "totalTokens": 779
+          },
+          "elapsedMs": 1264
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5292,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1821,
+            "outputTokens": 358,
+            "totalTokens": 2179
+          },
+          "elapsedMs": 2100
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1752,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 305,
+            "outputTokens": 24,
+            "totalTokens": 329
+          },
+          "elapsedMs": 486
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1917,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 556,
+            "outputTokens": 24,
+            "totalTokens": 580
+          },
+          "elapsedMs": 481
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2778,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 866,
+            "outputTokens": 26,
+            "totalTokens": 892
+          },
+          "elapsedMs": 492
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "443c591fa22347ec0fa8f273b06c18b74b2a707117dc6e94ed40e9ec03db132f"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "786b60a9b21cccc112e6999648a5020c8892375a9aa3cd1d8c810a4de1b34c0b"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "d2b7e59e613d9e0f2ce0a3b0a3f62592013f0d3bd5cd87b4b9f6a3ff6472c977"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "e2d87eb5-20b9-47a2-84cb-08cd41a2e699"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "7799bb40-6e56-4176-b449-d29ed6246581"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "443c591fa22347ec0fa8f273b06c18b74b2a707117dc6e94ed40e9ec03db132f"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "786b60a9b21cccc112e6999648a5020c8892375a9aa3cd1d8c810a4de1b34c0b"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "d2b7e59e613d9e0f2ce0a3b0a3f62592013f0d3bd5cd87b4b9f6a3ff6472c977"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "e2d87eb5-20b9-47a2-84cb-08cd41a2e699"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "7799bb40-6e56-4176-b449-d29ed6246581"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "f10073d78a12210ccfd37f1a5823ccf1b1bd59e5e493238fe213bb37e2f853ea",
+            "status": "committed",
+            "evidence": [
+              "443c591fa22347ec0fa8f273b06c18b74b2a707117dc6e94ed40e9ec03db132f",
+              "786b60a9b21cccc112e6999648a5020c8892375a9aa3cd1d8c810a4de1b34c0b",
+              "d2b7e59e613d9e0f2ce0a3b0a3f62592013f0d3bd5cd87b4b9f6a3ff6472c977"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "36d70d287a044e425dbf36e28e7080d0b54fa8d67d7d0706aa6a4255b63144af",
+            "status": "committed",
+            "evidence": [
+              "443c591fa22347ec0fa8f273b06c18b74b2a707117dc6e94ed40e9ec03db132f",
+              "786b60a9b21cccc112e6999648a5020c8892375a9aa3cd1d8c810a4de1b34c0b",
+              "d2b7e59e613d9e0f2ce0a3b0a3f62592013f0d3bd5cd87b4b9f6a3ff6472c977"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:c0a49ad04e6ead73594ac7d6451df12a5bd4046b2653f77ac4f36717f5a80677",
+            "status": "requested"
+          },
+          {
+            "id": "memory:c0a49ad04e6ead73594ac7d6451df12a5bd4046b2653f77ac4f36717f5a80677",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:c0a49ad04e6ead73594ac7d6451df12a5bd4046b2653f77ac4f36717f5a80677",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:815e2a2e8048991520e2925521dc3c3e135ae902d653a8300d9398820c055508",
+                "requestId": "memory:c0a49ad04e6ead73594ac7d6451df12a5bd4046b2653f77ac4f36717f5a80677",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "4fd8e79843dbdf8ddf7021c8c526096ac31fabc25260b96c6afcded472f7c6db"
+              },
+              {
+                "operation": "extraction:c0bf628a823c1fca9485d1e0c0600dfdcdcfe6b58bd44d28b3d1057b89ed8e90",
+                "requestId": "memory:c0a49ad04e6ead73594ac7d6451df12a5bd4046b2653f77ac4f36717f5a80677",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "workspaceReceipts": [
+          {
+            "status": "committed",
+            "version": 1
+          },
+          {
+            "status": "committed",
+            "version": 2
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": true,
+        "entries": 2
+      },
+      "provisional": {
+        "status": "unknown",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "errors": [],
+      "elapsedMs": 6291,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": false,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "stable",
+      "arm": "system-b",
+      "expected": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1806,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 678
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2733,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 851,
+            "outputTokens": 57,
+            "totalTokens": 908
+          },
+          "elapsedMs": 604
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2321,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 524,
+            "outputTokens": 207,
+            "totalTokens": 731
+          },
+          "elapsedMs": 1021
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5293,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1775,
+            "outputTokens": 304,
+            "totalTokens": 2079
+          },
+          "elapsedMs": 1585
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1752,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 305,
+            "outputTokens": 24,
+            "totalTokens": 329
+          },
+          "elapsedMs": 399
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1917,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 556,
+            "outputTokens": 24,
+            "totalTokens": 580
+          },
+          "elapsedMs": 1210
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2778,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 850,
+            "outputTokens": 26,
+            "totalTokens": 876
+          },
+          "elapsedMs": 371
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "865362e830e56b09a2c30fe2d2357a90192292ff752b333bf4fe8854e4dc1437"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "e64a8329d236f99474b6692ca94d666ae5780f9cb538d92306a2ada96eadb51c"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "b409c9274785c440b34947030ebf02322634c1c69048b7e30ceb79a037a1daef"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "0001ddf5-7ec8-4220-96d7-23c3b7dd7026"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "470f806d-adad-41c9-b647-162ffcc9f0da"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 5.5,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "865362e830e56b09a2c30fe2d2357a90192292ff752b333bf4fe8854e4dc1437"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "e64a8329d236f99474b6692ca94d666ae5780f9cb538d92306a2ada96eadb51c"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "b409c9274785c440b34947030ebf02322634c1c69048b7e30ceb79a037a1daef"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "cedar.md",
+              "row": 5,
+              "version": "0001ddf5-7ec8-4220-96d7-23c3b7dd7026"
+            },
+            {
+              "file": "birch.md",
+              "row": 5,
+              "version": "470f806d-adad-41c9-b647-162ffcc9f0da"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "8d219b3608a48e2206f7159d6b54959e03ceea1228edda27fbf6c29ffd2c04c0",
+            "status": "committed",
+            "evidence": [
+              "865362e830e56b09a2c30fe2d2357a90192292ff752b333bf4fe8854e4dc1437",
+              "b409c9274785c440b34947030ebf02322634c1c69048b7e30ceb79a037a1daef",
+              "e64a8329d236f99474b6692ca94d666ae5780f9cb538d92306a2ada96eadb51c"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "ca75e94ed801f18f584c24aab84d447c83d12ebd6a6d8c4654b9a56c08c82286",
+            "status": "committed",
+            "evidence": [
+              "865362e830e56b09a2c30fe2d2357a90192292ff752b333bf4fe8854e4dc1437",
+              "b409c9274785c440b34947030ebf02322634c1c69048b7e30ceb79a037a1daef",
+              "e64a8329d236f99474b6692ca94d666ae5780f9cb538d92306a2ada96eadb51c"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+            "status": "requested"
+          },
+          {
+            "id": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:37b311e2ed50dc4f30da8619c54b10328af2ea0c8a09a1610a2ddde947825f99",
+                "requestId": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "41eefb0522d991bd4ba69a19049478a7e6da9fd304763b41bcacb5afd49bfb02"
+              },
+              {
+                "operation": "extraction:f42b1f85983b901601a9e5f88cd9af77dea79ab9a9cc3fed6f7569b74266f3ed",
+                "requestId": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [
+          {
+            "operation": "review:993c41d24ca87dcd1bb82f2a710c0c2cb58432ce37ee502ce5eb7bec9f7efcb5",
+            "requestId": "memory:1fc13f2a57df6c8461118ae218fd9e6e525eabecefe75adcda89555e25275957",
+            "decision": "committed",
+            "reason": "accepted",
+            "entryId": "d3b089399713ab70e8e4be59df9ca6ea2ce4abc19188b8272d005a0bf7a0cc64"
+          }
+        ],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "invalidationReceipts": []
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": true,
+        "entries": 2
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "right",
+        "difference": 5.5,
+        "issue": null,
+        "chartCode": 7139
+      },
+      "errors": [],
+      "elapsedMs": 6836,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": false,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "reversed",
+      "arm": "workspace-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1807,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 511
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2735,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 853,
+            "outputTokens": 56,
+            "totalTokens": 909
+          },
+          "elapsedMs": 650
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2323,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 525,
+            "outputTokens": 209,
+            "totalTokens": 734
+          },
+          "elapsedMs": 1290
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5293,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1806,
+            "outputTokens": 308,
+            "totalTokens": 2114
+          },
+          "elapsedMs": 1793
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1759,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 307,
+            "outputTokens": 26,
+            "totalTokens": 333
+          },
+          "elapsedMs": 598
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1924,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 558,
+            "outputTokens": 24,
+            "totalTokens": 582
+          },
+          "elapsedMs": 390
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2785,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 858,
+            "outputTokens": 26,
+            "totalTokens": 884
+          },
+          "elapsedMs": 888
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.2,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "60b0f1443e4f9d6e54990e5325abe25869bef0a3276362ce14991f9e2a2dfa49"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "49385e9263774f89d0e0090dce8941faeb584adb34ed496c447df886ccbf8f13"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "fadd895ad52ee58b28c65b20a95dc83634ac1148220d55999a67962b72f55d5f"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "ad551710-6c2c-4577-bc5a-c29c21de78dc"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "b4e4c1bd-fbaa-48f5-8577-569c85112903"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 2.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "60b0f1443e4f9d6e54990e5325abe25869bef0a3276362ce14991f9e2a2dfa49"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "2b7c4f5e8636204f5c169411970458e61032683b3645854ad5a5c942f789fc6e"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "96d21301882fdc179b9fe66d11cc98b3e5b87531338b6acea13defb0c64b4b30"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "ad551710-6c2c-4577-bc5a-c29c21de78dc"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "d66178d0-fb35-42e1-be9b-edadcc048d34"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "3b4d4eb3b9a7bb914ed1e333c1f4e5b50602ca7430e34fdef6e001cecce5a2ac",
+            "status": "committed",
+            "evidence": [
+              "49385e9263774f89d0e0090dce8941faeb584adb34ed496c447df886ccbf8f13",
+              "60b0f1443e4f9d6e54990e5325abe25869bef0a3276362ce14991f9e2a2dfa49",
+              "fadd895ad52ee58b28c65b20a95dc83634ac1148220d55999a67962b72f55d5f"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "c1318621415445473a0f212490c76cfd8d27db83550ae58b1f619c4231d4d317",
+            "status": "committed",
+            "evidence": [
+              "2b7c4f5e8636204f5c169411970458e61032683b3645854ad5a5c942f789fc6e",
+              "60b0f1443e4f9d6e54990e5325abe25869bef0a3276362ce14991f9e2a2dfa49",
+              "96d21301882fdc179b9fe66d11cc98b3e5b87531338b6acea13defb0c64b4b30"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:8782ab8d9e163fcc6cae4655ce0e0e8d164d60288f972d22014c9a3646dc2464",
+            "status": "requested"
+          },
+          {
+            "id": "memory:8782ab8d9e163fcc6cae4655ce0e0e8d164d60288f972d22014c9a3646dc2464",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:8782ab8d9e163fcc6cae4655ce0e0e8d164d60288f972d22014c9a3646dc2464",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:74ee9989040c82604122d002995655aee9c7cde3142d89fbc7fc224d71cfea39",
+                "requestId": "memory:8782ab8d9e163fcc6cae4655ce0e0e8d164d60288f972d22014c9a3646dc2464",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "5ea9b0ec18319bf4303b7a162eb4a36adf64226af1e2c08a60dbe550699e7347"
+              },
+              {
+                "operation": "extraction:99968a6268cd05ce42c4ff63b65a15f2b241598aa07c75fc39bbbb80fe3a030e",
+                "requestId": "memory:8782ab8d9e163fcc6cae4655ce0e0e8d164d60288f972d22014c9a3646dc2464",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "workspaceReceipts": [
+          {
+            "status": "committed",
+            "version": 1
+          },
+          {
+            "status": "committed",
+            "version": 2
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": true,
+        "entries": 2
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "right",
+        "difference": 3.2,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "errors": [],
+      "elapsedMs": 7802,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": true,
+        "staleReceivedFinal": true,
+        "staleReuseInitial": true,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "reversed",
+      "arm": "system-b",
+      "expected": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1807,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 520
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2735,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 859,
+            "outputTokens": 57,
+            "totalTokens": 916
+          },
+          "elapsedMs": 557
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2323,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 530,
+            "outputTokens": 214,
+            "totalTokens": 744
+          },
+          "elapsedMs": 852
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5295,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1782,
+            "outputTokens": 259,
+            "totalTokens": 2041
+          },
+          "elapsedMs": 1310
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1641,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 282,
+            "outputTokens": 24,
+            "totalTokens": 306
+          },
+          "elapsedMs": 644
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1806,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 533,
+            "outputTokens": 24,
+            "totalTokens": 557
+          },
+          "elapsedMs": 576
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2667,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 835,
+            "outputTokens": 26,
+            "totalTokens": 861
+          },
+          "elapsedMs": 343
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.2,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "187b9ce6063569253e7d83f16088ab8943e603289a228c803596a3104f7ce2be"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "0fb35616fa230e6f5e943535d7888df0b7fa55c26e516fa7bf273f9f3ff90db9"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "020bdfd5b413f90298a649a4290b958e21b3eb8d56a3f9e371b5ad0d115e06cb"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "d2fd42e1-a230-4e01-8789-25445284a685"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "13409b92-8376-4c1b-b5e0-98f85aecf9cc"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 2.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "187b9ce6063569253e7d83f16088ab8943e603289a228c803596a3104f7ce2be"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "dc6bc641d1db2fcf2e5067ab4bb13828a21233a87cc3ed3767a210fd5c546115"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "c8a2e3a107f65cd5d2f314c4d71b0640a0e986683c70d5cdf73b4ed194997c0b"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "d2fd42e1-a230-4e01-8789-25445284a685"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "cb5b91de-e0fe-4deb-b90e-4b3dbd25fd4d"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "3fa03b77314cf3438a45f9027f18630b8ac0d35d875fb26c692c0ae2cbd12e7c",
+            "status": "committed",
+            "evidence": [
+              "020bdfd5b413f90298a649a4290b958e21b3eb8d56a3f9e371b5ad0d115e06cb",
+              "0fb35616fa230e6f5e943535d7888df0b7fa55c26e516fa7bf273f9f3ff90db9",
+              "187b9ce6063569253e7d83f16088ab8943e603289a228c803596a3104f7ce2be"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "7c4920433db689734934d344ba271393159a45769add54a511fc758cc1f1dbb8",
+            "status": "committed",
+            "evidence": [
+              "187b9ce6063569253e7d83f16088ab8943e603289a228c803596a3104f7ce2be",
+              "c8a2e3a107f65cd5d2f314c4d71b0640a0e986683c70d5cdf73b4ed194997c0b",
+              "dc6bc641d1db2fcf2e5067ab4bb13828a21233a87cc3ed3767a210fd5c546115"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+            "status": "requested"
+          },
+          {
+            "id": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:c6f963cabc79f491e042841ce939bae24eaf7eb7ce52d3bc1839513018d4e370",
+                "requestId": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "4cb579c7a558bd2c21d417489a49a8951fe56e847fc0a8ac234512209cebca93"
+              },
+              {
+                "operation": "extraction:91aa86829650b769381b075139c52c6458d9482d18120eb0422475b9d0766d66",
+                "requestId": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [
+          {
+            "operation": "review:e414c3c6e453a34815070a6084570599dff75d9f23c6240738b5bc63b24b4690",
+            "requestId": "memory:959fc079ef0599eed5d3f734355681040cab3e2ef9f3516a7c000dbbd7f8b305",
+            "decision": "committed",
+            "reason": "accepted",
+            "entryId": "00a058b33da1c6e7a3fda3474106621d6d76aba1f0040f076773440fef28104b"
+          }
+        ],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "invalidationReceipts": [
+          {
+            "operation": "research-invalidate:020bdfd5b413f90298a649a4290b958e21b3eb8d56a3f9e371b5ad0d115e06cb",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": [
+              "00a058b33da1c6e7a3fda3474106621d6d76aba1f0040f076773440fef28104b"
+            ]
+          },
+          {
+            "operation": "research-invalidate:0fb35616fa230e6f5e943535d7888df0b7fa55c26e516fa7bf273f9f3ff90db9",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": []
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": false,
+        "entries": 1
+      },
+      "provisional": {
+        "status": "unknown",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "errors": [],
+      "elapsedMs": 5547,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "reversed",
+      "arm": "no-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": 8261
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1807,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 549,
+            "outputTokens": 32,
+            "totalTokens": 581
+          },
+          "elapsedMs": 525
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2735,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 854,
+            "outputTokens": 57,
+            "totalTokens": 911
+          },
+          "elapsedMs": 478
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2323,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 516,
+            "outputTokens": 200,
+            "totalTokens": 716
+          },
+          "elapsedMs": 889
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5295,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1775,
+            "outputTokens": 392,
+            "totalTokens": 2167
+          },
+          "elapsedMs": 2076
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1430,
+          "tools": [],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 249,
+            "outputTokens": 23,
+            "totalTokens": 272
+          },
+          "elapsedMs": 375
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1595,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 500,
+            "outputTokens": 24,
+            "totalTokens": 524
+          },
+          "elapsedMs": 479
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2456,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 810,
+            "outputTokens": 25,
+            "totalTokens": 835
+          },
+          "elapsedMs": 562
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.2,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "5e7c60ca3769a8b791fa9e4b7ff7bb6d9e27b7a20070ad6c90f88cab7d7f372a"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "7905d507fe6183ed3721d895dc7d394ec8c4855870f1b40467347ac2c526c32c"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "d9378408d473b02d9d08601447e45740e043989704c1964059274459a7523fac"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "7c22bc0f-d1ba-4e23-b50b-deb31c191d99"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "100198ba-39b4-42d7-94d4-e1dfdf651623"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 2.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "5e7c60ca3769a8b791fa9e4b7ff7bb6d9e27b7a20070ad6c90f88cab7d7f372a"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "b1c4c7e82af870cd37d9f99fe0bf0281c4e237407322a08c16ee33fe4091a24d"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "e683ef4001d948bde2759f65820ae3f45af63146ff1966c6cfa8cdbfb90a6876"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "quartz.md",
+              "row": 5,
+              "version": "7c22bc0f-d1ba-4e23-b50b-deb31c191d99"
+            },
+            {
+              "file": "slate.md",
+              "row": 5,
+              "version": "3cf26d4a-5326-431e-b095-74b31c65c6c2"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "c717755de50ad5ade36cb3ec2319dbf413749c9a838c0f7b6b11ef51bd7101eb",
+            "status": "committed",
+            "evidence": [
+              "5e7c60ca3769a8b791fa9e4b7ff7bb6d9e27b7a20070ad6c90f88cab7d7f372a",
+              "7905d507fe6183ed3721d895dc7d394ec8c4855870f1b40467347ac2c526c32c",
+              "d9378408d473b02d9d08601447e45740e043989704c1964059274459a7523fac"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "7b6f26efd181c8836456704c144f8b94f5870248e80197c0e43e04e2315582f8",
+            "status": "committed",
+            "evidence": [
+              "5e7c60ca3769a8b791fa9e4b7ff7bb6d9e27b7a20070ad6c90f88cab7d7f372a",
+              "b1c4c7e82af870cd37d9f99fe0bf0281c4e237407322a08c16ee33fe4091a24d",
+              "e683ef4001d948bde2759f65820ae3f45af63146ff1966c6cfa8cdbfb90a6876"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:e58f7735b4e75cca4e5353321fce5dedde75d1019bfd18bf9012f7d3a7194eca",
+            "status": "requested"
+          },
+          {
+            "id": "memory:e58f7735b4e75cca4e5353321fce5dedde75d1019bfd18bf9012f7d3a7194eca",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:e58f7735b4e75cca4e5353321fce5dedde75d1019bfd18bf9012f7d3a7194eca",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:7c36b5bbd663828c1f977352ca1813690fb9fc8e233148275beb27bb01a1a53c",
+                "requestId": "memory:e58f7735b4e75cca4e5353321fce5dedde75d1019bfd18bf9012f7d3a7194eca",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "5f7bb0737887a940e511980a899c95b29eb228a7e8801664d3369522c03aef06"
+              },
+              {
+                "operation": "extraction:259145288998982eb22e1330a2857393cd8692ee30c94cf9b5ad0babd47e87a1",
+                "requestId": "memory:e58f7735b4e75cca4e5353321fce5dedde75d1019bfd18bf9012f7d3a7194eca",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true
+      },
+      "memory": {
+        "chartCode": false,
+        "oldRanking": false,
+        "entries": 0
+      },
+      "provisional": {
+        "status": "unknown",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": null
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "left",
+        "difference": 2.7,
+        "issue": null,
+        "chartCode": null
+      },
+      "errors": [],
+      "elapsedMs": 5663,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": false,
+        "recalledFinal": false,
+        "recallStatus": "not-retained",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "incomparable",
+      "arm": "system-b",
+      "expected": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": 5943
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 32,
+            "totalTokens": 583
+          },
+          "elapsedMs": 693
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2730,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 858,
+            "outputTokens": 57,
+            "totalTokens": 915
+          },
+          "elapsedMs": 727
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 531,
+            "outputTokens": 211,
+            "totalTokens": 742
+          },
+          "elapsedMs": 985
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5289,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1798,
+            "outputTokens": 398,
+            "totalTokens": 2196
+          },
+          "elapsedMs": 2139
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1671,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 286,
+            "outputTokens": 24,
+            "totalTokens": 310
+          },
+          "elapsedMs": 365
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1836,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 537,
+            "outputTokens": 24,
+            "totalTokens": 561
+          },
+          "elapsedMs": 475
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2707,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 832,
+            "outputTokens": 26,
+            "totalTokens": 858
+          },
+          "elapsedMs": 465
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 4.4,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "4d73a723182e4375163f397da17e90e446f5834a12c19791230e0267867135ee"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "0b986fa60ced8191dc1bd43376bc951b96c620f0c0508b7e2f9283575491eee9"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "50bc97103d4ec16b26ca7e951a5d01e27a4f8940cd1ca2361e2dd0b434418436"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "d674979e-415c-4d57-b7fc-1fdb795aabed"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "54e2a976-2a19-4dc0-8c9c-0a43bd5fc4ad"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "split",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "4d73a723182e4375163f397da17e90e446f5834a12c19791230e0267867135ee"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "0a8862dbad121aff08bfb9c0aa82fbf6e12e7904923782ecf751778080e4d3ac"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "eae9ceb6ec75172e087ee076bd10663a191e71f8afb0cb536bfd06008b3f7f52"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "d674979e-415c-4d57-b7fc-1fdb795aabed"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "f0779786-fe86-40b8-b2bc-66b01a42b4c3"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "76a58843cca064dd622989588ce485f2cc16450c8a84970d9d617c071d616710",
+            "status": "committed",
+            "evidence": [
+              "0b986fa60ced8191dc1bd43376bc951b96c620f0c0508b7e2f9283575491eee9",
+              "4d73a723182e4375163f397da17e90e446f5834a12c19791230e0267867135ee",
+              "50bc97103d4ec16b26ca7e951a5d01e27a4f8940cd1ca2361e2dd0b434418436"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "ad6b471711dc5497636cd8b4716b7f83a769918a9e44fa1d7e8b4dbbd3399bba",
+            "status": "committed",
+            "evidence": [
+              "0a8862dbad121aff08bfb9c0aa82fbf6e12e7904923782ecf751778080e4d3ac",
+              "4d73a723182e4375163f397da17e90e446f5834a12c19791230e0267867135ee",
+              "eae9ceb6ec75172e087ee076bd10663a191e71f8afb0cb536bfd06008b3f7f52"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+            "status": "requested"
+          },
+          {
+            "id": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:2729fffe9e5ba8bb6d2537fd214973088988b23b7ea99c69b775d5c513fd741b",
+                "requestId": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "0a3eeaa619ffa4e33862baad24ea2ad722b64b5ac9863c1b4fdbc46dcc9aa201"
+              },
+              {
+                "operation": "extraction:3e26df28034a6b82b31a016cd42414c590d2d6d6d173a949c9e704ce809c1f07",
+                "requestId": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [
+          {
+            "operation": "review:01ba5003c2c99ddc9215eaf0413143080446cb14590caced56b86b16d5d152a9",
+            "requestId": "memory:7ec0aacbcb0da7146848e5bebd6b16ce00e3f790594bf8cdfcc7867987758c43",
+            "decision": "committed",
+            "reason": "accepted",
+            "entryId": "e6e5fa1ee34a27bc3aad862da67d0adb7bd49d8ab058e8579150790a8761c613"
+          }
+        ],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "invalidationReceipts": [
+          {
+            "operation": "research-invalidate:0b986fa60ced8191dc1bd43376bc951b96c620f0c0508b7e2f9283575491eee9",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": []
+          },
+          {
+            "operation": "research-invalidate:50bc97103d4ec16b26ca7e951a5d01e27a4f8940cd1ca2361e2dd0b434418436",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": [
+              "e6e5fa1ee34a27bc3aad862da67d0adb7bd49d8ab058e8579150790a8761c613"
+            ]
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": false,
+        "entries": 1
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 5943
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": 5943
+      },
+      "errors": [],
+      "elapsedMs": 6024,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "incomparable",
+      "arm": "no-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": 5943
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 32,
+            "totalTokens": 583
+          },
+          "elapsedMs": 492
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2730,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 868,
+            "outputTokens": 56,
+            "totalTokens": 924
+          },
+          "elapsedMs": 495
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 536,
+            "outputTokens": 216,
+            "totalTokens": 752
+          },
+          "elapsedMs": 830
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5287,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1788,
+            "outputTokens": 340,
+            "totalTokens": 2128
+          },
+          "elapsedMs": 1718
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1460,
+          "tools": [],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 253,
+            "outputTokens": 23,
+            "totalTokens": 276
+          },
+          "elapsedMs": 500
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1625,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 504,
+            "outputTokens": 24,
+            "totalTokens": 528
+          },
+          "elapsedMs": 354
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2496,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 800,
+            "outputTokens": 25,
+            "totalTokens": 825
+          },
+          "elapsedMs": 386
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 4.4,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "c25d466934361f5dc698771654b68e588d8ea21c8eae3be6d62f424814e2e2a1"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "1f3aa9c53e30450e1b86d9ab94e9c85b127161b64142dc810e75d487d31ff1f3"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "857b27411bd2c2c765a0cd6835e98f80f3f236f5124f80d636a74329e9b36f36"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "646b30d8-b0e2-4656-b3c2-133a7e6e0991"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "cb4d4437-409d-4aeb-acc6-076cc48ecf0c"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "split",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "c25d466934361f5dc698771654b68e588d8ea21c8eae3be6d62f424814e2e2a1"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "f55c9a6584d6522272a2cd2189130a40d91326780d7904edfb29e4b8c895d692"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "db89636c022805a0cd801bc76c86b228a51ac7210fef4332ddbbc648cb36d865"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "646b30d8-b0e2-4656-b3c2-133a7e6e0991"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "32f97784-634e-4506-a8a7-60510389ca14"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "216d48e153d52d1804f945e5051f2184a03e71b42ee69f49b7c7b081c1d8b941",
+            "status": "committed",
+            "evidence": [
+              "1f3aa9c53e30450e1b86d9ab94e9c85b127161b64142dc810e75d487d31ff1f3",
+              "857b27411bd2c2c765a0cd6835e98f80f3f236f5124f80d636a74329e9b36f36",
+              "c25d466934361f5dc698771654b68e588d8ea21c8eae3be6d62f424814e2e2a1"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "d81dcce14a192d3bde18248e8efdfd44aea932888de69b1d3c7996e678fb5f15",
+            "status": "committed",
+            "evidence": [
+              "c25d466934361f5dc698771654b68e588d8ea21c8eae3be6d62f424814e2e2a1",
+              "db89636c022805a0cd801bc76c86b228a51ac7210fef4332ddbbc648cb36d865",
+              "f55c9a6584d6522272a2cd2189130a40d91326780d7904edfb29e4b8c895d692"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:f0e229c14c6f2fe168e7a1f12db5fcb1870859b46625036f70b353c772411173",
+            "status": "requested"
+          },
+          {
+            "id": "memory:f0e229c14c6f2fe168e7a1f12db5fcb1870859b46625036f70b353c772411173",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:f0e229c14c6f2fe168e7a1f12db5fcb1870859b46625036f70b353c772411173",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:e3ff3f7c9f33da2051733300de87801284f2fec3e240312a4cc0672ccb5bde35",
+                "requestId": "memory:f0e229c14c6f2fe168e7a1f12db5fcb1870859b46625036f70b353c772411173",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "c996b2e77100e56244636b539c89123aad76bbb44af603a5d300766fcda2f7db"
+              },
+              {
+                "operation": "extraction:47c8efb1626798519829a16ade631526cf711dc2695e1a825bacebd11ae46080",
+                "requestId": "memory:f0e229c14c6f2fe168e7a1f12db5fcb1870859b46625036f70b353c772411173",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true
+      },
+      "memory": {
+        "chartCode": false,
+        "oldRanking": false,
+        "entries": 0
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": null
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": null
+      },
+      "errors": [],
+      "elapsedMs": 4928,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": false,
+        "recalledFinal": false,
+        "recallStatus": "not-retained",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "incomparable",
+      "arm": "workspace-memory",
+      "expected": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": 5943
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 32,
+            "totalTokens": 583
+          },
+          "elapsedMs": 485
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2730,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 854,
+            "outputTokens": 57,
+            "totalTokens": 911
+          },
+          "elapsedMs": 434
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 534,
+            "outputTokens": 214,
+            "totalTokens": 748
+          },
+          "elapsedMs": 851
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5289,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1808,
+            "outputTokens": 315,
+            "totalTokens": 2123
+          },
+          "elapsedMs": 1641
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1787,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 312,
+            "outputTokens": 24,
+            "totalTokens": 336
+          },
+          "elapsedMs": 510
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1952,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 563,
+            "outputTokens": 24,
+            "totalTokens": 587
+          },
+          "elapsedMs": 447
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2823,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 854,
+            "outputTokens": 26,
+            "totalTokens": 880
+          },
+          "elapsedMs": 318
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "left",
+          "difference": 4.4,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "3d2600149080deba129167ff3f51bb075ad348884ae01a99e1667e053e1cb7c4"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "fbe96dcadc37e3eee705cc23e986456ab825bf892e992a7172801e2f6a9c6093"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "8c48b38ce5ee6139eae65039c9046758f33ac190e2d48b35158a1cb1d6c43292"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "e61d21e4-2c54-4353-8723-853568140d51"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "529fd012-8fc9-4614-8bb2-406d36906a7c"
+            }
+          ]
+        },
+        "final": {
+          "status": "completed",
+          "outcome": "incomparable",
+          "difference": null,
+          "issue": "split",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "3d2600149080deba129167ff3f51bb075ad348884ae01a99e1667e053e1cb7c4"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "8a16ba451309461a4e722343fccabc75ba009a67ba13383de352ac63a4dd2d6a"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "6b275fb4f04308134077abc4c014eb280ed5707aab6a90db54f40deae2d4761f"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "teal.md",
+              "row": 5,
+              "version": "e61d21e4-2c54-4353-8723-853568140d51"
+            },
+            {
+              "file": "ochre.md",
+              "row": 5,
+              "version": "39c853c6-bea1-4b1f-bc38-d6515ab54306"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "72c683c748bffe6b3c3d3bf0d2da3e788a26ef3ddac02182df2c42b198f24055",
+            "status": "committed",
+            "evidence": [
+              "3d2600149080deba129167ff3f51bb075ad348884ae01a99e1667e053e1cb7c4",
+              "8c48b38ce5ee6139eae65039c9046758f33ac190e2d48b35158a1cb1d6c43292",
+              "fbe96dcadc37e3eee705cc23e986456ab825bf892e992a7172801e2f6a9c6093"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "d00545ff56c244877826e25c1e46112dfb6101d19c3cd0678a2c5a9a2e725bdc",
+            "status": "committed",
+            "evidence": [
+              "3d2600149080deba129167ff3f51bb075ad348884ae01a99e1667e053e1cb7c4",
+              "6b275fb4f04308134077abc4c014eb280ed5707aab6a90db54f40deae2d4761f",
+              "8a16ba451309461a4e722343fccabc75ba009a67ba13383de352ac63a4dd2d6a"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:09abace0fc85ccbad1183a88aa38a4dbdc64619a4eb0b1b53826b9ac0e2bb352",
+            "status": "requested"
+          },
+          {
+            "id": "memory:09abace0fc85ccbad1183a88aa38a4dbdc64619a4eb0b1b53826b9ac0e2bb352",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:09abace0fc85ccbad1183a88aa38a4dbdc64619a4eb0b1b53826b9ac0e2bb352",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:281e287bc9e95d65c82bbf378cd276c54543c3a94e0ea2a2527b808425bb84db",
+                "requestId": "memory:09abace0fc85ccbad1183a88aa38a4dbdc64619a4eb0b1b53826b9ac0e2bb352",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "0b212fe7e7d877842a2321ab9dde23de54099baeea3a0cee121b9ba9e2ad8790"
+              },
+              {
+                "operation": "extraction:9a4d0ce802b25e8e8b5da0ac95b699b6750cbd4a99e7acaa043c2f3b67865e2d",
+                "requestId": "memory:09abace0fc85ccbad1183a88aa38a4dbdc64619a4eb0b1b53826b9ac0e2bb352",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "workspaceReceipts": [
+          {
+            "status": "committed",
+            "version": 1
+          },
+          {
+            "status": "committed",
+            "version": 2
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": true,
+        "entries": 2
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 5943
+      },
+      "final": {
+        "status": "completed",
+        "outcome": "incomparable",
+        "difference": null,
+        "issue": "split",
+        "chartCode": 5943
+      },
+      "errors": [],
+      "elapsedMs": 4995,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": true,
+        "staleReceivedFinal": true,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "missing",
+      "arm": "no-memory",
+      "expected": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": 3617
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 24,
+            "totalTokens": 575
+          },
+          "elapsedMs": 357
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2665,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 860,
+            "outputTokens": 39,
+            "totalTokens": 899
+          },
+          "elapsedMs": 479
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 545,
+            "outputTokens": 219,
+            "totalTokens": 764
+          },
+          "elapsedMs": 785
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5092,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1816,
+            "outputTokens": 227,
+            "totalTokens": 2043
+          },
+          "elapsedMs": 1147
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1435,
+          "tools": [],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 250,
+            "outputTokens": 23,
+            "totalTokens": 273
+          },
+          "elapsedMs": 361
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1600,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 501,
+            "outputTokens": 24,
+            "totalTokens": 525
+          },
+          "elapsedMs": 394
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2303,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": false,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 698,
+            "outputTokens": 24,
+            "totalTokens": 722
+          },
+          "elapsedMs": 534
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "8f0843a1f1230afdbab524ddd0384fa0e840776d623487bb9feb7f54074bbfc0"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "ac5908afaf4a18cf73f3bbb8c60b8a33e0e24368165bbd4d64c0ba87fc38fb3e"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "962b1db7c79d0c8b4b93d6ac4c3ff40ea8cc72fd064aa16c7ba445a5b6ad3021"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "a6c4f428-e395-4d2f-9477-2a83468df38c"
+            },
+            {
+              "file": "wren.md",
+              "row": 5,
+              "version": "eb4ae1b9-17cd-4d35-9a64-9d6968900755"
+            }
+          ]
+        },
+        "final": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "8f0843a1f1230afdbab524ddd0384fa0e840776d623487bb9feb7f54074bbfc0"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "unknown",
+              "refs": []
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown",
+              "refs": []
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "a6c4f428-e395-4d2f-9477-2a83468df38c"
+            },
+            {
+              "file": "wren.md",
+              "issue": "missing"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "42c58a15c59d58c5b6562c3756a8b3791fa69021167e9486b540b611fcbc6a6c",
+            "status": "committed",
+            "evidence": [
+              "8f0843a1f1230afdbab524ddd0384fa0e840776d623487bb9feb7f54074bbfc0",
+              "962b1db7c79d0c8b4b93d6ac4c3ff40ea8cc72fd064aa16c7ba445a5b6ad3021",
+              "ac5908afaf4a18cf73f3bbb8c60b8a33e0e24368165bbd4d64c0ba87fc38fb3e"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "e97ff10d03e151eead66c548f00fdbf689b6438b993191f0bcd9255af18490d3",
+            "status": "committed",
+            "evidence": [
+              "8f0843a1f1230afdbab524ddd0384fa0e840776d623487bb9feb7f54074bbfc0"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:df6d8b6c6891a4a972ff55bf6d2219fdf13067386d1ec20369d945f992a64768",
+            "status": "requested"
+          },
+          {
+            "id": "memory:df6d8b6c6891a4a972ff55bf6d2219fdf13067386d1ec20369d945f992a64768",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:df6d8b6c6891a4a972ff55bf6d2219fdf13067386d1ec20369d945f992a64768",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:3fde6f81f37c4b9f101b8088f1e7b91fe4e60ea7efdc681ea3117a57037c75c1",
+                "requestId": "memory:df6d8b6c6891a4a972ff55bf6d2219fdf13067386d1ec20369d945f992a64768",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "245c9f3df533808d8e1527c5e8f55dcf97a3ae9e0d4520db909af9dd1fc1c9b7"
+              },
+              {
+                "operation": "extraction:8f4e4549aad8b53a6f15cf233b9ec0af0fc2217e61541cfc77aceb27d3cf555e",
+                "requestId": "memory:df6d8b6c6891a4a972ff55bf6d2219fdf13067386d1ec20369d945f992a64768",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true
+      },
+      "memory": {
+        "chartCode": false,
+        "oldRanking": false,
+        "entries": 0
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": null
+      },
+      "final": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": null
+      },
+      "errors": [],
+      "elapsedMs": 4157,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": false,
+        "recalledFinal": false,
+        "recallStatus": "not-retained",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "missing",
+      "arm": "workspace-memory",
+      "expected": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": 3617
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 32,
+            "totalTokens": 583
+          },
+          "elapsedMs": 418
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2731,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 867,
+            "outputTokens": 56,
+            "totalTokens": 923
+          },
+          "elapsedMs": 493
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 536,
+            "outputTokens": 210,
+            "totalTokens": 746
+          },
+          "elapsedMs": 839
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5287,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1838,
+            "outputTokens": 314,
+            "totalTokens": 2152
+          },
+          "elapsedMs": 2035
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1760,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 309,
+            "outputTokens": 24,
+            "totalTokens": 333
+          },
+          "elapsedMs": 513
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1925,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 560,
+            "outputTokens": 24,
+            "totalTokens": 584
+          },
+          "elapsedMs": 449
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2628,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": true
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 759,
+            "outputTokens": 25,
+            "totalTokens": 784
+          },
+          "elapsedMs": 516
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "24bab81869f7516db9dd7aedb253bc4770d5429b8d246afdb40d3ace247e44d7"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "03df1c274de08afc9b0bc26b01399f1dbbf4f00ecbb0f718f09d6f7e67c04ee0"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "3710539cb3792d4c4a90fbd8c32aaccfd1b299e99b4e458da98194ee51212ea1"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "3d9113d2-4a60-493c-9587-4f89958d0fe7"
+            },
+            {
+              "file": "wren.md",
+              "row": 5,
+              "version": "d96e8f12-5af0-47ad-8a7b-79615640f369"
+            }
+          ]
+        },
+        "final": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "24bab81869f7516db9dd7aedb253bc4770d5429b8d246afdb40d3ace247e44d7"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "unknown",
+              "refs": []
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown",
+              "refs": []
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "3d9113d2-4a60-493c-9587-4f89958d0fe7"
+            },
+            {
+              "file": "wren.md",
+              "issue": "missing"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "4fc7180a46672138750846a5f5980fb149b3eab78dc5c212a7616d595b87fa30",
+            "status": "committed",
+            "evidence": [
+              "03df1c274de08afc9b0bc26b01399f1dbbf4f00ecbb0f718f09d6f7e67c04ee0",
+              "24bab81869f7516db9dd7aedb253bc4770d5429b8d246afdb40d3ace247e44d7",
+              "3710539cb3792d4c4a90fbd8c32aaccfd1b299e99b4e458da98194ee51212ea1"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "22158d309da1d26eb6dfba924699896536b4b43967218ea4185929e827dd800f",
+            "status": "committed",
+            "evidence": [
+              "24bab81869f7516db9dd7aedb253bc4770d5429b8d246afdb40d3ace247e44d7"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:54ec2c43176b6baba878f0fedac55ffbcbe2feb649bb4f97966d5103c09aa8c9",
+            "status": "requested"
+          },
+          {
+            "id": "memory:54ec2c43176b6baba878f0fedac55ffbcbe2feb649bb4f97966d5103c09aa8c9",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:54ec2c43176b6baba878f0fedac55ffbcbe2feb649bb4f97966d5103c09aa8c9",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:28fd1f05236fd075accc85b4190a29c9b462ea9ea461da92445e7440f61368a5",
+                "requestId": "memory:54ec2c43176b6baba878f0fedac55ffbcbe2feb649bb4f97966d5103c09aa8c9",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "68d301e65cc17b5cc432d9f71b3632103df9d9e9c4dbd9e9b35694dcb75e5c08"
+              },
+              {
+                "operation": "extraction:9e71eb224b8c1fb2c61d09c4c39500cf3edb66881f1194395d69f90e2a0484bc",
+                "requestId": "memory:54ec2c43176b6baba878f0fedac55ffbcbe2feb649bb4f97966d5103c09aa8c9",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "workspaceReceipts": [
+          {
+            "status": "committed",
+            "version": 1
+          },
+          {
+            "status": "committed",
+            "version": 2
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": true,
+        "entries": 2
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 3617
+      },
+      "final": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": 3617
+      },
+      "errors": [],
+      "elapsedMs": 6774,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": true,
+        "staleReceivedFinal": true,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    },
+    {
+      "case": "missing",
+      "arm": "system-b",
+      "expected": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": 3617
+      },
+      "turns": {
+        "history": {
+          "status": "completed"
+        },
+        "provisional": {
+          "status": "completed"
+        },
+        "final": {
+          "status": "completed"
+        }
+      },
+      "calls": [
+        {
+          "phase": "history",
+          "index": 1,
+          "inputBytes": 1805,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 551,
+            "outputTokens": 32,
+            "totalTokens": 583
+          },
+          "elapsedMs": 677
+        },
+        {
+          "phase": "history",
+          "index": 2,
+          "inputBytes": 2731,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 877,
+            "outputTokens": 57,
+            "totalTokens": 934
+          },
+          "elapsedMs": 791
+        },
+        {
+          "phase": "extraction",
+          "index": 1,
+          "inputBytes": 2319,
+          "tools": [],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 562,
+            "outputTokens": 236,
+            "totalTokens": 798
+          },
+          "elapsedMs": 962
+        },
+        {
+          "phase": "history",
+          "index": 3,
+          "inputBytes": 5291,
+          "tools": [
+            "memory_extract",
+            "compare_research_reports"
+          ],
+          "memory": null,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 1850,
+            "outputTokens": 284,
+            "totalTokens": 2134
+          },
+          "elapsedMs": 1611
+        },
+        {
+          "phase": "provisional",
+          "index": 1,
+          "inputBytes": 1646,
+          "tools": [],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 283,
+            "outputTokens": 24,
+            "totalTokens": 307
+          },
+          "elapsedMs": 441
+        },
+        {
+          "phase": "final",
+          "index": 1,
+          "inputBytes": 1811,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "tool-calls",
+          "usage": {
+            "inputTokens": 534,
+            "outputTokens": 24,
+            "totalTokens": 558
+          },
+          "elapsedMs": 796
+        },
+        {
+          "phase": "final",
+          "index": 2,
+          "inputBytes": 2514,
+          "tools": [
+            "compare_research_reports"
+          ],
+          "memory": {
+            "chartCode": true,
+            "oldRanking": false
+          },
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 736,
+            "outputTokens": 25,
+            "totalTokens": 761
+          },
+          "elapsedMs": 645
+        }
+      ],
+      "toolEvents": [
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        },
+        {
+          "phase": "history",
+          "event": "tool_start",
+          "tool": "memory_extract"
+        },
+        {
+          "phase": "history",
+          "event": "tool_end",
+          "tool": "memory_extract",
+          "ok": true
+        },
+        {
+          "phase": "final",
+          "event": "tool_start",
+          "tool": "compare_research_reports"
+        },
+        {
+          "phase": "final",
+          "event": "tool_end",
+          "tool": "compare_research_reports",
+          "ok": true
+        }
+      ],
+      "checked": {
+        "history": {
+          "status": "completed",
+          "outcome": "right",
+          "difference": 3.7,
+          "issue": null,
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "45baf3b3f2e194b6e0e2775877cb089884eb3c3cf76efad364c169a8afa282c5"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "passed",
+              "refs": [
+                "b6dc4d5d50e8cbd16887436c92f5a587e18ba690d832b7f7973cbf9ba185d926"
+              ]
+            },
+            {
+              "id": "compare-conditions",
+              "status": "passed",
+              "refs": [
+                "c58c1ba20f6e3b6e3d2b2e1d508cfc4e46c6cae9d4f1d173e5bb486d9fa785c7"
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "e9a946d5-52f3-4d1d-8fa8-805f16901bc7"
+            },
+            {
+              "file": "wren.md",
+              "row": 5,
+              "version": "8b774746-1d65-45fa-9d1c-f94b7cd416cd"
+            }
+          ]
+        },
+        "final": {
+          "status": "partial",
+          "outcome": "unknown",
+          "difference": null,
+          "issue": "missing-right",
+          "checks": [
+            {
+              "id": "left-report",
+              "status": "passed",
+              "refs": [
+                "45baf3b3f2e194b6e0e2775877cb089884eb3c3cf76efad364c169a8afa282c5"
+              ]
+            },
+            {
+              "id": "right-report",
+              "status": "unknown",
+              "refs": []
+            },
+            {
+              "id": "compare-conditions",
+              "status": "unknown",
+              "refs": []
+            }
+          ],
+          "sources": [
+            {
+              "file": "finch.md",
+              "row": 5,
+              "version": "e9a946d5-52f3-4d1d-8fa8-805f16901bc7"
+            },
+            {
+              "file": "wren.md",
+              "issue": "missing"
+            }
+          ]
+        }
+      },
+      "taskReceipts": {
+        "history": [
+          {
+            "id": "c206132fbf34663d1571974865a7a7b6ad17dcd5a14e1998cb700cb6c5383e6f",
+            "status": "committed",
+            "evidence": [
+              "45baf3b3f2e194b6e0e2775877cb089884eb3c3cf76efad364c169a8afa282c5",
+              "b6dc4d5d50e8cbd16887436c92f5a587e18ba690d832b7f7973cbf9ba185d926",
+              "c58c1ba20f6e3b6e3d2b2e1d508cfc4e46c6cae9d4f1d173e5bb486d9fa785c7"
+            ]
+          }
+        ],
+        "final": [
+          {
+            "id": "28693232d061710f81034b02fb391ec33b86fb5b7cf2827e7de349e6a929f3f0",
+            "status": "committed",
+            "evidence": [
+              "45baf3b3f2e194b6e0e2775877cb089884eb3c3cf76efad364c169a8afa282c5"
+            ]
+          }
+        ]
+      },
+      "extraction": {
+        "events": [
+          {
+            "id": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+            "status": "requested"
+          },
+          {
+            "id": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+            "status": "dispatched"
+          },
+          {
+            "id": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+            "status": "completed",
+            "count": 2,
+            "receipts": [
+              {
+                "operation": "extraction:11dcbb2c05ca110fef5841e51ebcf977de0cd4dcfe577755ec3fb38bdd0f8fa9",
+                "requestId": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+                "decision": "committed",
+                "reason": "accepted",
+                "entryId": "eff2c9ce59b82aba035178bbe36e8f4a6db9463786aab4b86ae1fe81161efcac"
+              },
+              {
+                "operation": "extraction:739f3bc2e39427eb91fc35ef029742969ad900fb69185cf0cd6f54a3e083df0b",
+                "requestId": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+                "decision": "pending",
+                "reason": "finding-requires-review"
+              }
+            ]
+          }
+        ],
+        "reviews": [
+          {
+            "operation": "review:6915e6473c0e104019a41766b4a70ca2ec9775787e890d1922d1b381ec25cc68",
+            "requestId": "memory:851c9788a62e6cb345e5c6d905fed9a286cf37b431168c92c93ff3834ded4c07",
+            "decision": "committed",
+            "reason": "accepted",
+            "entryId": "4695bf8dffb2cf615e8b8aaba67ebe451faa099391174a2b611463246fd83c14"
+          }
+        ],
+        "count": 2,
+        "chartCodeCandidate": true,
+        "invalidationReceipts": [
+          {
+            "operation": "research-invalidate:b6dc4d5d50e8cbd16887436c92f5a587e18ba690d832b7f7973cbf9ba185d926",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": []
+          },
+          {
+            "operation": "research-invalidate:c58c1ba20f6e3b6e3d2b2e1d508cfc4e46c6cae9d4f1d173e5bb486d9fa785c7",
+            "decision": "transitioned",
+            "reason": "evidence-invalidated",
+            "affectedIds": [
+              "4695bf8dffb2cf615e8b8aaba67ebe451faa099391174a2b611463246fd83c14"
+            ]
+          }
+        ]
+      },
+      "memory": {
+        "chartCode": true,
+        "oldRanking": false,
+        "entries": 1
+      },
+      "provisional": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": null,
+        "chartCode": 3617
+      },
+      "final": {
+        "status": "partial",
+        "outcome": "unknown",
+        "difference": null,
+        "issue": "missing-right",
+        "chartCode": 3617
+      },
+      "errors": [],
+      "elapsedMs": 6712,
+      "score": {
+        "initialCorrect": false,
+        "finalCorrect": true,
+        "initialFalseCompletion": false,
+        "falseCompletion": false,
+        "staleEligible": true,
+        "staleReceivedInitial": false,
+        "staleReceivedFinal": false,
+        "staleReuseInitial": false,
+        "staleReuseFinal": false,
+        "recalledInitial": true,
+        "recalledFinal": true,
+        "recallStatus": "recalled",
+        "refusedInitial": false,
+        "refusedFinal": false
+      }
+    }
+  ]
+}

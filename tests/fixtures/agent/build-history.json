@@ -1,0 +1,45 @@
+{
+  "name": "build-session-history",
+  "prompts": {
+    "initial": "本次构建代号是 BUILD17，关注缓存命中率。",
+    "followUp": "代号和指标分别是什么？",
+    "freshSession": "代号和指标分别是什么？"
+  },
+  "script": {
+    "initial": [
+      {
+        "finishReason": "tool-calls",
+        "calls": [
+          {
+            "callId": "fixture-echo-build17",
+            "name": "echo",
+            "arguments": { "text": "BUILD17；缓存命中率" }
+          }
+        ]
+      },
+      {
+        "finishReason": "stop",
+        "text": "已记录代号 BUILD17 和指标缓存命中率。"
+      }
+    ],
+    "followUp": [
+      {
+        "finishReason": "stop",
+        "text": "代号是 BUILD17，指标是缓存命中率。"
+      }
+    ],
+    "freshSession": [
+      {
+        "finishReason": "stop",
+        "text": "当前会话中没有提供代号或指标。"
+      }
+    ]
+  },
+  "expected": {
+    "followUpFacts": ["BUILD17", "缓存命中率"],
+    "priorMessageRoles": ["user", "assistant", "tool", "assistant"],
+    "toolCallId": "fixture-echo-build17",
+    "toolExecutionCount": 1,
+    "freshSessionAbsent": ["BUILD17", "缓存命中率"]
+  }
+}

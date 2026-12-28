@@ -1,0 +1,14 @@
+{
+  "name": "@ah/workspace",
+  "version": "0.4.0",
+  "description": "Local workspace path policy and one-use operation approvals.",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

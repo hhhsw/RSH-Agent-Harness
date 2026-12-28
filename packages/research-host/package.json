@@ -1,0 +1,15 @@
+{
+  "name": "@ah/research-host",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local SDK host for the two-report research demonstration.",
+  "license": "MIT",
+  "exports": "./src/host.mjs",
+  "dependencies": {
+    "@ah/agent": "workspace:*",
+    "@ah/ai": "workspace:*",
+    "@ah/core": "workspace:*",
+    "@ah/memory": "workspace:*",
+    "@ah/workspace": "workspace:*"
+  }
+}
