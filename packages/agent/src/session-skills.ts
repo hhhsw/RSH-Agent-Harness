@@ -6,6 +6,7 @@ import type { LoadedSkill, SkillRoot } from '@ah/skills';
 
 const MAX_LOADED_CHARS = 20_000;
 
+// 维护会话的技能选择。加载的正文与资源在所属回合内作为临时材料注入，资源读取要求该回合已加载对应技能。
 export async function createSessionSkills(
   roots: readonly SkillRoot[],
   initial: readonly string[] | undefined,

@@ -12,6 +12,7 @@ import { loadReviewedPlugin } from './fixtures/coding-extensions/plugin-loader.m
 const sample = new URL('./fixtures/coding-extensions/', import.meta.url);
 const skillId = 'examples:fix-discount';
 const remoteTool = 'mcp__rules__lookup';
+// 预置用户注释，补丁前后比对完整文件可发现意外覆盖同文件中的既有修改。
 const original = '// User change: retain this comment.\nexports.discount = units => units > 10 ? .20 : 0;\n';
 const corrected = original.replace('> 10', '>= 10');
 const patch = [
@@ -182,6 +183,7 @@ test('Plan runs the same local Skill without starting its configured server, she
   await assert.rejects(readFile(checkMarker), { code: 'ENOENT' });
 });
 
+// 通过独立的服务端派发痕迹判断是否重放，以免仅凭当前模型和工具事件漏掉第二次调用。
 test('resume retains an interrupted MCP outcome without confirming or sending the operation again', { timeout: 8000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'ah-extension-recover-'));
   t.after(() => rm(root, { recursive: true, force: true }));

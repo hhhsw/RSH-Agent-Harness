@@ -69,6 +69,7 @@ function parseLine(path: string, lineNumber: number, sessionId: string, line: st
   };
 }
 
+// 节点按追加顺序写入 JSONL，内存索引校验父节点和请求 ID，并服务祖先链读取。
 export class JsonlSessionFile {
   readonly path: string;
   #sessionId: string;
@@ -190,6 +191,7 @@ export class JsonlSessionFile {
     return chain.reverse();
   }
 
+  // 节点同步成功后再更新内存索引，分支头由上层提交协议另行发表。
   async appendNode(input: {
     nodeId: string;
     parentNodeId: string | null;

@@ -75,6 +75,7 @@ test('skill pins detect method replacement and block non-text, missing and escap
   assert.equal(invalid.diagnostics()[0].code, 'SKILL_RESOURCE_INVALID');
 });
 
+// 目录发现只给出可选元数据，只有显式加载后的回合才能看到正文和许可资源。
 test('tool source keeps skill bodies and approved resources within the selected turn', async t => {
   const catalog = await discover(fixtureRoot);
   const roots = await temporary(t);

@@ -94,6 +94,7 @@ function limitEntry(path: string, scope: string, digest: string, content: string
   return { rendered, includedBytes };
 }
 
+// 按工作区及工具回执涉及的目录加载项目指令，提示材料按祖先到后代排序，并限制投影的字节数。
 export async function projectInstructions(
   policy: WorkspacePolicy, history: readonly StoredMessage[], availableChars: number, signal: AbortSignal,
   executionTools: ReadonlySet<string>,

@@ -11,6 +11,7 @@ export async function syncDirectory(path: string): Promise<void> {
   finally { await directory.close(); }
 }
 
+// 通过同目录暂存文件和原子重命名发布 JSON，随后同步目录以持久化新文件名。
 export async function publishJson(path: string, value: unknown, beforePublish?: () => void): Promise<void> {
   const stage = path + '.' + randomUUID() + '.tmp';
   try {
@@ -44,6 +45,7 @@ function alive(pid: number): boolean {
   }
 }
 
+// 写入者先公开候选票号，再读取同目录的竞争者；返回的释放函数撤销占用。
 export async function claimWriter(directory: string): Promise<() => Promise<void>> {
   await mkdir(directory, { mode: 0o700, recursive: true });
   const name = String(process.pid) + '-' + randomUUID();

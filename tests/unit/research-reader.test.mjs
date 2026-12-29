@@ -42,6 +42,7 @@ test('report reader applies the byte limit at 512 KiB and rejects a NUL independ
   assert.deepEqual((await observeReport(policy, 'directory.md', undefined, live())).content, { issue: 'unreadable' });
 });
 
+// 夹具在文件已打开后替换路径，覆盖路径当前版本与已打开文件句柄不一致的情况。
 test('report reader does not publish evidence from a file replaced after opening', async t => {
   const policy = await openWorkspace(t);
   const path = 'report.md';
@@ -91,6 +92,7 @@ test('signed decimals retain exact boundary precision without binary rounding', 
   assert.deepEqual(exactDifference('-000', '+00.0000'), { order: 0, absolute: '0.0000' });
 });
 
+// 示例块与真实表格长得一样。使用空行恢复 Markdown 判定后，正文仍须保留原始行号。
 test('known raw HTML blocks exclude example rows and keep visible Markdown after a blank line', () => {
   const sample = [header, divider, row('100')];
   const visible = [header, divider, row('80')];

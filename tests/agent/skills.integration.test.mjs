@@ -96,6 +96,7 @@ test('A selected skill is loaded on demand, honors steering and keeps missing fi
   assert.doesNotMatch(payload(requests[5]), /\[source: skill:user:config-review\]|Check each configuration file separately|Available local skill metadata/u);
 });
 
+// 用同一份配置材料和两版方法作对照，观测变化是否来自重新加载方法。
 test('changing the pinned method changes a subsequent configuration review without a code rebuild', async t => {
   const left = await temp(t, 'ah-method-a-');
   const right = await temp(t, 'ah-method-b-');

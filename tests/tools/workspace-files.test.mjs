@@ -176,6 +176,7 @@ test('directory and search limits explain truncation and return ordered, readabl
   assert.deepEqual((await invoke('glob', { path: '结果', pattern: '*.missing' })).value.truncation, ['scan-limit']);
 });
 
+// 把 BOM、行尾和未触及内容留作逐字节见证，可发现逻辑替换成功但文件编码受损的情况。
 test('multi-region edits match original text and preserve line endings, BOM and untouched bytes', async t => {
   const requests = [];
   const { root, invoke } = await harness(t, { async request(input) { requests.push(input); return approved; } });
@@ -367,6 +368,7 @@ test('rechecks all patch targets before publishing any approved write', async t 
   await assert.rejects(readFile(join(root, 'new.txt')), { code: 'ENOENT' });
 });
 
+// 第二个文件变化发生在首个文件已发布后。回执需要承认前一处写入并标记停止位置。
 test('a patch reports completed and stopped changes if a later target changes during publication', async t => {
   const observed = [];
   let changed = false;

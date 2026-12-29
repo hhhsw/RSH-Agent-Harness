@@ -110,6 +110,7 @@ export function createExtensionManager(options: {
   const entries = new Map<string, Entry>();
   let isClosed = false;
 
+  // 卸载先撤销扩展信号，等待激活结束后逆序释放资源，再等待已跟踪操作结算。
   const releaseEntry = (entry: Entry): Promise<void> => {
     entry.controller.abort();
     return entry.disposal ??= (async () => {
@@ -140,6 +141,7 @@ export function createExtensionManager(options: {
       const entry: Entry = { id, version, digest, controller, state: 'activating',
         tools: new Map(), commands: new Map(), hooks: new Map(), releases: [], diagnostics: [], pending: new Set() };
       entries.set(id, entry);
+      // 扩展仅能在激活阶段登记能力，激活完成后才进入可调用快照。
       const register = () => {
         controller.signal.throwIfAborted();
         if (entry.state !== 'activating') throw new Error('Extensions register capabilities during activation');

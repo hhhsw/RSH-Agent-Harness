@@ -32,6 +32,7 @@ export interface TaskSnapshot {
   readonly invalidEvidence: readonly string[];
 }
 
+// 持久化回执绑定语义意图和需求版本，验收引用其中已提交的证据 ID。
 export interface TaskReceipt {
   readonly operationId: string;
   readonly intent: string;

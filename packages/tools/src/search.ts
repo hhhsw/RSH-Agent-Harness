@@ -3,6 +3,7 @@ import type { WorkspacePath, WorkspacePolicy } from '@ah/workspace';
 import { WorkspaceError, workspaceReadPath } from '@ah/workspace';
 import { MAX_OUTPUT_BYTES, MAX_SCAN_ENTRIES, boundedInteger, readDirectory, readSnapshot, textPreview } from './filesystem';
 
+// 逐段匹配路径。独立的双星号段可以跨目录，普通星号只在单个路径分量内匹配。
 function matchSegments(pattern: readonly string[], file: readonly string[]): boolean {
   let accepted = new Array<boolean>(file.length + 1).fill(false);
   accepted[0] = true;
@@ -48,6 +49,7 @@ function globMatcher(pattern: string, root: WorkspacePath): (file: WorkspacePath
 
 type SearchLimit = 'scan-limit' | 'result-limit' | 'output-limit' | 'input-limit';
 
+// 遍历和结果收集分别消耗预算。响应携带触发的截断原因供调用方判断覆盖范围。
 async function walkFiles(
   policy: WorkspacePolicy, root: WorkspacePath, signal: AbortSignal,
   consume: (entry: WorkspacePath) => Promise<SearchLimit | undefined>,

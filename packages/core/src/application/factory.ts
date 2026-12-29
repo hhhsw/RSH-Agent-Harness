@@ -27,6 +27,7 @@ export interface AgentFactory {
 const INSTANCE_SERVICES = [ServiceName.session, ServiceName.tools, ServiceName.loop] as const;
 const REQUIRED_SERVICES = [ServiceName.model, ...INSTANCE_SERVICES] as const;
 
+// 工厂拥有共享插件和每个实例的独立容器，装配失败时按已获得的资源边界回收。
 export async function createAgentFactory(composition: RuntimeComposition): Promise<AgentFactory> {
   if (
     typeof composition !== 'object'
@@ -175,6 +176,7 @@ class AgentFactoryImpl implements AgentFactory {
     return (this.#closePromise ??= this.#close());
   }
 
+  // 先等待已发起的创建，再释放实例与共享资源，避免新实例依赖已关闭的根容器。
   async #close(): Promise<void> {
     this.#closed = true;
     while (this.#creations.size > 0) {

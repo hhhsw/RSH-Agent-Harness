@@ -7,6 +7,7 @@ import { Planner } from './planning/planner';
 import { AgentConfigError, resolveModel, resolveTimeout, resolveWorkspace } from './config';
 import type { AgentOptions } from './config';
 
+// 启动期间持有权限模式租约，避免恢复会话与激活工具时使用不同的权限视图。
 export async function createAgent(options: AgentOptions): Promise<AgentSession> {
   options.signal?.throwIfAborted();
   const sessionId = options.sessionId ?? randomUUID();

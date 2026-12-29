@@ -102,6 +102,7 @@ test('linked and oversized guidance is diagnosed and cannot authorize writes', a
   await assert.rejects(readFile(join(workspace, 'created.txt')), { code: 'ENOENT' });
 });
 
+// 同时核对缩减后的发模投影和已提交工具结果，防止预算回退直接截断持久证据。
 test('explicit overflow retries a smaller request with the latest pair and preserves full committed results', async t => {
   const { workspace, storageDirectory } = await fixture(t);
   const payload = 'test evidence '.repeat(500) + 'proof at the end';
@@ -198,6 +199,7 @@ test('provider overflow can compact completed turns with a branch and source anc
   assert.ok(result.trace.summary.sourceNodeIds.includes(priorHead));
 });
 
+// 取消发生在压缩执行期间，回合结束后需仍能读取原始历史，并且没有追加重试请求。
 test('cancelling overflow compaction preserves readable history and prevents retry', async t => {
   const { workspace, storageDirectory } = await fixture(t);
   const summaryStarted = Promise.withResolvers();

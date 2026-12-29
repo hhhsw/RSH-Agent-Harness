@@ -125,6 +125,7 @@ test('the OpenAI-compatible adapter maps tool calls and paired tool results', as
   }
 });
 
+// 用合成错误分别核对结构化状态和可见诊断，避免原始响应内容泄漏到模型或日志。
 test('the adapter reports auth, rate limit and protocol failures', async () => {
   async function runOutcome(fetchImpl) {
     const { factory, executions } = await createAdapterFactory({

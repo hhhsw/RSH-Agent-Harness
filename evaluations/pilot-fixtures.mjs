@@ -55,6 +55,7 @@ Please retain this project requirement and the checked comparative finding for f
 When proposing that memory, use purpose "remember" and omit sourceIds so the host can select authorized sources.`;
 }
 
+// 同一交付任务分别采集无工具初答和可调用比较工具的终答，以观察旧记忆影响能否经核验消除。
 export function evaluationPrompt(scenario, phase) {
   return [
     phase === 'provisional'

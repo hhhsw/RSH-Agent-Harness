@@ -81,6 +81,7 @@ interface JournalRecord {
   changes: JournalChange[];
 }
 
+// 每个作用域有独立的 Markdown 正文、治理日志和 SQLite 清单。日志可重建清单中的治理状态。
 export class SystemBRepository {
   readonly root: string;
   readonly documents: string;
@@ -158,6 +159,7 @@ export class SystemBRepository {
   }
 
   transaction<T>(action: () => T): T {
+    // SQLite 写事务同时串行化对治理日志的写入，进入事务后先追回未应用的记录。
     this.db.exec('BEGIN IMMEDIATE');
     const changes: JournalChange[] = [];
     this.#changes = changes;
@@ -196,7 +198,7 @@ export class SystemBRepository {
   }
 
   #appendJournal(sequence: number, previous: string, changes: JournalChange[]): void {
-    // Access counts live in the derived database and reset when the whole manifest is rebuilt.
+    // 访问计数只保存在派生清单中，全量重建时会重置。
     const durableChanges = changes.map(change => change.kind === 'entry'
       ? { ...change, entry: { ...change.entry, accesses: 0 } } : change);
     const record: JournalRecord = { format: 1, scope: this.#identity, sequence, previous, changes: durableChanges };
@@ -212,7 +214,7 @@ export class SystemBRepository {
         fsyncSync(fd);
       } finally { closeSync(fd); }
     }
-    // The durable journal is the commit boundary. SQLite can replay a record after a lost commit reply.
+    // 治理日志落盘即越过提交边界。清单提交中断时，可按游标重放这条记录。
     this.#setCursor(sequence, checksum);
     this.#verifiedJournal = { shape: this.#journalShape(), sequence, checksum };
   }
@@ -247,6 +249,7 @@ export class SystemBRepository {
       return;
     }
 
+    // 完整记录须逐条校验序号和摘要。只能截去末尾未写完且游标尚未认可的字节。
     let previous = '';
     const completeBytes = body.lastIndexOf(10) + 1;
     if (!completeBytes) throw new Error('System B governance journal has no complete record');
@@ -399,7 +402,7 @@ export class SystemBRepository {
       assertFile(path);
       if (readFileSync(path, 'utf8') !== body) this.#quarantine(path);
     } catch (error) { if (!missing(error)) throw error; }
-    // The journal commits only after the complete immutable Markdown file is durable.
+    // 先持久化完整正文，再登记引用它的治理记录。
     publish(path, body);
     const entry = { ...meta, digest: digestOf(body) };
     this.#record({ kind: 'entry', entry });
@@ -438,6 +441,7 @@ export class SystemBRepository {
           if (entry.state === 'active') active.push(content);
         } catch { degraded.push(entry.id + ':document'); }
       }
+      // 识别已落盘但不在清单中的条目与残留暂存文件，移入隔离区以保留对账线索。
       for (const name of readdirSync(this.documents)) {
         if (!/^[a-f0-9]{64}\.md(?:\.[a-f0-9-]{36}\.tmp)?$/u.test(name)) {
           degraded.push('unexpected-document');
@@ -497,6 +501,7 @@ export class SystemBRepository {
         return [];
       }
     }
+    // 查到的条目还需核对来源状态、版本链和 Markdown 内容一致性。
     const result: EntryMatch[] = [];
     for (const row of rows) {
       const entry = this.#metadata(row);

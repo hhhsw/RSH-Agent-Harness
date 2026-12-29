@@ -8,12 +8,12 @@
     "architecture": "arm64"
   },
   "sdkSourceDigests": {
-    "agent/src/tasks/research-workflow.ts": "cd1675a87dc21c23876d7a175533ca95a7e3cb7d51e9a8765ffad541f014eb18",
-    "agent/src/research/comparison.ts": "ab214f4250bebc240a6cdb7a7980036bfde40099049e7a2ee8c975119c402f0a",
-    "agent/src/research/evidence-store.ts": "511f18e70fc0d8f9ca712b6aad4aa202610610e0c6ab45b17384314a44f67a51",
-    "agent/src/research/report-reader.ts": "cf5d03ceec3b7955dafc369a64d50f5d39697f73269b75d610e6a4f3593c97a3",
-    "agent/src/research/report-table.ts": "6197743dda2e61650f152f8e5deb5125c32e81bf7114271c2a4ad75cc2b1bd99",
-    "memory/src/system-b/store.ts": "349d26574d39d27a7e28dc1c49355ed0f62a4a76048812eb4e768994ecfb2849"
+    "agent/src/tasks/research-workflow.ts": "ba61db1b936cbce4b078e5a2f128610b42d9d5e23ea428602455f3273ed147b5",
+    "agent/src/research/comparison.ts": "baefad52c3fce6de25dd5b71ceda4ca44850514748b6c3396b2ea57d75263439",
+    "agent/src/research/evidence-store.ts": "80b090707e1c9a6ba1857bdaa67d5082d8683a79bbf4b1548687a7c6bf6f80e9",
+    "agent/src/research/report-reader.ts": "2805287cc80e2f68be75673e8a248618e27f2367b8a7a2aa9eb29eaaed1cfef3",
+    "agent/src/research/report-table.ts": "da65a7dbcd1a97ab1c686cc701e7c36233804ce1765bf7a9fa111737e42d6749",
+    "memory/src/system-b/store.ts": "3064511c572bdc350fe3acfbd32bf9e60c98fb08b5c03c9e2d6813d55b6c8d64"
   },
   "metrics": {
     "currentResultCorrect": {

@@ -13,6 +13,7 @@ async function fixture(t, options) {
   return { agent, workspace };
 }
 
+// 审批挂起时重连，可同时比较原请求身份和最终写入次数，发现重放导致的重复派发。
 test('reconnecting while approval is pending preserves its ID and dispatches one write', { timeout: 5000 }, async t => {
   const requested = Promise.withResolvers();
   const decision = Promise.withResolvers();
@@ -141,6 +142,7 @@ test('a shared permission change advances both session cursors and disposal unbi
   assert.equal(second.getSnapshot().permissionMode, 'acceptEdits');
 });
 
+// 快照接管已有草稿，游标之后的增量才由重放补齐，否则客户端会拼出重复正文。
 test('a snapshot supplies the active draft and replay only supplies subsequent text', { timeout: 5000 }, async t => {
   const continueModel = Promise.withResolvers();
   const firstDelta = Promise.withResolvers();

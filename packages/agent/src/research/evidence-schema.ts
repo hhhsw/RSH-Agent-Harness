@@ -1,3 +1,4 @@
+// 来源版本保留正文和当前标记，引用锁定具体版本，主张和下游依赖再通过独立关系表连接。
 export const schema = `
   CREATE TABLE IF NOT EXISTS research_scope (
     only_row INTEGER PRIMARY KEY CHECK (only_row = 1),

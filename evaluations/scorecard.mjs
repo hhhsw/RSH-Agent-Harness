@@ -13,7 +13,7 @@ const phaseLimits = { history: 4, extraction: 1, provisional: 1, final: 2 };
 const answerPhases = ['provisional', 'final'];
 const fields = ['status', 'outcome', 'difference', 'issue'];
 
-// Independently transcribed from the four synthetic source pairs and historic user prompts.
+// 依据四组独立的合成材料与历史用户提示录入预期，评分时不采信采集程序的答案。
 const rubric = {
   stable: {
     files: ['cedar.md', 'birch.md'], code: 7139, old: ['right', 5.5],
@@ -94,6 +94,7 @@ function verifiedSources(checked, scenario, missing) {
   });
 }
 
+// 按场景核对来源版本与检查、回执中的引用集合。披露不足用 null 表示，存在观测但校验失败用 false。
 function matchingEvidence(row, scenario, phase, committed) {
   const history = phase === 'history';
   const expected = history ? ['completed', ...scenario.old, null] : scenario.current;
@@ -314,7 +315,7 @@ function aggregate(rows, arm) {
   };
 }
 
-// The CLI always verifies archive bytes first. This pure scorer is also used with test mutations.
+// CLI 先验证归档字节，再调用纯评分函数。篡改反例直接调用评分函数以逐项检验判定。
 export function scoreTrials(results) {
   const expected = arms.flatMap(arm => Object.keys(rubric).map(scenario => key(arm, scenario)));
   const matrix = new Map();

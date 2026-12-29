@@ -88,6 +88,7 @@ test('streamed settlement keeps early configuration results under pressure from 
   assert.deepEqual(events.filter(event => event.type === 'text_delta').map(event => event.round), [7]);
 });
 
+// 把相同读请求、读到的新证据和用户批准后的写操作区分开，避免仅按工具名判定停滞。
 test('changing evidence, a different directory, and an approved write keep exploration open', async t => {
   const workspace = await workspaceFor(t);
   await mkdir(join(workspace, 'sub'));

@@ -391,6 +391,7 @@ test('accepted object schemas strictly reject invalid arguments without executin
   assert.equal(executions, 0);
 });
 
+// 同组同时包含成功和失败结果，后续模型输入必须保留两个调用的配对。
 test('a batch with one failing tool records one result per call and exposes both next round', async () => {
   const materials = [
     { scopeId: 'project-a', materialId: 'material-a', text: '模块数：88 个。' },
@@ -477,6 +478,7 @@ test('cancelling during a tool call stops the loop and records an interrupted re
   }
 });
 
+// 清理过程也会产生错误，回合结果需保留触发取消的首个原因。
 test('the first cancellation cause survives tool cleanup', { timeout: 2000 }, async t => {
   for (const cause of ['cancelled', 'deadline']) {
     await t.test(cause, async t => {
@@ -1226,6 +1228,7 @@ test('context builder drops earliest complete turns and preserves tool groups', 
   );
 });
 
+// 预算不足时可以投影结构化摘录，持久历史仍用完整证据与调用身份。
 test('typed context projection keeps recent complete evidence and paired older structured excerpts', async () => {
   const oldText = 'First source evidence. ' + '早'.repeat(14_000);
   const newText = 'Second source evidence. ' + '新'.repeat(20_000);

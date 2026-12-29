@@ -19,6 +19,7 @@ function lastUserText(request: ModelRequest): string {
   return '';
 }
 
+// 提供无需网络的 ModelPort，测试和示例可注入固定响应来验证正常回合入口。
 export function deterministicModelPlugin(options: DeterministicModelOptions = {}): AgentPlugin {
   return {
     id: 'harness.deterministic-model',

@@ -70,6 +70,7 @@ export async function runTrustedCommand(
   let status: ProcessResult['status'] = 'exited';
   let cleanup: Promise<void> | undefined;
   let killFailed = false;
+  // 超时、取消和主进程正常退出走同一进程组清理流程，避免后代继续运行或占用输出管道。
   const stopGroup = () => {
     if (cleanup || child.pid === undefined) return;
     const pid = child.pid;

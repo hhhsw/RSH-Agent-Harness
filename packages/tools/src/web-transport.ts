@@ -38,6 +38,7 @@ export function addressFamily(address: string): 4 | 6 {
   throw new ToolExecutionError('NETWORK_ADDRESS_DENIED', 'Network target must resolve exclusively to public addresses');
 }
 
+// 对不支持取消的异步操作先结束等待。如果结果随后到达，交给调用方提供的清理回调。
 export function withSignal<T>(operation: () => Promise<T>, signal: AbortSignal, discard?: (value: T) => void): Promise<T> {
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
@@ -64,6 +65,7 @@ export const systemResolve: WebResolver = async hostname => {
   return addresses.map(result => result.address);
 };
 
+// 连接使用已检查的 IP 地址，同时保留 URL 主机名参与 TLS 验证。
 export const requestPinnedHttps: WebTransport = (target, signal) => new Promise((resolve, reject) => {
   const outgoing = request(target.url, {
     method: 'GET',

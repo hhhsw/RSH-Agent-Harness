@@ -7,6 +7,7 @@ type JSONRPCMessage = Parameters<Transport['send']>[0];
 
 const MAX_RPC_BYTES = 1024 * 1024;
 
+// 管理单个 MCP 子进程与它的进程组。标准输出专供换行分隔的 JSON-RPC。
 export class ManagedStdio implements Transport {
   onmessage?: (message: JSONRPCMessage) => void;
   onclose?: () => void;
@@ -54,6 +55,7 @@ export class ManagedStdio implements Transport {
   }
 
   private consume(buffer: Buffer): void {
+    // 一次读取可能跨多条消息，也可能只读到半条。按完整消息计量，超限或解析失败即关闭连接。
     for (let offset = 0; offset < buffer.length;) {
       const newline = buffer.indexOf(10, offset);
       const end = newline < 0 ? buffer.length : newline;
@@ -95,6 +97,7 @@ export class ManagedStdio implements Transport {
   private async stop(): Promise<void> {
     const done = this.done;
     if (!done) return;
+    // 先通过关闭标准输入允许正常退出，随后分阶段终止整个进程组。
     this.process?.stdin.end();
     const wait = async (ms: number) => {
       let timer: NodeJS.Timeout | undefined;

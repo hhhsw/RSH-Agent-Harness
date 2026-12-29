@@ -1,7 +1,4 @@
-/**
- * Minimal embedded agent: no database, no HTTP. A scripted model, the
- * built-in echo tool, an in-memory session and the real agent loop.
- */
+/** 最小嵌入示例用脚本模型与内存会话，经过真实的 Agent 循环调用 echo。 */
 import {
   agentLoopPlugin,
   createAgentFactory,
@@ -41,10 +38,10 @@ function lastUserText(request: ModelRequest): string {
 
 async function main(): Promise<void> {
   const factory = await createAgentFactory({
-    // Shared: one model per factory. Tools, session and loop are instance services.
+    // 同一工厂共享模型。工具、会话和循环由各实例装配。
     shared: [
       deterministicModelPlugin({
-        // Round 1: call echo. Round 2: answer from the committed tool result.
+        // 首次模型调用请求 echo，下一次从已记录的工具结果构造回答。
         respond: request => {
           const text = lastUserText(request);
           const hasResult = request.messages.some(message => message.role === 'tool');

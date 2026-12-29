@@ -45,6 +45,7 @@ export class ToolTextGuard {
     return successful ? this.#prefix.join('') : '';
   }
 
+  // 逐字符识别供应方保留的工具标记，候选前缀在能够判定之前不会发给用户。
   #accept(char: string): boolean {
     switch (this.#state) {
       case 'angle':

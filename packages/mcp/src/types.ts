@@ -2,6 +2,7 @@ import type { ToolExecutionContext } from '@ah/core';
 import type { ToolSource } from '@ah/tools';
 import type { WorkspacePolicy } from '@ah/workspace';
 
+// 宿主按服务配置远端工具、资源和提示的可见范围，连接发现只能在该范围内发布能力。
 interface ServerOptions {
   readonly id: string;
   readonly tools?: readonly string[];

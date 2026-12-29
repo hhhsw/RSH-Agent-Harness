@@ -1,5 +1,6 @@
 import type { ToolCall, ToolResult, ToolStopReason } from '@ah/core';
 
+// 将调用、结果与对应的持久化节点绑定，供独立检查追溯。
 export interface ToolEvidence {
   readonly call: ToolCall;
   readonly result: ToolResult;

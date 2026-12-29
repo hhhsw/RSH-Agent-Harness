@@ -12,6 +12,7 @@ if (phase === 'competing') {
 } else if (phase === 'effect' || phase === 'tool_receipt' || phase === 'tool_intent') {
   const receipt = await session.beginTool(intent);
   if (receipt.status !== 'started') throw new Error('Expected a new tool intent');
+  // 用独占创建模拟不可安全重放的外部副作用，区分写入前意图与写入后回执。
   await writeFile(effect, 'done once', { flag: 'wx' });
   if (phase === 'effect') process.kill(process.pid, 'SIGKILL');
   await session.completeTool(intent.id, { callId: 'call-1', ok: true, value: { written: true } });

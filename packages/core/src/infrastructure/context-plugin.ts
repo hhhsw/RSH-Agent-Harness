@@ -6,6 +6,7 @@ import type { ContextBuilderPort } from '../domain/context';
 import type { WorkingMemoryPort } from '../domain/working-memory';
 import type { AgentPlugin } from '../application/plugin';
 
+// 注册只依赖历史与预算的近期上下文策略；需要工作摘要时使用同文件的分层策略。
 export function recentContextPlugin(): AgentPlugin {
   return {
     id: 'harness.recent-context',

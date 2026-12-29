@@ -10,6 +10,7 @@ import { loadFrozenArchive, makeScorecard, scoreTrials } from '../../evaluations
 const archive = loadFrozenArchive();
 const scorecardUrl = new URL('../../evaluations/scorecard.mjs', import.meta.url);
 
+// 每次从冻结档案克隆试验记录。单点篡改后其余单元格仍参与原分母。
 function changeTrial(arm, scenario, change) {
   const rows = structuredClone(archive.results);
   change(rows.find(row => row.arm === arm && row.case === scenario));

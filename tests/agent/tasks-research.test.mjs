@@ -18,6 +18,7 @@ const report = (name, value, split = 'holdout') => [
 ].join('\n');
 const live = () => new AbortController().signal;
 
+// 只替换一边的报告，借另一边依赖作为对照，验证失效传播范围精确到来源。
 test('report replacement invalidates exactly dependent task checks and System B memories across reopened sessions', async t => {
   const temp = await realpath(await mkdtemp(join(tmpdir(), 'ah-task-research-')));
   t.after(() => rm(temp, { recursive: true, force: true }));

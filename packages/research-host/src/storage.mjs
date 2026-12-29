@@ -46,6 +46,7 @@ export async function prepareDirectories(dataDirectory) {
   return { base, workspace };
 }
 
+// 打开 SQLite 前同时核对主数据库与可能残留的侧车文件。
 export async function checkStatePaths(base, names) {
   for (const name of names) {
     for (const suffix of ['', '-journal', '-wal', '-shm']) {
@@ -83,6 +84,7 @@ export async function readReportFile(filename) {
       position += bytesRead;
     }
     if (position > maxReportBytes) throw new ResearchHostError('INVALID_REPORT', '报告大小超过限制。');
+    // 读取前后通过同一个文件描述符检查大小与修改时间，版本摘要取自实际读到的字节。
     const after = await handle.stat({ bigint: true });
     if (after.size !== BigInt(position) || after.mtimeNs !== meta.mtimeNs || after.ctimeNs !== meta.ctimeNs) {
       throw new ResearchHostError('REPORT_CHANGED', '读取期间报告已变更。请重试。');
@@ -115,6 +117,7 @@ export async function saveReport(workspace, report, text, expected) {
   const staged = join(workspace, '.edit-' + randomUUID());
   try {
     await writeFile(staged, text, { flag: 'wx', mode: 0o600 });
+    // 在同一目录准备完整文件，然后以预期摘要检查当前版本，最后通过重命名发布。
     const actual = await loadReport(workspace, report);
     if (actual.sha256 !== expected) {
       throw new ResearchHostError('REPORT_CHANGED', '报告已变更。请重新读取当前版本后再替换。');
@@ -126,6 +129,7 @@ export async function saveReport(workspace, report, text, expected) {
 
 export const revisedReport = () => readFile(new URL('report-b-revised.md', templates), 'utf8');
 
+// 用独立数据库的独占事务协调同一案例目录的宿主实例，连接关闭时释放租约。
 export function holdDataLease(base) {
   const db = new DatabaseSync(join(base, 'host-lease.sqlite'));
   try {

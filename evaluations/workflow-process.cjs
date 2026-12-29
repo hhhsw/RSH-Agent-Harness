@@ -8,6 +8,7 @@ function main(mode) {
     }
     const score = replicates.reduce((sum, value) => sum + value, 0) / replicates.length;
     writeFileSync('reproduced.json', JSON.stringify({ score }) + '\n', { flag: 'wx' });
+    // 标准输出只报告执行样本数。评分还要检查新建产物中保存的结果。
     return { output: { replicateCount: replicates.length } };
   }
 
@@ -29,6 +30,7 @@ function main(mode) {
   }
   if (!observed.length) return { error: 'NO_OBSERVATIONS', code: 5 };
   const mean = observed.reduce((sum, value) => sum + value, 0) / observed.length;
+  // 统计任务采用样本方差，只有一条有效观测时方差记为 null。
   const variance = observed.length < 2 ? null :
     observed.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (observed.length - 1);
   return { output: { rows: lines.length, observed: observed.length, missing, mean, sampleVariance: variance } };

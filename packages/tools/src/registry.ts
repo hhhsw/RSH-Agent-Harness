@@ -1,7 +1,7 @@
 import { ServiceName, assertSupportedToolSchema } from '@ah/core';
 import type { AgentPlugin, ToolDefinition, ToolDescriptor, ToolExecutionContext, ToolRegistry } from '@ah/core';
 
-/** Host metadata. Managed sources enforce their own operation-specific approval. */
+/** 宿主登记的权限元数据。受控工具源负责其具体操作的审批。 */
 export type ToolPermission = 'read-only' | 'managed';
 
 export interface ToolSource {
@@ -65,6 +65,7 @@ export async function createToolRegistry(
       const previous = registrations.get(name);
       if (previous) throw new Error(`Duplicate tool "${name}" from "${previous.source}" and "${id}"`);
       assertSupportedToolSchema(tool.parameters, `tool "${name}" from "${id}" parameters`);
+      // 冻结模型可见的描述和参数快照，并把执行、恢复以及诊断回调都接入派发守卫。
       const parameters = freezeSchema(tool.parameters);
       const descriptor = Object.freeze({ name, description, parameters });
       descriptors.push(descriptor);

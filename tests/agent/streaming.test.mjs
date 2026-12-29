@@ -107,6 +107,7 @@ test('aborting an uncooperative stream settles the turn and ignores late chunks'
   ]);
 });
 
+// 控制上一回合答复延迟到下一回合已开始，检查过期输出不会污染新草稿或历史。
 test('a non-stream completion arriving during the next turn is ignored', { timeout: 3000 }, async t => {
   const firstSent = Promise.withResolvers();
   const secondSent = Promise.withResolvers();
@@ -151,6 +152,7 @@ test('a non-stream completion arriving during the next turn is ignored', { timeo
   assert.equal(events.filter(event => event.type === 'tool_start').length, 0);
 });
 
+// 执行端脱离后的副作用没有终态可核验，因此后续请求须保留未知回执并禁止自动重放。
 test('detached SDK tools keep an unknown receipt and cannot replay on a later request', { timeout: 5000 }, async t => {
   for (const storage of ['memory', 'local']) {
     await t.test(storage, async child => {

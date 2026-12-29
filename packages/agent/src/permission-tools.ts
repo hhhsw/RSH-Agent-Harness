@@ -3,6 +3,7 @@ import { ToolExecutionError } from '@ah/core';
 import type { ToolDispatchGuard } from '@ah/tools';
 import { WorkspaceError, type WorkspacePolicy } from '@ah/workspace';
 
+// 为宿主提供统一调度门。计划模式只允许显式只读，受管理工具在允许的模式下沿用自身审批。
 export function guardPermissionTools(policy: WorkspacePolicy): ToolDispatchGuard {
   return async (source, name, input, context, dispatch, diagnostic) => {
     const mode = policy.permissionMode;
@@ -15,6 +16,7 @@ export function guardPermissionTools(policy: WorkspacePolicy): ToolDispatchGuard
     }
     if (permission === 'managed') return dispatch();
     if (diagnostic) return undefined;
+    // 把实际入参的摘要绑定到审批请求，授权消费成功后才调度工具。
     const encoded = JSON.stringify(input) ?? 'null';
     if (Buffer.byteLength(encoded) > 64 * 1024) {
       throw new ToolExecutionError('INVALID_ARGUMENTS', 'Tool arguments exceed the approval size limit');

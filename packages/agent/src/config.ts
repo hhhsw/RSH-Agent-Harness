@@ -13,6 +13,7 @@ import type { AgentSystemBOptions } from './system-b';
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
+// 宿主在此显式授予工具、凭据、交互回调和本地状态空间，装配层据此建立会话。
 export interface AgentOptions {
   workspace: string;
   model?: string | ModelPort;

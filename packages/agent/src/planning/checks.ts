@@ -7,6 +7,7 @@ export function callKey(callNodeId: string, callId: string): string {
   return JSON.stringify([callNodeId, callId]);
 }
 
+// 从当前问题的历史边界恢复调用和已提交回执；未证实的结果明确作为未知保存到恢复视图。
 export async function restoreToolBatches(
   session: Pick<LocalSession, 'toolReceipt'>,
   history: readonly StoredMessage[],
@@ -74,6 +75,7 @@ function testCount(stdout: string, label: string): number | undefined {
   return Number.isSafeInteger(count) ? count : undefined;
 }
 
+// 验收使用最近一次匹配命令及目录的真实回执。恢复前或工作区变更前的测试只提供追溯线索。
 export async function checkTest(
   check: PlanCheck, evidence: readonly ToolEvidence[], changedCalls: ReadonlySet<string>, restoredCount: number,
   execution: Pick<ExecutionToolSource, 'inspectCommand' | 'testResult'>, signal: AbortSignal,
@@ -111,6 +113,7 @@ export async function checkTest(
   if (status === 0 && execution.testResult(check.command) === 'exit-code') {
     return { ...base, status: 'passed', observation: 'Registered test command exited with code 0', refs };
   }
+  // 常规 Node 测试须有完整汇总和非零用例，失败、取消、跳过和待办计数均须为零。
   const stdout = field(result.value, 'stdout');
   const text = field(stdout, 'text');
   if (status !== 0 || typeof text !== 'string' || field(stdout, 'truncated') !== false) {

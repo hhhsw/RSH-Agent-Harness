@@ -23,6 +23,7 @@ export interface AgentHandleOptions {
   onDispose(handle: AgentHandleImpl): void;
 }
 
+// 管理实例级服务与单回合执行租约；取消发给当前回合，释放容器需要等待执行结算。
 export class AgentHandleImpl implements AgentHandle {
   readonly id: string;
   readonly blueprint: AgentBlueprint;

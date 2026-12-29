@@ -127,6 +127,7 @@ export interface AgentSession {
   changeMemory(input: LocalMemoryChange): ReturnType<NonNullable<Assembly['markdownMemory']>['change']>;
 }
 
+// 维护 SDK 会话的活动回合、交互和输入队列，并把执行层通知映射成带游标的宿主事件。
 export class LocalAgentSession implements AgentSession {
   readonly id: string;
   #assembly: Assembly;
@@ -249,6 +250,7 @@ export class LocalAgentSession implements AgentSession {
     });
   }
 
+  // 管理本地状态时独占会话，并用权限租约约束操作期间的模式；待处理输入必须先解决。
   async #manageLocal<T>(operation: (session: LocalSession) => Promise<T>): Promise<T> {
     this.#idle();
     if (this.#inputs.snapshot().length) throw new AgentConfigError('Resolve queued inputs before managing local state.');
@@ -712,6 +714,7 @@ export class LocalAgentSession implements AgentSession {
     this.#emit(turnId, { type: 'tool_receipt', callId, payload: receipt });
   }
 
+  // 将带回合归属的交互纳入会话等待状态。取消先于宿主答复时，迟到的答复不能继续该回合。
   async requestInteraction(
     interaction: InteractionPort,
     request: Parameters<InteractionPort['request']>[0],

@@ -1,3 +1,4 @@
+// 分别表达宿主、工具和模型层的失败，调用者可按稳定错误码分流。
 export type HarnessErrorCode =
   | 'INVALID_PROFILE'
   | 'INVALID_BLUEPRINT'

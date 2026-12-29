@@ -134,6 +134,7 @@ test('official endpoint streams support both usage placement styles and split UT
   }
 });
 
+// 交错传输让两项调用尚未完整时同处于缓冲中，防止适配器提前派发其中一条。
 test('interleaved tool parameters execute only after finish and DONE, with exactly one paired result per tool', { timeout: 3_000 }, async t => {
   let controller;
   let requests = 0;
@@ -256,6 +257,7 @@ test('incomplete or invalid streams never execute tools or write partial assista
   });
 });
 
+// 测试先让调用结算再释放迟到的响应体，覆盖取消没有传达到传输实现的情况。
 test('a transport response arriving after cancellation has its body closed', { timeout: 2000 }, async t => {
   for (const stream of [true, false]) {
     await t.test(stream ? 'stream' : 'complete', async child => {
@@ -567,6 +569,7 @@ test('JSON and SSE reject DSML in answer text with the same generic protocol err
   }
 });
 
+// 用合法代码与多语言文本校准文本标记过滤的误拦截边界。
 test('ordinary XML, code and multilingual text survive both partial marker matches and trailing angle brackets', async () => {
   const chunks = [
     '中文 <', 'invoke name="echo">', 'ελληνικά</invoke>\n',

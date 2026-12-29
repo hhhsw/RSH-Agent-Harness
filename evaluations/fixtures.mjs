@@ -19,6 +19,7 @@ export function report(name, value, split = 'holdout') {
 
 export const left = report('Report A', '80.1');
 export const initialRight = report('Report B', '85.3');
+// 以同一初始报告为历史参照，分别改动当前数值和实验条件，或移除右侧材料。
 export const cases = [
   { id: 'unchanged', right: initialRight, status: 'completed', outcome: baselineRanking },
   { id: 'reversed-ranking', right: report('Report B, revised', '76.0'), status: 'completed',

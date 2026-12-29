@@ -172,6 +172,7 @@ const input = JSON.parse(process.env.RSH_TEST_RECORD);
 })().catch(error => { console.error(error); process.exitCode = 1; });
 `;
 
+// 多写者和中止写者使用同一持久化边界，验证竞争结果与孤儿文件恢复都能对账。
 test('competing writers commit once and a terminated writer leaves a recoverable orphan', async t => {
   const { open, options } = await fixture(t);
   const environment = { RSH_TEST_STORAGE: JSON.stringify(options), RSH_TEST_RECORD: JSON.stringify(record('same-op')) };
@@ -375,7 +376,7 @@ test('projection default ranking uses elapsed days, logarithmic access and origi
     }));
     assert.deepEqual(store.project({ scopes: ['project'] }).entries.map(entry => entry.id),
       [experimental.entryId, inferred.entryId, older.entryId]);
-    // One hit lifts the older fact from 0.5/3 + 0.2 to 0.5/3 + 0.3 + 0.2.
+    // 同一旧事实命中一次，访问权重增加 0.3，其他权重保持原值。
     assert.equal(store.search({ scopes: ['project'], query: 'older' }).entries.length, 1);
     assert.deepEqual(store.project({ scopes: ['project'] }).entries.map(entry => entry.id),
       [older.entryId, experimental.entryId, inferred.entryId]);
@@ -416,6 +417,7 @@ test('Chinese keys, full-width separators and URL tokens are redacted before inf
   for (const credential of credentials) assert.ok(!durable.includes(credential));
 });
 
+// 移除清单后只能采纳有已提交日志的文档，防止重建误将未提交正文升为正式记忆。
 test('Markdown and the independent governance journal rebuild a removed manifest without adopting orphans', async t => {
   const { options } = await fixture(t);
   const writer = await openSystemB(options);

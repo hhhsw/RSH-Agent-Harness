@@ -5,6 +5,7 @@ export interface WorkingFact {
   sourceNodeIds: readonly string[];
 }
 
+// 工作摘要记录确定的分支覆盖边界和来源节点，供上下文构建判断能否替换较早历史。
 export interface WorkingMemorySummary {
   id: string;
   scopeId: string;

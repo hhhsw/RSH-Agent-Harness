@@ -94,6 +94,7 @@ export async function trialMigrateSystemB(options: SystemBMigrationOptions): Pro
   const scope = memoryScopeKey('local-markdown', { audience: 'SCOPE', principal: options.principal, scopeId: project });
   const receiptDirectory = await canonicalDirectory(join(legacy, 'receipts'));
   const journal = join(receiptDirectory, scope + '.json');
+  // 以经过校验的最新已提交回执作为源数据，忽略可能滞后的 Markdown 投影。
   const snapshot = await readCommitted(journal, scope);
   const document = parseDocument(snapshot.body);
   const stage = await mkdtemp(join(parent, '.' + basename(trial) + '-'));
@@ -127,6 +128,7 @@ export async function trialMigrateSystemB(options: SystemBMigrationOptions): Pro
       if (mapped.length !== document.entries.length || check.entries !== mapped.length || check.indexed !== mapped.length
         || check.degraded.length) throw new Error('Trial migration failed verification');
     } finally { store.close(); }
+    // 全部条目完成对账后再次检查旧回执仍与快照一致，再发布试迁移目录。
     const checked = await readCommitted(journal, scope);
     if (snapshot.version !== checked.version || snapshot.operation !== checked.operation || snapshot.body !== checked.body) {
       throw new Error('Legacy journal changed during trial migration');

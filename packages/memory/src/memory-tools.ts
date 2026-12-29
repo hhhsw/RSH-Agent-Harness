@@ -1,11 +1,7 @@
 import type { ToolDefinition } from '@ah/core';
 import type { MemoryChange, ScopedMemory } from './provider';
 
-/**
- * Generic long-term memory tools. The model proposes a change; the host
- * decides admission (governance) and supplies the write transaction, so
- * the tools never touch storage on their own.
- */
+/** 通用记忆工具用宿主提供的事务交付模型提出的变更，具体准入规则由记忆提供方执行。 */
 export interface MemoryToolsOptions {
   memory: ScopedMemory;
   /** Host-supplied transaction carrying execution ownership and the lease predicate. */
@@ -23,6 +19,7 @@ export interface MemoryToolsOptions {
 }
 
 export function memoryTools(options: MemoryToolsOptions): ToolDefinition[] {
+  // 写工具要求使用这组工具实际读过的版本，提供方仍会对照提交时的当前版本。
   let observedVersion: number | undefined;
   const maxEntries = options.maxEntries ?? 32;
   return [

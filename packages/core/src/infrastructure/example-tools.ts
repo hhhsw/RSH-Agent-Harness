@@ -140,6 +140,7 @@ export interface ExampleToolsOptions {
   extra?: readonly ToolDefinition[];
 }
 
+// 示例工具按宿主选择发布；额外工具与示例工具共享同一个唯一名称空间。
 export function exampleToolsRegistry(options: ExampleToolsOptions = {}): ToolRegistry {
   const selected = options.tools ? new Set<string>(options.tools) : undefined;
   const definitions = new Map<string, ToolDefinition>();

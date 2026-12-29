@@ -177,6 +177,7 @@ test('Plan runs local reads and previews while blocking writes, shell, outbound 
   assert.deepEqual(actions, ['approval']);
 });
 
+// 把审批挂在模式切换之前，验证恢复后的回合无法沿用旧决策完成写入。
 test('mode changes invalidate pending and previously issued decisions and cannot occur during a session turn', async t => {
   const workspace = await temporary(t);
   const mode = new PermissionModeState();
@@ -365,6 +366,7 @@ test('a genuinely approved retry resolves a previously declined identical write'
   assert.equal(session.getTaskResult(), undefined);
 });
 
+// 对可能已经执行的副作用保留未知状态，否则重试或自行宣称完成都可能掩盖实际影响。
 test('an unknown side effect blocks an unplanned success claim without retrying', async t => {
   const workspace = await temporary(t);
   let executions = 0;

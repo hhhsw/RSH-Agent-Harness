@@ -51,10 +51,7 @@ export interface MemoryOperationRow {
   committedBody: string | null;
 }
 
-/**
- * Persistence boundary for memory receipts. Hosts provide a database-backed
- * store (see @ah/persistence) or an in-memory one for embedded use.
- */
+/** 回执持久化由宿主实现。当前仓库提供文件和内存实现。 */
 export interface MemoryReceiptStore<Tx = unknown, Lease = unknown> {
   lock(tx: Tx, scope: string): Promise<void>;
   latest(tx: Tx, scope: string): Promise<MemoryOperationRow | null>;

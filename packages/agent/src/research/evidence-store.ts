@@ -30,6 +30,7 @@ function citationFrom(row: CitationRow): ResearchCitation {
   return { ...JSON.parse(row.location) as ResearchLocation, id: row.citation_id, version: versionFrom(row) };
 }
 
+// 按工作区维护报告来源、原文引用、主张和依赖的证据图。当前性由来源版本头决定。
 export class ResearchEvidenceStore {
   private readonly db: DatabaseSync;
 
@@ -112,6 +113,7 @@ export class ResearchEvidenceStore {
     }));
   }
 
+  // 以冻结正文复核行号和精确引文，通过后才为该位置登记可追溯的引用。
   private recordCitation(reference: ResearchCitationReference): ResearchCitation {
     const { versionId, location: { headerLine, headerQuote, rowLine, quote, tableHeading } } = reference;
     const version = this.getVersion(versionId);
@@ -183,6 +185,7 @@ export class ResearchEvidenceStore {
     return row && citationFrom(row);
   }
 
+  // 读取时先检查所有引用的来源版本是否仍有效，再根据支持与反驳关系推导主张状态。
   private claims(id?: string): readonly ResearchClaim[] {
     const query = this.db.prepare(`
       SELECT k.id AS claim_id, k.text AS claim_text, e.relation, c.id AS citation_id, c.location, ${versionColumns}
@@ -254,6 +257,7 @@ export class ResearchEvidenceStore {
     });
   }
 
+  // 来源版本失效或出现反证时，将受影响的下游检查或记忆标记为待复核。
   private dependencies(kind?: ResearchDependencyKind, id?: string): readonly ResearchDependency[] {
     const query = this.db.prepare(`
       SELECT d.kind, d.id, d.claim_id, ${affectedClaim} AS affected

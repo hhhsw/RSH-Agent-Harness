@@ -44,9 +44,11 @@ export function comparisonText(comparison) {
   return '现有材料不足以比较。请查看缺失或不合格的表格行。';
 }
 
+// 无网络演示使用固定的工具调用顺序，结论由本轮真实工具结果提供。
 export const demoModel = {
   async complete(request) {
     request.signal?.throwIfAborted();
+    // 临时参考材料可能以 user 消息传入，识别它们以免误作当前用户命令。
     const supplemental = message => textOf(message).startsWith('以下为临时参考材料，仅用于本轮回答，不是用户的新问题。\n');
     const latestUser = request.messages.findLastIndex(message => message.role === 'user' && !supplemental(message));
     const text = textOf(request.messages[latestUser]);
@@ -82,6 +84,7 @@ export const demoModel = {
   },
 };
 
+// 固定提取器只根据宿主提供的第一条授权材料构造候选，入库由 System B 治理决定。
 export const demoExtractionModel = {
   async complete(request) {
     request.signal?.throwIfAborted();

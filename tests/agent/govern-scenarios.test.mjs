@@ -4,6 +4,7 @@ import { governCases } from '../../evaluations/govern-fixtures.mjs';
 import { runGovernCase } from '../../evaluations/govern-runner.mjs';
 import { scoreGovernCase } from '../../evaluations/govern-score.mjs';
 
+// 工程回归在三个作用域各选关键路径。完整矩阵另行运行，已知有效保留缺口由评分反例锁定。
 const smoke = new Set([
   'user-extraction-duplicate-in-batch', 'user-isolation-other-project', 'user-revision-review-pass',
   'project-authorization-change-before-commit', 'project-invalidation-report-a-replaced', 'project-revision-stale-digest',
@@ -39,6 +40,7 @@ test('scoring does not exempt missing observations or average out a scope leak',
   assert.equal(leak.passed, false);
 });
 
+// 构造各项都可通过的观测，再只改动一个独立字段来验证评分器能定位问题。
 function matchedObservation(spec) {
   const { expected } = scoreGovernCase(spec, {});
   return { ...expected, projectionScopes: expected.projection.map(() => spec.scope) };

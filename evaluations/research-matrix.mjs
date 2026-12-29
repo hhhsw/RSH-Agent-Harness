@@ -108,6 +108,7 @@ function openStores(directory, workspace) {
   return { ...stores, close() { for (const store of Object.values(stores)) store.close(); } };
 }
 
+// 在存储中重新查询任务、来源、主张与回执，观察模型得到的结果是否与持久状态一致。
 function durable(stores, first) {
   const { tasks, evidence } = stores;
   const task = tasks.get(taskId);
@@ -178,7 +179,7 @@ async function runStep({ directory, step, index, workspace, skills, previousProm
       await mkdir(dirname(absolute), { recursive: true });
       if (step.sources[position] === null) await rm(absolute, { force: true });
       else {
-        // Leave unchanged bytes untouched, so reopen tests exercise the same durable source head.
+        // 内容相同时不改写文件，以便重开用例继续检查同一个已持久化的来源版本。
         const existing = await readFile(absolute).catch(error => {
           if (error.code === 'ENOENT') return null;
           throw error;
@@ -284,6 +285,7 @@ export async function runResearchMatrix(selected = cases) {
   for (let index = 0; index < selected.length; index += slots) {
     rows.push(...await Promise.all(selected.slice(index, index + slots).map(runResearchCase)));
   }
+  // 按原始字节为本次运行的评分器、夹具及构建产物生成摘要，供归档溯源。
   const files = ['research-matrix.mjs', 'research-fixtures.mjs', 'research-score.mjs',
     '../packages/agent/dist/create-agent.js', '../packages/agent/dist/agent-session.js',
     '../packages/agent/dist/research/comparison.js', '../packages/agent/dist/research/evidence-store.js',

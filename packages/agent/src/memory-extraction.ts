@@ -12,6 +12,7 @@ export interface MemoryExtractionSourceGrant {
   readonly version: string;
 }
 
+// 宿主将来源 ID 与版本固定到一次提取授权，并给授权设置截止时间和取消信号。
 export interface MemoryExtractionContext extends MemoryExtractionOrigin {
   /** Exact source versions the host may expose to the candidate-producing worker. */
   readonly allowedSources: readonly MemoryExtractionSourceGrant[];

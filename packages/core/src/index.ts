@@ -1,3 +1,4 @@
+// 核心包公开领域端口、运行时装配和基础适配器，供 SDK、宿主或测试独立使用。
 export { HarnessError, ModelRequestError, ToolExecutionError } from './domain/errors';
 export type { HarnessErrorCode, ModelErrorCode, ToolErrorCode } from './domain/errors';
 

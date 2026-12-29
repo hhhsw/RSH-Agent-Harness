@@ -64,6 +64,7 @@ async function* streamRequest(
   yield* streamChatResponse(response.body, request.tools.length === 0, request.signal);
 }
 
+// 固定每个端口的模型 ID 和传输配置。实际请求沿用宿主的取消信号，且传输禁止重定向。
 export function createModelRegistry(options: ModelRegistryOptions): ModelRegistry {
   const defaultModelId = normalizeModelId(options.defaultModelId);
   const url = endpointUrl(options.baseUrl);

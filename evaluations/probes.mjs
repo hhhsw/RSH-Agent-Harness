@@ -116,6 +116,7 @@ function checkResult({ evidence, tasks }, result) {
 }
 
 export function verifyComparisonLinks({ evidence, tasks }, result, taskId) {
+  // 从比较结果列出应存在的证据，再对照持久化检查、回执与精确引用，避免把工具值自洽当作证据完整。
   const comparison = result.comparison;
   const task = tasks.get(taskId);
   if (!comparison || comparison.reports.length !== 2 || !task?.result) return false;

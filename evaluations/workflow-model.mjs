@@ -1,4 +1,4 @@
-// The ModelPort receives only the user request and receipts from the real tool loop.
+// 固定 ModelPort 依据用户请求、会话历史及真实工具回执驱动场景。
 const answer = (status, details = {}) => ({ status, ...details });
 const read = (path, range = {}) => ({ name: 'read', input: { path, ...range } });
 const grep = (path, pattern) => ({ name: 'grep', input: { path, pattern } });
@@ -148,6 +148,7 @@ const workflows = {
 };
 export const promptPrefix = 'Research exercise\n';
 
+// 用生成器逐次提取真实工具回执，后续动作取决于实际结果，因此固定驱动也能覆盖工具拒绝和错误。
 export function createWorkflowModel(caseObservation) {
   let workflow;
   let pending;

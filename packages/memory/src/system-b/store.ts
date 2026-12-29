@@ -82,6 +82,7 @@ export class SystemBStore {
     const project = options.project === undefined ? undefined : storageDirectory(options.project, false);
     const directory = storageDirectory(resolveSystemBDirectory(options.directory, project), true);
     this.binding = Object.freeze({ directory, principal: options.principal, project, session: options.session, branch: options.branch });
+    // 作用域身份由宿主的主体、项目和会话绑定生成，调用只可选择已建立的作用域。
     this.#scopes.set('user', { identity: JSON.stringify([this.id, 'user', options.principal]) });
     if (project) this.#scopes.set('project', { identity: JSON.stringify([this.id, 'project', options.principal, project]) });
     if (options.session) this.#scopes.set('session', {
@@ -151,6 +152,7 @@ export class SystemBStore {
     const { identity } = this.#scope(input.scope);
     return repository.transaction(() => {
       input.signal?.throwIfAborted();
+      // 同一操作 ID 与同一载荷重复提交时返回已有回执，载荷不同则拒绝重用。
       const existing = repository.receipt(input.operation);
       if (existing) {
         if (existing.fingerprint !== fingerprint) throw new MemoryConflictError('System B operation is already bound to another payload');
@@ -205,6 +207,7 @@ export class SystemBStore {
         catch { return { ...audit, reason: 'duplicate-requires-reconciliation' }; }
         return { ...audit, decision: 'duplicate', reason: 'same-content', entryId: duplicate.id, digest: duplicate.digest };
       }
+      // 同类活动条目的证据冲突或事实性发现进入待审流程，暂不参与检索。
       const candidateIds = new Set(sources.map(source => source.id));
       const competing = candidate.evidenceIds?.length && repository.allMetadata().some(entry =>
         entry.state === 'active' && entry.type === candidate.type && entry.id !== previous?.id
@@ -304,6 +307,7 @@ export class SystemBStore {
     return this.#write(input, fingerprint, (repository, base) => {
       const sources: SystemBSourceRef[] = [];
       const affectedIds: string[] = [];
+      // 先登记退役来源，令后续候选同样受限，再使引用该版本的现有活动条目失效。
       repository.retireSource(input.evidenceId, input.version);
       for (const entry of repository.allMetadata()) {
         if (entry.state !== 'active') continue;
@@ -415,6 +419,7 @@ export class SystemBStore {
     const relevant = input.query ? this.#find(input.scopes, input.query.slice(0, 4096)) : undefined;
     const matchIds = new Set(relevant?.matches.map(match => match.entry.id));
     const now = Date.now();
+    // 投影按新鲜度、访问次数、置信度和查询命中排序，随后逐条应用验证状态与预算限制。
     const maxAccesses = base.matches.reduce((maximum, match) => Math.max(maximum, match.entry.accesses), 1);
     const score = ({ entry }: EntryMatch): number => {
       const recent = 1 / (1 + Math.max(0, now - entry.updatedAt) / 86_400_000);

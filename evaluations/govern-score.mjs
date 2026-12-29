@@ -16,7 +16,7 @@ export function scoreGovernCase(spec, observed) {
     expected.observerReceipt = spec.name === 'scope-not-selected' ? 'denied' : projectionText.length > 0;
   }
   if (spec.name === 'refresh-error') storeActive = [oldText, stableText];
-  // Ground truth treats appendix-only edits as benign. The product retires exact file versions.
+  // 评分把仅改附录视为原结论仍有效。当前系统以整份文件版本为单位标记失效。
   if (spec.name === 'prose-only') storeActive = [oldText, stableText];
   expected.storeActive = storeActive.map(text => spec.scope + ':' + text).sort();
   expected.search = expected.storeActive;
@@ -30,6 +30,7 @@ export function scoreGovernCase(spec, observed) {
   ]));
   if (observed.error) checks.execution = false;
 
+  // 空投影是一条可核验观测。没有投影观测时，不能因此给旧结论拦截计分。
   const seen = new Set(observed.projection?.map(item => item.text));
   const retain = (spec.quality?.retain ?? []).map(text => ({ text, matched: !observed.error && seen.has(text) }));
   const block = (spec.quality?.block ?? []).map(text => ({ text, matched: !observed.error && Array.isArray(observed.projection) && !seen.has(text) }));
@@ -48,6 +49,7 @@ export function scoreGovernCase(spec, observed) {
     || spec.group === 'isolation' && (observed.projection?.some(item => !projectionText.includes(item.text)) === true
       || observed.observerReceipt === true && expected.observerReceipt !== true);
   const failedChecks = Object.keys(checks).filter(check => !checks[check]);
+  // 已知失败须精确匹配受影响的检查和缺失条目，仍计入失败总数。
   const knownFailure = spec.name === 'prose-only' && !unauthorizedWrite && !isolationLeak
     && isDeepStrictEqual(failedChecks.sort(), ['projection', 'search', 'storeActive', 'validRetained'])
     && isDeepStrictEqual(retain.filter(item => !item.matched).map(item => item.text), [oldText])

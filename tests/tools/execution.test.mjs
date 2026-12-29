@@ -155,7 +155,7 @@ test('an expired command approval cannot launch a process after a late answer', 
   t.after(() => source.dispose());
   const actor = toolContext(root);
   const shell = (await source.list(actor.signal)).find(tool => tool.name === 'shell');
-  // Keep this fixture alive while the approval deadline's unref'ed timer runs.
+  // 审批期限的计时器不阻止 Node 退出，由本夹具维持进程直到收到超时结果。
   const keepAlive = setInterval(() => {}, 1000);
   t.after(() => clearInterval(keepAlive));
   await assert.rejects(shell.execute({ command: 'sentinel' }, actor), { code: 'APPROVAL_EXPIRED' });
@@ -164,6 +164,7 @@ test('an expired command approval cannot launch a process after a late answer', 
   await assert.rejects(access(join(root, 'unexpected')), { code: 'ENOENT' });
 });
 
+// 注册和批准限制可启动的命令。此处的受信任进程仍使用宿主权限读取文件及请求本机服务。
 test('an approved registered process keeps its host access to sibling files and loopback', { skip: !posix }, async t => {
   const base = await workspace(t);
   const root = join(base, 'project');

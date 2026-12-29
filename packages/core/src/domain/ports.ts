@@ -1,3 +1,4 @@
+// 核心运行时端口约定模型、会话、工具与回合控制之间的调用关系和持久化边界。
 import type { AgentMessage, FinishReason, ModelOutput, ModelRequest, ModelStreamEvent, ModelUsage, ToolCall, ToolDescriptor, ToolResult } from './messages';
 import type { AgentBlueprint, ExecutionPolicy } from './profile';
 import type { ContextBuilderPort, ContextSummarySelection } from './context';
@@ -159,6 +160,7 @@ export type TurnFailureStatus =
   | 'session-corrupted'
   | 'internal-error';
 
+// 供验收使用的工具批次携带调用节点与结果节点，便于定位到已提交的历史。
 export interface CommittedToolBatch {
   readonly round: number;
   readonly nodeId: string;

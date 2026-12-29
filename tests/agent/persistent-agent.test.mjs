@@ -53,6 +53,7 @@ test('SDK resume after a real confirmed file publication reports unknown and nev
   assert.equal(await readFile(join(workspace, 'result.md'), 'utf8'), 'Committed result\n');
 });
 
+// 持久化场景需覆盖意图和结果都可读取的情况，通过工具执行次数区分回执重放与再次运行。
 test('SDK resume reuses a matching persisted result without running the tool', async t => {
   const root = await mkdtemp(join(tmpdir(), 'coding-agent-receipt-reuse-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -100,6 +101,7 @@ test('SDK requires a protected path for local state inside the workspace', async
   await session.dispose();
 });
 
+// 恢复时同时验证计划仍可见与新检查有真实提交，避免把恢复会话误判成恢复了旧验收权限。
 test('SDK resume restores only the interrupted plan and uses fresh committed check evidence', async t => {
   for (const scenario of [
     'missing', 'historical', 'stale', 'reused-id', 'rechecked-good', 'rechecked-bad',

@@ -53,6 +53,7 @@ test('MCP validates and snapshots server configuration without connecting', asyn
   } finally { await manager.dispose(); }
 });
 
+// 本地与 MCP 使用同一合成报告。以存储中的精确材料确认模型答复背后确有一次授权取件。
 test('due SDK jobs compare local and stdio reports and persist only approved, retrieved evidence', { timeout: 20_000 }, async t => {
   const results = new Map();
   for (const scenario of scheduleScenarios) {

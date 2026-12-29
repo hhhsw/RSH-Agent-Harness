@@ -41,6 +41,7 @@ function publicSummary(row: SavedSummary): WorkingMemorySummary {
   return structuredClone(summary);
 }
 
+// 沿用本地会话的作用域和串行提交边界，写入前验证摘要覆盖的节点仍属于目标分支。
 export function createLocalWorkingMemoryStore(options: Options): WorkingMemoryStore {
   function assertScope(scopeId: string, sessionId: string): void {
     if (scopeId !== options.workspace || sessionId !== options.sessionId) {

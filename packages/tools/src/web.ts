@@ -146,6 +146,7 @@ export function createWebToolSource(policy: WorkspacePolicy, options: WebToolOpt
   const timeoutMs = boundedInteger(options.timeoutMs, DEFAULT_DEADLINE_MS, 120_000, 'timeoutMs');
   const lifetime = new AbortController();
 
+  // 每次跳转重新检查目标、解析地址并申请许可，批准绑定到本次将发送的请求。
   const fetchTarget = async (input: string, mode: 'web_fetch' | 'web_search', context: ToolExecutionContext, query?: string) => {
     const caller = AbortSignal.any([context.signal, lifetime.signal]);
     let url = normalizedUrl(input);

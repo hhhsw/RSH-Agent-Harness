@@ -71,6 +71,7 @@ test('pilot runs tools and extracts real drafts from its model port with isolate
   assert.ok(reversed('system-b').extraction.invalidationReceipts.some(receipt => receipt.affectedIds.length === 1));
 });
 
+// 终答正确数不能代替工具核验数。只答对或只猜对方向分别影响不同指标。
 test('pilot grades guessed answers, directional reuse and malformed completion independently', async () => {
   const base = pairedModel();
   const model = { async complete(request) {
@@ -124,6 +125,7 @@ test('worker exceptions and invalid extractions count even when final comparison
   assert.doesNotMatch(JSON.stringify(report), /private-model-error|private-worker-output/u);
 });
 
+// 早期脱敏档案没有某些模型输入字段，无法观测的旧值暴露应保留为 null。
 test('archive rescoring preserves unavailable exposure fields and recovers verifiable answer metrics', async () => {
   const archive = await rescoreArchivedPilot();
   assert.equal(archive.mode, 'offline-rescore');

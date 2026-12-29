@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Schedule } from '../../packages/agent/dist/index.js';
 
+// 使用宿主提供的确定性时钟，在同一到期点制造重叠触发来区分幂等执行与偶然串行。
 test('the host clock triggers exactly once at the due boundary, including overlapping and repeated ticks', async () => {
   const started = Promise.withResolvers();
   const finish = Promise.withResolvers();

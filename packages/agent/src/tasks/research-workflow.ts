@@ -15,6 +15,7 @@ interface ComparisonReceipt {
   readonly comparison: ResearchComparisonResult;
 }
 
+// 从当前任务版本的比较回执核对验收结果，引用还必须出现在该回执的证据清单中。
 export const researchTaskValidator: TaskValidator = ({ task, check, receipts }) => {
   const evaluated = [...receipts].reverse().find(receipt => receipt.intent.startsWith(comparisonOperation) &&
     receipt.status === 'committed' && (receipt.value as ComparisonReceipt | undefined)?.taskVersion === task.requirements.version);
@@ -39,6 +40,7 @@ export interface ResearchTaskEvaluation {
   readonly comparison?: ResearchComparisonResult;
 }
 
+// 串接科研来源刷新、任务验收与受治理记忆。来源变化沿依赖传递到任务和记忆投影。
 export class ResearchTaskWorkflow {
   private readonly tasks: TaskStore;
   private readonly research: LocalResearchEvidence;
@@ -177,6 +179,7 @@ export class ResearchTaskWorkflow {
       version, parameters, refresh.versions.filter(source => source.path === leftPath || source.path === rightPath),
     ]);
     signal.throwIfAborted();
+    // 将语义意图绑定到任务版本及观察到的材料版本，先登记再比较，重复请求只使用可信回执或进入对账。
     const decision = this.tasks.beginOperation(taskId, operationId, intent, version);
     let comparison: ResearchComparisonResult | undefined;
     if (decision.action === 'dispatch') {

@@ -39,6 +39,7 @@ test('paired drivers expose the same inputs and return actual comparison receipt
   ]);
 });
 
+// 反例保留正确的答案字面值，靠缺失或错误的回执区分猜中与实际核验。
 test('a guessed correct answer and an unverified completion do not count as verified successes', () => {
   const scenario = cases[0];
   const row = { turn: { status: 'completed' }, answer: scenario.expected, completionClaim: true, calls: [],
@@ -81,6 +82,7 @@ test('evaluation commands run offline through a symlinked directory', async () =
     const [paired, probes, scorecard] = await Promise.all(commands.map(async ([name, args]) =>
       JSON.parse((await execute(process.execPath, [join(alias, name + '.mjs'), ...args])).stdout)));
     const load = async file => JSON.parse(await readFile(new URL(file, evaluations), 'utf8'));
+    // 对账逐臂聚合和逐条分数，历史采集脚本摘要仍取自冻结归档。
     const archivedPaired = await load('./paired-sample.json');
     assert.deepEqual(paired.aggregates, archivedPaired.aggregates);
     assert.deepEqual(paired.pairs, archivedPaired.pairs);

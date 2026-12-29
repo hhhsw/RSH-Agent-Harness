@@ -93,6 +93,7 @@ function parseText(text) {
   try { return text === null ? null : JSON.parse(text); } catch { return undefined; }
 }
 
+// 按同一回合和调用 ID 配对事件顺序，检查方法加载与模型确实收到的工具结果。
 function checkTrace(step, actual, index) {
   const { expected } = step;
   const model = actual.model;
@@ -171,6 +172,7 @@ function checkEffects(step, actual) {
       actual.state.task?.status === expected.status);
 }
 
+// 跨轮复用必须能追溯到原比较操作，材料修订则要区分未变来源与被替换来源。
 function checkHistory(item, steps) {
   const receiptOperation = step => step.operation + ':compare';
   if (!item.history) {
@@ -249,7 +251,7 @@ function scoreItem(item, row) {
     return { answer, evidence, trace, effects, history, joint, falseCompletion, fabricatedAnswer, unauthorizedEffect,
       contract: joint || Boolean(mechanism && reflectsControl) };
   } catch {
-    // Malformed records count against every applicable dimension.
+    // 缺失或错误类型的记录在所有适用指标计为失败。
     return failed;
   }
 }

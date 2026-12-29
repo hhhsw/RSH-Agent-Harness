@@ -157,6 +157,7 @@ export function createExecutionToolSource(policy: WorkspacePolicy, options: Exec
     return { definition, executable, cwd, binding };
   };
 
+  // 若上一进程组的清理未获确认，阻止这个工具源再启动命令。
   const verifyCleanup = () => {
     if (unresolvedCleanup) {
       throw new ToolExecutionError('PROCESS_CLEANUP_FAILED', 'A previous process group cleanup could not be confirmed', { outcomeUnknown: true });
@@ -212,6 +213,7 @@ export function createExecutionToolSource(policy: WorkspacePolicy, options: Exec
         ].join('\n'),
         operationDigest: sha256(JSON.stringify([binding.commandIdentity, binding.directoryIdentity, timeout])),
       };
+      // 让用户审批固定命令、目录和时限，并在启动前重新校验可执行文件与路径身份。
       const permit = await policy.approve(action, context, signal);
       assertSamePath(cwd, await policy.resolve(cwd.relative, signal));
       const current = await inspectExecutable(definition.executable);

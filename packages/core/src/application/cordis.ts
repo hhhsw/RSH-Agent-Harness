@@ -1,3 +1,4 @@
+// 以窄接口隔离 Cordis，运行时装配只依赖这里列出的服务查找、插件作用域和生命周期操作。
 export interface CordisFiber extends PromiseLike<unknown> {
   readonly ctx: PluginContext;
   readonly isReady: boolean;

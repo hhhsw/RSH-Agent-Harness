@@ -154,6 +154,7 @@ test('a concurrent prompt is busy, cancellation ends only the current turn, and 
   assert.equal(events.length, 8);
 });
 
+// 模型故意不处理取消信号，以验证会话自身能结束等待和释放忙状态。
 test('abort and disposal settle even when the injected model ignores its signal', { timeout: 2_000 }, async () => {
   const firstEntered = Promise.withResolvers();
   const lastEntered = Promise.withResolvers();
@@ -253,6 +254,7 @@ test('a stalled real HTTP response is aborted at the deadline', { timeout: 5_000
   assert.equal(agent.state, 'idle');
 });
 
+// 用本机响应模拟重定向，核查原始请求不会带着提示内容转发到另一端点。
 test('a configured model cannot redirect a prompt to a different endpoint', async t => {
   const paths = [];
   const server = createServer((request, response) => {

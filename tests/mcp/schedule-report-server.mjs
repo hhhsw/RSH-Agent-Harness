@@ -16,6 +16,7 @@ for await (const line of createInterface({ input: process.stdin })) {
       required: ['report'], additionalProperties: false,
     } }] });
   } else if (method === 'tools/call') {
+    // 收到调用先写追踪文件，随后才选择正常返回、报错或断连，便于区分未派发和派发后未取件。
     trace(`${params.name}:${params.arguments.report}`);
     if (mode === 'disconnect') process.exit(2);
     if (mode === 'error') send(id, { isError: true, content: [{ type: 'text', text: 'Report unavailable' }] });

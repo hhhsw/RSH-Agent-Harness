@@ -64,6 +64,7 @@ export function measureGovernance() {
     try { return await action(); }
     finally { append(stage, start); }
   };
+  // 包装构建产物可观察的导出和原型方法。同一模块内部的直接调用仍计入外层阶段。
   const reset = [];
   const wrap = (object, name, stage) => {
     const original = object[name];
@@ -101,6 +102,7 @@ export function measureGovernance() {
 }
 
 export const roundMs = number => Math.round(number * 1000) / 1000;
+// 分位数使用最近秩。阶段从实际触发的调用取样，嵌套计时不可相加。
 const percentile = (sorted, p) => roundMs(sorted[Math.ceil(sorted.length * p) - 1]);
 export function distributions(records) {
   return Object.fromEntries(Object.keys(boundaries).map(stage => {

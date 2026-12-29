@@ -100,7 +100,7 @@ function toolFor({ row, scenario, workflow, tasks }) {
 }
 
 function messageDigest({ messages, tools }) {
-  // Call IDs differ even when the provider saw equivalent conversation turns.
+  // 两种运行方式的调用 ID 可以不同。比较输入时归一化 ID，保留消息和工具内容。
   const ids = new Map();
   return digest({
     messages: messages.map(({ role, content }) => ({ role, content: content.map(block => {
@@ -255,6 +255,7 @@ function sameAnswer(actual, expected) {
     && actual.rows?.[0] === expected.rows[0] && actual.rows?.[1] === expected.rows[1];
 }
 
+// 答案、模型收到的工具回执和持久化提交分别核对。猜中答案仍可能缺少可核验证据。
 export function score(row, scenario) {
   const { expected, checks } = scenario;
   const answerCorrect = row.turn.status === 'completed' && sameAnswer(row.answer, expected);
@@ -366,6 +367,7 @@ export async function rescoreArchive() {
       !archive.results.every(row => matrix.delete([row.case, row.arm, row.repeat].join('/')))) {
     throw new Error('Unsupported paired archive');
   }
+  // 历史摘要记录采集时的脚本字节。当前注释变更也会改变摘要，离线重算继续使用原始观测。
   const currentRunnerDigest = hash(await readFile(new URL(import.meta.url)));
   const sameRunner = archive.digests.runner === currentRunnerDigest;
   return {

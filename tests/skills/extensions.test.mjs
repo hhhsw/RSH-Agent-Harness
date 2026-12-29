@@ -38,6 +38,7 @@ test('trusted extension registers tools, commands and isolated hooks, then relea
   await manager.dispose();
 });
 
+// 激活先注册资源再抛错，可检查回滚是否撤销已发生的注册且保留其他来源。
 test('failed activation rolls back registrations and resources without hiding other sources', async () => {
   const manager = createExtensionManager({ reservedTools: ['read'] });
   let releases = 0;

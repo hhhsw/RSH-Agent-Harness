@@ -109,6 +109,7 @@ test('the host can refuse a tool even when the server advertises it', async t =>
   assert.equal(result.error.code, 'APPROVAL_DENIED');
 });
 
+// 等待刷新时同时释放已申请的旧审批，可检测管理器是否在发送前重新检查工具可用性。
 test('old tools stay invalid during a pending refresh, including a delayed approval and a second change', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'ah-mcp-refresh-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -286,6 +287,7 @@ test('legacy Streamable HTTP sends a session DELETE on disposal', async t => {
   assert.equal(requests.filter(request => request.method === 'DELETE' && request.session === 'session-fixture').length, 1);
 });
 
+// 夹具另起一个后代进程，以验证释放时清理整个进程组。
 test('STDIO close reaps the child process group and a stalled request expires', async t => {
   const { manager, invoke } = await harness(t, [legacy('group', { protocol: 'legacy', args: [fixture, 'child'] })]);
   assert.equal(manager.status()[0].state, 'ready', JSON.stringify(manager.status()));

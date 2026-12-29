@@ -88,6 +88,7 @@ function groupLength(group: readonly StoredMessage[]): number {
   return messagesLength(group.map(stored => stored.message));
 }
 
+// 预算不足时将较早的完整回合折叠为分支摘要，保留最新回合；摘要覆盖边界须能在当前历史中验证。
 export function createLayeredContextBuilder(options: LayeredContextOptions): ContextBuilderPort {
   const readMemory = async (input: ContextBuildInput, headNodeId: string) => {
     if (!input.branchId) throw contextInsufficient('the history exceeds the budget and no branch is bound to the turn');
@@ -167,6 +168,7 @@ export function createLayeredContextBuilder(options: LayeredContextOptions): Con
       const headNodeId = history[history.length - 1].nodeId;
       const nodeIndex = new Map(history.map((stored, index) => [stored.nodeId, index]));
       const lastGroupStart = history.length - lastGroup.length;
+      // 只有落在完整回合末尾的摘要才能替换历史前缀，避免抽掉配对工具结果的一半。
       const groupEnds = new Map(groups.map((group, index) => [group[group.length - 1].nodeId, index]));
 
       const state = await readMemory(input, headNodeId);

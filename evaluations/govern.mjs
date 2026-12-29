@@ -22,6 +22,7 @@ try { environment.sqlite = sqlite.prepare('select sqlite_version() as version').
 finally { sqlite.close(); }
 
 const startedAt = new Date().toISOString();
+// 计时器会临时包装进程内的共享方法，逐场景串行运行并在评分或运行失败时恢复。
 const observations = [];
 for (const spec of governCases) {
   const clock = measureGovernance();
@@ -35,6 +36,7 @@ for (const spec of governCases) {
   } finally { clock.restore(); }
 }
 
+// 分组依据包含实际拒绝和故障结果，因此一次源刷新可同时计入故障组。
 const cohorts = {
   all: observations,
   normal: observations.filter(row => row.layer === 'isolation' || row.layer === 'extraction'

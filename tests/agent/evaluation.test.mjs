@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runEvaluation, writeEvaluationReport } from '../../evaluations/run.mjs';
 
+// 各运行方式共享同一组条件，用真实材料与回执观察固定模型在不同约束下的交付。
 test('R8 compares five controlled arms against complete, incomplete, obsolete and conflicting cases', async () => {
   const report = await runEvaluation();
   assert.equal(report.results.length, 25);
@@ -42,7 +43,7 @@ test('R8 keeps mismatched observations and runtime errors and completes later tr
     { ...initial, id: 'fixture-error', right: Symbol('invalid source') },
     initial,
   ];
-  // Nulling a file input is covered by the regular cases. An invalid fixture value exercises the thrown path.
+  // 正常用例已覆盖缺失文件。这里破坏夹具值，单独检验试验抛错后仍会继续收集。
   const report = await runEvaluation(undefined, fixtures);
   assert.equal(report.results.length, 15);
   assert.equal(report.failedTrials, 10);

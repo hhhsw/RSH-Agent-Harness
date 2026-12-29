@@ -40,6 +40,7 @@ interface TurnPlan {
 
 type Notify = (turnId: string, event: PlanningNotice) => void;
 
+// 维护单回合计划及验收状态，从工具回执得出任务进度，并为有限的纠偏保留写入去重信息。
 export class Planner {
   #current?: TurnPlan;
   #latest?: TaskPlan;
@@ -55,6 +56,7 @@ export class Planner {
     this.#latestResult = undefined;
   }
 
+  // 恢复时验证计划版本连续，重建已生效写操作的意图，以免续跑时重复改变工作区。
   begin(turnId: string, restored: readonly CommittedToolBatch[] = [], userInputs: string[] = []): TaskPlan | undefined {
     this.#latest = undefined;
     this.#latestResult = undefined;
@@ -217,6 +219,7 @@ export class Planner {
       state.result = this.#makeResult(state, 'completed', []);
       return { action: 'accept' };
     }
+    // 用计划步骤、验收观测和已变更路径表示可核验进展，避免用反复生成的答复延长纠偏。
     const progress = canonical([
       plan?.steps.map(step => [step.id, step.status]), state.checks.map(check => [check.id, check.status, check.observation]),
       [...state.paths].sort(),

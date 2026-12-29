@@ -3,6 +3,7 @@ import { lstat, realpath } from 'node:fs/promises';
 import { isAbsolute, join, posix, relative, sep, win32 } from 'node:path';
 import { WorkspaceError } from './errors';
 
+// 所有路径分量统一排除凭据、宿主状态和发布暂存文件，读写共用这条边界。
 const protectedNames = new Set([
   '.git', '.coding-agent', '.research-agent', '.ssh', '.gnupg', '.aws', '.netrc', '.npmrc', '.pypirc', '.envrc',
   'credentials.json', 'secrets.json',
@@ -87,6 +88,7 @@ export async function createWorkspaceRoots(input: string): Promise<WorkspaceRoot
         await realpath(root).catch(() => undefined) !== root) {
         throw new WorkspaceError('WORKSPACE_CHANGED', 'Workspace root changed');
       }
+      // 记录各级目录的设备号和 inode，调用者据此识别解析之后的目录替换。
       const lineage = [rootIdentity];
       let absolute = root;
       const relative = parts.length ? posix.join(...parts) : '.';

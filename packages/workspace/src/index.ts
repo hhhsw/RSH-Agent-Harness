@@ -44,6 +44,7 @@ export async function createWorkspacePolicy(options: {
       if (mode.mode === 'plan') {
         throw new WorkspaceError('PERMISSION_PLAN_READ_ONLY', 'Plan mode only permits read-only tools and previews.');
       }
+      // 将调用取消与权限模式的版本绑定，模式切换后等待中的批准和未消费的许可都会失效。
       const selected = mode.mode;
       const revision = mode.signal;
       const active = AbortSignal.any([signal, revision]);
@@ -52,6 +53,7 @@ export async function createWorkspacePolicy(options: {
         if (revision.aborted) throw new WorkspaceError('APPROVAL_EXPIRED', 'Permission mode changed. Request a new approval');
       };
       try {
+        // 写入信任是当前策略内对独占条件的确认。取得信任后仍会按当前模式判定本次操作的审批。
         if (action.trustRequirement === 'exclusive-workspace' && writeTrust !== 'exclusive') {
           if (!requestWriteTrust || !interaction || trustDeclined) {
             throw new WorkspaceError('WORKSPACE_WRITE_UNTRUSTED', 'File publication requires a trusted workspace with no concurrent external writers');
@@ -78,6 +80,7 @@ export async function createWorkspacePolicy(options: {
             trustPending = false;
           }
         }
+        // 自动许可只接受内建文件源给出的编辑分类。其余受控工具仍由交互通道决定。
         const automatic = action.source === 'local.workspace' && action.trustRequirement === 'exclusive-workspace'
           && writeTrust === 'exclusive' && Boolean(interaction) && (
           selected === 'acceptEdits' && action.automaticEdit !== undefined ||

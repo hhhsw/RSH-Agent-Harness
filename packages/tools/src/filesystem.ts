@@ -41,6 +41,7 @@ export async function readSnapshot(
   if (path.kind !== 'file') throw new WorkspaceError('PATH_TYPE_UNSUPPORTED', 'Expected a regular text file');
   const handle = await open(path.absolute, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
   try {
+    // 验证打开的描述符和路径解析所得的版本相同，并复查路径祖先未被替换。
     const info = await handle.stat({ bigint: true });
     if (!info.isFile() || info.nlink !== 1n || fileVersion(info) !== path.version) {
       throw new WorkspaceError('WORKSPACE_CHANGED', 'Workspace file changed before it could be read');
@@ -93,6 +94,7 @@ export async function readDirectory(
         truncated = true;
         break;
       }
+      // 扫描预算按实际遍历的目录项计数，过滤掉的文件也消耗预算。
       scanned++;
       if (isProtectedName(entry.name) || entry.isSymbolicLink()) continue;
       const relative = posix.join(path.relative, entry.name);

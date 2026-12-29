@@ -13,6 +13,7 @@ export interface ProbeToolsOptions {
   tools: readonly string[];
 }
 
+// 探针回传实例 ID，测试可凭同名工具的结果核对服务隔离与路由归属。
 export function probeToolsPlugin(options: ProbeToolsOptions): AgentPlugin {
   return {
     id: 'harness.probe-tools',

@@ -1,3 +1,4 @@
+// 公开 System B 和旧版 Markdown 提供方的接口，试迁移入口独立于运行时装配。
 export {
   MEMORY_DOCUMENT_TITLE,
   MEMORY_KEY_PATTERN,

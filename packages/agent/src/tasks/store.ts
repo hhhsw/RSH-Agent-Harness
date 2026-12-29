@@ -63,6 +63,7 @@ function snapshot({ id, requirements, status, result, revisions, invalidEvidence
   return { id, requirements, status, result, revisions, invalidEvidence };
 }
 
+// 按宿主作用域持久化需求版本、验收历史与操作回执。状态代次同时用于提交时的并发检查。
 export class TaskStore {
   private readonly db: DatabaseSync;
   private readonly scope: string;
@@ -240,6 +241,7 @@ export class TaskStore {
     if (state.result && ['completed', 'cancelled', 'failed'].includes(state.status)) {
       return { action: 'settled', result: state.result };
     }
+    // 仅当前需求版本的已提交且有效证据可支撑通过；任一版本尚未结算的操作都会阻止完成。
     const allReceipts = this.receipts(id);
     const receipts = allReceipts.filter(receipt => receipt.taskVersion === state.requirements.version);
     const invalid = new Set(state.invalidEvidence);
@@ -248,6 +250,7 @@ export class TaskStore {
       ...receipt.evidenceIds.filter(ref => !invalid.has(ref)),
       ...receipt.evidenceIds.some(ref => invalid.has(ref)) || invalid.has(receipt.operationId) ? [] : [receipt.operationId],
     ]));
+    // 验证器在数据库写事务外运行，最终提交时以代次拒绝并发修改后的旧评估。
     const checks: CheckResult[] = [];
     for (const check of state.requirements.checks) {
       const validator = Object.hasOwn(this.validators[check.kind] ?? {}, check.validator)
@@ -306,6 +309,7 @@ export class TaskStore {
     });
   }
 
+  // 来源改动后，凡直接引用旧证据或引用相关回执的检查都回到待核验状态。已取消或失败的任务保留终态。
   invalidateEvidence(ids: readonly string[]): readonly TaskSnapshot[] {
     if (!ids.length) return [];
     const invalid = new Set(ids);

@@ -288,6 +288,7 @@ function parseSummaryOutput(
   };
 }
 
+// 管理分支工作摘要的选择、增量压缩和提交。仅使用覆盖节点位于当前可见历史的摘要。
 export class BranchSummaryMemory implements WorkingMemoryPort {
   readonly #options: BranchSummaryMemoryOptions;
 
@@ -328,6 +329,7 @@ export class BranchSummaryMemory implements WorkingMemoryPort {
     return branchChain.slice(0, position + 1);
   }
 
+  // 有多个可用摘要时先比覆盖深度；同样深度优先当前分支。
   async read(input: WorkingMemoryReadInput): Promise<WorkingMemoryState> {
     const chain = await this.#branchChain(input);
     const chainIds = new Set(chain.map(stored => stored.nodeId));
@@ -425,6 +427,7 @@ export class BranchSummaryMemory implements WorkingMemoryPort {
       const batchThrough = batch[batch.length - 1].nodeId;
       coveredNodeIds.push(...batch.map(stored => stored.nodeId));
       sourceNodeIds.push(...batch.map(stored => stored.nodeId));
+      // 重复压缩相同分支、前序摘要和覆盖节点时利用已有提交，避免重复调用摘要模型。
       const coverageKey = this.#coverageKey(input.sessionId, input.branchId, latest?.id ?? null, batchThrough);
       const existing = await this.#options.store.findByCoverageKey(coverageKey);
       if (existing) {

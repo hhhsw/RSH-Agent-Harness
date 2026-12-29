@@ -218,6 +218,7 @@ async function reviewFindings(memory, claim, row) {
   }
 }
 
+// 初答复用、终答准确和证据支持是独立观测。旧归档缺失的原始输入观测用 null 表示。
 function score(row, scenario, archived = false) {
   const { expected } = scenario;
   const scoreAnswer = answer => {
@@ -455,6 +456,7 @@ export async function runPilot({ model, modelId, caseId, arm, mode = 'offline-te
     const ordered = [...arms.slice(offset), ...arms.slice(0, offset)];
     for (const name of ordered.filter(name => !arm || name === arm)) results.push(await trial(scenario, name, model));
   }
+  // 采集时记录运行器、夹具和构建产物的原始字节摘要，供报告追溯来源。
   const digests = await Promise.all([
     ['./pilot.mjs', 'runner'], ['./pilot-fixtures.mjs', 'fixtures'],
     ['../packages/agent/dist/index.js', 'agentEntry'], ['../packages/agent/dist/system-b.js', 'systemBIntegration'],

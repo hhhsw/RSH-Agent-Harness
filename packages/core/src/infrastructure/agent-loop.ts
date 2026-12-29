@@ -220,6 +220,7 @@ function resolvePolicy(blueprint: AgentBlueprint, budget: LoopTurnInput['budget'
   };
 }
 
+// 驱动单回合的访问授权、上下文构建和工具执行；执行痕迹跟随真正提交的会话节点推进。
 async function runAgentLoop(
   input: LoopTurnInput,
   blueprint: AgentBlueprint,
@@ -343,6 +344,7 @@ async function runAgentLoop(
       callId, callNodeId, turnId: input.turnId,
       principal: blueprint.principal, scopeId: blueprint.scopeId, sessionId: blueprint.sessionId, signal,
     });
+    // 按工具的取消策略决定是否等待结算；允许停止等待的工具在取消竞速获胜时返回效果未知。
     const dispatch = async (call: ToolCall, callNodeId: string, cancellation?: 'settle' | 'detach') => {
       const pending = executeToolCall(call, registry, executionContext(call.callId, callNodeId),
         allowedTools, false, cancellation === 'settle');
@@ -374,6 +376,7 @@ async function runAgentLoop(
           }
         }
       }
+      // 先结算历史上未配对的调用。持久会话查账本确认结果，其他会话只对明确提供恢复入口的当轮工具尝试恢复。
       const interrupted = unresolvedToolCalls(history);
       const anchor = recoveryAnchorNodeId ? history.findIndex(node => node.nodeId === recoveryAnchorNodeId) : -1;
       const currentNodes = new Set((recoveryAnchorNodeId && anchor < 0 ? [] : history.slice(anchor + 1)).map(node => node.nodeId));
@@ -428,6 +431,7 @@ async function runAgentLoop(
     }
 
     const maxRounds = policy.maxTurns;
+    // 为本回合固定可见工具描述，进入仅生成答复的结算阶段时清空请求中的工具列表。
     const visibleTools = registry.list().filter(tool => allowedTools.has(tool.name));
 
     const toolBatches: CommittedToolBatch[] = [];
@@ -555,6 +559,7 @@ async function runAgentLoop(
           const overflow = () => failure('context-overflow', code, safeMessage(error), trace);
           if (overflowRetried || streamedText) return overflow();
           overflowRetried = true;
+          // 上下文溢出只在尚未发出文本增量时缩减重试，且每回合最多一次。
           const smallerBudget = overflowBudget(projectedBudget, built.messages);
           const smallerInput = { ...contextInput, budget: smallerBudget };
           let smaller: BuiltContext | 'aborted';
@@ -615,6 +620,7 @@ async function runAgentLoop(
           input.control.draftDiscarded?.('steering');
           continue;
         }
+        // 模型的终止原因只是生成完成信号。宿主仍可依据已提交工具批次要求纠偏或结束验收。
         const review = input.control?.review;
         if (review) {
           const canRevise = !toolStopReason && round < maxRounds - (boundedExploration ? 1 : 0)
@@ -655,6 +661,7 @@ async function runAgentLoop(
         return { status: 'completed', output, trace };
       }
 
+      // 先提交调用节点，再以该节点关联每个工具意图和回执，供中途取消或崩溃后的恢复使用。
       const callMessage = assistantToolCallMessage(output.text, calls);
       const callNodeId = (await session.append(head, callMessage, internalOptions(`assistant-call:${round}`))).nodeId;
       head = callNodeId;

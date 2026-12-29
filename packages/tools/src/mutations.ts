@@ -143,6 +143,7 @@ async function publish(policy: WorkspacePolicy, change: Change, signal: AbortSig
     }
     await revalidate(policy, before, signal);
     signal.throwIfAborted();
+    // 新建用硬链接发布，目标若在准备后出现则保留它。已有文件用原子重命名替换。
     if (before.path.kind === 'missing') {
       try {
         await link(temporary, before.path.absolute);
@@ -170,7 +171,7 @@ async function publish(policy: WorkspacePolicy, change: Change, signal: AbortSig
   }
 }
 
-// Serialize publication across ToolSources, including sessions with overlapping roots.
+// 同一进程的工具源共用发布队列，包括工作区根目录相互重叠的会话。
 let publicationTail = Promise.resolve();
 
 const sensitiveNames = /^(?:agents(?:\.override)?\.md|claude\.md|gemini\.md|skill\.md|package(?:-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|dockerfile|makefile|justfile|.*\.env)$/iu;
@@ -232,6 +233,7 @@ export function createMutator(
       signal.throwIfAborted();
       for (const change of changes) await revalidate(policy, change.before, signal);
       permit.consume(action, context);
+      // 多文件变更逐项发布和确认。中断目标用 unchanged 表示未发布，用 unknown 表示发布结果无法确认。
       const confirmed: WriteReceipt['changes'][number][] = [];
       const applied: string[] = [];
       for (const [index, change] of changes.entries()) {

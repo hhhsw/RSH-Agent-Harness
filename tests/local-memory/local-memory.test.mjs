@@ -106,6 +106,7 @@ test('Markdown receipts survive reopen, recover the projection, and preserve cla
   assert.equal(await separate.receipt(entries[0].operation), null);
 });
 
+// 同一分支点创建同级分支，比较仅属于分支的摘要和允许共享的工作区记忆。
 test('siblings from the same head retain distinct summaries and share only workspace memory', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'local-sibling-summaries-'));
   t.after(() => rm(directory, { recursive: true, force: true }));

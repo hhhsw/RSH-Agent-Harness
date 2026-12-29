@@ -60,6 +60,7 @@ export function validateSources(sources: readonly SystemBSource[], binding: Syst
   return byId;
 }
 
+// 候选只可提供授权来源的 ID，版本和会话等溯源字段从宿主来源表重建。
 export function bindCandidate(candidate: SystemBCandidate, byId: ReadonlyMap<string, SystemBSource>): SystemBSourceRef[] {
   const refs = new Map<string, SystemBSourceRef>();
   for (const id of [...candidate.sourceIds, ...candidate.evidenceIds ?? []]) {
@@ -89,7 +90,7 @@ const privateMaterial = [
 export function redactSystemBText(value: string): string {
   let result = value;
   for (const expression of privateMaterial) result = result.replace(expression, '[redacted]');
-  // Recognize visually disguised credentials while preserving ordinary full-width scientific text.
+  // 检测可能藏在兼容字符里的凭据。仅当额外脱敏确实发生时才采用规范化结果。
   const normalized = result.normalize('NFKC');
   let sanitized = normalized;
   for (const expression of privateMaterial) sanitized = sanitized.replace(expression, '[redacted]');
@@ -109,10 +110,11 @@ export function governText(candidate: SystemBCandidate): { text: string; tags: s
 }
 
 export function contentKey(text: string): string {
-  // Keep punctuation significant so sign, decimal separator and unit remain distinguishable.
+  // 内容去重保留标点差异，以区分符号、小数点和单位。
   return digestOf(text.normalize('NFKC').replace(/\s+/gu, ' ').trim());
 }
 
+// 汉字序列生成单字和相邻双字词元，写索引与查询使用同一分词方式。
 export function ftsTerms(text: string): string[] {
   const words = text.normalize('NFKC').toLowerCase().match(/\p{Script=Han}+|(?:(?!\p{Script=Han})[\p{L}\p{M}\p{N}])+/gu) ?? [];
   return words.flatMap(word => {

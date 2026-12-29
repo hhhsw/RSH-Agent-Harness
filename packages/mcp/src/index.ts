@@ -169,6 +169,7 @@ export function createMcpManager(options: McpOptions): McpManager {
     return server;
   }
 
+  // 工具注册快照可能跨越目录刷新或重连。派发时必须校验连接身份和快照版本。
   function live(server: Server, connection: Connection, revision: number): void {
     if (server.state !== 'ready' || connection.lifetime.signal.aborted ||
         server.connection !== connection || server.revision !== revision || server.changed) {
@@ -196,6 +197,7 @@ export function createMcpManager(options: McpOptions): McpManager {
         const signal = AbortSignal.any([actor.signal, connection.lifetime.signal]);
         try {
           const permit = await options.workspace.approve(action, actor, signal);
+          // 批准期间可能收到目录变更通知，发送前重新确认快照仍有效。
           live(server, connection, revision);
           permit.consume(action, actor);
         } catch (error) {
@@ -219,6 +221,7 @@ export function createMcpManager(options: McpOptions): McpManager {
             }
             throw new ToolExecutionError('MCP_AUTH', 'MCP credentials were rejected');
           }
+          // 请求一旦进入远端执行阶段，连接故障或取消无法说明远端是否已产生效果。
           if (connection.lifetime.signal.aborted || signal.aborted || code && transportErrors.has(code) ||
               error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)) {
             throw new ToolExecutionError('MCP_OUTCOME_UNKNOWN', 'Remote operation was interrupted after dispatch. Check the remote result before retrying', { outcomeUnknown: true });
@@ -265,6 +268,7 @@ export function createMcpManager(options: McpOptions): McpManager {
     const requestOptions = { signal, cacheMode: 'bypass' as const };
     const tools = capability.tools ? (await connection.client.listTools(undefined, requestOptions)).tools : [];
     if (tools.length > 256) throw new Error('Too many remote MCP tools');
+    // 用远端原名匹配宿主白名单，同时在规范化后的本地命名空间检测碰撞。
     const names = new Map<string, Tool[]>();
     for (const tool of tools) {
       if (connection.bearer && tool.name.includes(connection.bearer)) {
@@ -326,6 +330,7 @@ export function createMcpManager(options: McpOptions): McpManager {
     signal.throwIfAborted();
     if (server.connection !== connection) return;
     server.revision = version;
+    // 扫描期间若又收到变更通知，这版目录仍然过期，下一次刷新再开放调用。
     server.changed = server.catalogEpoch !== epoch;
     server.discoveredAt = Date.now();
     server.definitions = definitions;
@@ -441,6 +446,7 @@ export function createMcpManager(options: McpOptions): McpManager {
     }
   }
 
+  // 同一服务器的连接和目录操作串行执行。前一个操作失败后仍允许刷新或重连。
   function serial(server: Server, action: () => Promise<void>): Promise<void> {
     const previous = server.pending;
     const next = (previous?.catch(() => undefined) ?? Promise.resolve()).then(action);

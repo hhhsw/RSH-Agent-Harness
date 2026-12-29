@@ -25,6 +25,7 @@ function label(value: string, field: string): string {
   return clean;
 }
 
+// 依赖图必须无环。执行中或已完成步骤的依赖都必须先完成。
 function validateGraph(steps: readonly PlanStep[]): void {
   const graph = new Map(steps.map(step => [step.id, step]));
   const done = new Set<string>();
@@ -47,6 +48,7 @@ function validateGraph(steps: readonly PlanStep[]): void {
   for (const step of steps) visit(step);
 }
 
+// 变更以当前版本为前置条件，并保留既有的必需检查，避免通过修改计划绕过验收。
 export function validateChange(change: PlanChange, previous: TaskPlan | undefined, taskId: string): TaskPlan {
   const version = previous?.version ?? 0;
   if (change.expectedVersion !== version) {

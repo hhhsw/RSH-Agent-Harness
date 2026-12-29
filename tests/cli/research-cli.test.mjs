@@ -36,6 +36,7 @@ async function run(args, expectedCode = 0, env = cliEnv, loader) {
   return { ...result, value: result.stdout ? JSON.parse(result.stdout) : undefined };
 }
 
+// 每次命令独立启动进程，后续观测依赖落盘状态，避免用进程内缓存掩盖恢复故障。
 test('the CLI replays checked evidence, governed memory and trace across processes', async t => {
   const { run } = await fixture(t);
   const { value: denied } = await run(['compare'], 3);
@@ -220,6 +221,7 @@ test('demo reports and resume IDs stay exact with a model credential in the envi
   assert.equal(trace.session.id, compared.session.id);
 });
 
+// 仅使用合成密钥，在输出、历史和记忆存储三个出口检查敏感值。
 test('synthetic provider credentials stay out of CLI results, SDK history and System B', async t => {
   const { base, directory, run: invoke } = await fixture(t);
   await invoke(['compare', '--approve']);

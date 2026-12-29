@@ -34,6 +34,7 @@ export function messagesLength(messages: readonly AgentMessage[]): number {
   return messages.reduce((total, message) => total + messageLength(message), 0);
 }
 
+// 按用户提问划分历史，必要时把引导输入归到原回合，保持该回合的工具交换完整。
 export function groupTurns(history: readonly StoredMessage[], groupSteering = false): StoredMessage[][] {
   const groups: StoredMessage[][] = [];
   for (const stored of history) {
@@ -72,6 +73,7 @@ export function assertContextBudget(budget: ContextBuildInput['budget']): number
   return maxChars - reservedOutputChars;
 }
 
+// 最近历史以完整回合裁剪，并优先为角色提示和最新回合留出空间。
 export function buildContext(input: ContextBuildInput): BuiltContext {
   const available = assertContextBudget(input.budget);
   const system = systemMessage(input.rolePrompt);

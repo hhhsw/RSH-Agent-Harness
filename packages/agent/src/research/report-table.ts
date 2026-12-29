@@ -55,6 +55,7 @@ function cells(line: string): readonly string[] {
   return trimmed.slice(1, -1).split('|').map(cell => cell.trim());
 }
 
+// 只承认约定 Markdown 表中的唯一目标指标，跳过围栏、注释、头部元数据与原始 HTML 中看似表格的文本。
 export function findReportMeasurement(text: string, metric: string): ReportTableResult {
   const lines = text.split(/\r\n|\n|\r/u);
   let columns: readonly string[] = [];
@@ -161,6 +162,7 @@ export function findReportMeasurement(text: string, metric: string): ReportTable
   return matching ?? { issue: 'metric-missing' };
 }
 
+// 对齐小数位后使用整数计算，比较和显示差值都保留原始十进制精度。
 export function exactDifference(left: string, right: string): { readonly order: number; readonly absolute: string } {
   // The parser has checked both values before comparison.
   const a = decimal(left)!;

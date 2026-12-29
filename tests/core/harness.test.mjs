@@ -212,6 +212,7 @@ test('invalid assemblies fail before publishing a handle and the factory stays u
   }
 });
 
+// 故意在部分资源已注册后触发失败。复用同一个工厂可发现失败清理是否遗留状态。
 test('mid-assembly failure releases listeners and earlier resources, and a fixed config can be recreated', async () => {
   const state = { cleanups: 0, listeners: 0, retryCleanups: 0, retryListeners: 0 };
   let removeFailingListener;
@@ -714,6 +715,7 @@ test('nested plugins inherit the instance event scope', async () => {
   }
 });
 
+// 除顶层插件外还观察 use() 返回的上下文，确保嵌套的事件监听也有实例作用域。
 test('the fiber.ctx returned by use() inherits the instance event scope', async () => {
   const counts = { a: 0, b: 0 };
   let emitViaFiberA;

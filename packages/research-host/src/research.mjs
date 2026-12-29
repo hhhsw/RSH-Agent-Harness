@@ -50,7 +50,7 @@ export async function openResearch(base, workspace) {
       }
       return prior;
     }
-    // A crash can occur after the prior receipt is marked stopped and before its recovery is registered.
+    // 进程可能在旧回执标记为停止后、登记恢复操作前退出。
     const recent = receipts.at(-1);
     if (recent?.intent.startsWith(comparisonIntentPrefix) && recent.status === 'failed' &&
         recent.reason === stoppedComparisonReason) return recent;
@@ -70,6 +70,7 @@ export async function openResearch(base, workspace) {
     };
     try {
       const permit = await policy.approve(action, context, context.signal);
+      // 审批等待之后再次比较旧回执的标识与状态，确保本次对账仍指向获批的操作。
       const current = recoveryForComparison();
       if (current?.operationId !== prior?.operationId || current?.status !== prior?.status) {
         throw new ToolExecutionError('RESEARCH_RECONCILE', 'Comparison recovery changed while awaiting approval');
@@ -148,7 +149,7 @@ export async function openResearch(base, workspace) {
       const task = tasks.get(taskId);
       if (task?.status !== 'completed') return;
       const sources = await workflow.memorySources(taskId, signal);
-      // Only the checked comparison claim is retained; per-report observations remain in the evidence store.
+      // 提取授权只包含已核查的比较结论。各报告的观测值保存在证据库。
       const claim = task.result?.checks.find(check => check.id === 'compare-conditions')?.refs[0];
       const selected = sources.filter(source => source.id === claim);
       if (!selected.length) return;
@@ -178,6 +179,7 @@ export async function openResearch(base, workspace) {
     view() {
       const task = tasks.get(taskId);
       const heads = new Set(evidence.currentVersions().map(version => version.id));
+      // 历史回执保留当时的引用，展示时根据当前报告头版本及已失效证据重新标注有效性。
       const comparisons = task ? [...tasks.receipts(taskId)].reverse().flatMap(receipt => {
         const comparison = receipt.value?.comparison;
         if (!comparison) return [];

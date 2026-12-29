@@ -21,6 +21,7 @@ test('candidate validation uses UTF-8 bytes and exact unique source identifiers'
   assert.equal(validCandidate({ ...candidate, tags: ['方法', '方法'] }), false);
 });
 
+// 总量夹具紧贴上限，同时试探字节数和来源数两个独立的限制。
 test('aggregate source ceiling accepts exactly 128000 bytes and rejects the next byte or source', () => {
   const block = '数'.repeat(1333) + 'a';
   const sources = Array.from({ length: 32 }, (_, i) => ({ ...report, id: 'report-' + i, text: block }));
@@ -101,6 +102,7 @@ test('partial trusted evidence cannot upgrade an observation and conflicting che
   assert.deepEqual((await open()).project({ scopes: ['project'] }).omitted, [{ id: saved.entryId, reason: 'verification-state' }]);
 });
 
+// 已持久的空候选计划也是有效结果，恢复时不能因没有候选再次调用模型。
 test('a previously staged empty extraction can be recovered without calling the model again', async t => {
   const open = await fixture(t);
   let calls = 0;

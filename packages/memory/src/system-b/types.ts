@@ -4,6 +4,7 @@ export const SYSTEM_B_TYPES = [
 ] as const;
 export type SystemBType = typeof SYSTEM_B_TYPES[number];
 export type SystemBScope = 'user' | 'project' | 'session';
+// 置信度描述候选的陈述性质，验证状态反映后续证据检查，生命周期另行记录。
 export type SystemBConfidence = 'fact' | 'inferred' | 'experimental';
 export type SystemBState = 'active' | 'disabled' | 'superseded' | 'invalidated' | 'deleted';
 export type SystemBVerification = 'unverified' | 'supported' | 'conflicted' | 'refuted' | 'needs-review';
@@ -74,6 +75,7 @@ export interface SystemBReceipt {
   at: number;
 }
 
+// 治理审计可以保留待审候选。常规写入回执只返回决定和相关元数据。
 export interface SystemBAuditRecord extends SystemBReceipt {
   pending?: Pick<SystemBCandidate, 'text' | 'type' | 'confidence' | 'tags' | 'evidenceIds' | 'corrects'>;
 }

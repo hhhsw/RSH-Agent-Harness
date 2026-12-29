@@ -2,6 +2,7 @@ import { ModelRequestError } from '@ah/core';
 
 const MAX_EVENT_CHARS = 1_000_000;
 
+// 按空行切分 SSE 事件，合并同一事件内的 data 字段。读取分片可以跨越 UTF-8 字符和行边界。
 export async function* readServerSentEvents(
   body: ReadableStream<Uint8Array>,
   signal?: AbortSignal,
@@ -61,6 +62,7 @@ export async function* readServerSentEvents(
       }
       if (read.done) return;
     }
+  // 消费者提前结束迭代时也取消底层读取并归还 reader 锁。
   } finally {
     signal?.removeEventListener('abort', cancel);
     cancel();

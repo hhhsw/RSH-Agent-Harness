@@ -71,6 +71,7 @@ export function readOpenAiCompatibleUsage(value: unknown): ModelUsage | undefine
   };
 }
 
+// 将核心结构化调用和结果转换为提供方消息，保留调用 ID 的配对关系。
 function toOpenAiMessages(messages: readonly AgentMessage[]): unknown[] {
   const output: unknown[] = [];
   for (const message of messages) {
@@ -135,6 +136,7 @@ function toOpenAiTools(tools: readonly ToolDescriptor[]): unknown[] {
   });
 }
 
+// 将提供方终止原因与工具参数转换为核心契约，严格模式额外验证响应及工具调用的一致性。
 function fromOpenAiResponse(data: unknown, strict: boolean): ModelOutput {
   const choices = isRecord(data) && Array.isArray(data.choices) ? data.choices : [];
   const choice = isRecord(choices[0]) ? choices[0] : undefined;
@@ -225,6 +227,7 @@ function completionsUrl(baseUrl: string): string {
   return url.toString();
 }
 
+// 集中管理请求构造、取消与提供方错误映射，供 JSON 和 SSE 两种读取方式共用。
 export async function requestOpenAiCompatible(
   request: ModelRequest,
   config: OpenAiCompatibleOptions,

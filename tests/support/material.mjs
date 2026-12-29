@@ -35,6 +35,7 @@ export function makeBlueprint({
   };
 }
 
+// 测试握手从实际执行到达的边界释放，不靠休眠猜测取消或重放的时点。
 export function deferred() {
   let resolve;
   let reject;
@@ -82,6 +83,7 @@ export function materialToolsPlugin({ tools, materials, onExecute, beforeExecute
           async execute(args, execution) {
             if (onExecute) onExecute(args, execution);
             if (beforeExecute) await beforeExecute(args, execution);
+            // 材料标识须与执行作用域同时匹配，避免同名材料跨项目时命中错误夹具。
             const material = materials.find(candidate =>
               candidate.scopeId === execution.scopeId && candidate.materialId === args.materialId);
             if (!material) {

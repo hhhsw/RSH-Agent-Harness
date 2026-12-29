@@ -8,6 +8,7 @@ const archiveUrl = new URL('../../evaluations/probes.json', import.meta.url);
 test('SDK probes reproduce the archived evidence, isolation and availability observations', async () => {
   const archive = JSON.parse(await readFile(archiveUrl, 'utf8'));
   const actual = await runProbes();
+  // 逐条对账除平台环境以外的全部观测，不允许新运行只匹配总分。
   assert.deepEqual(actual, { ...archive, environment: actual.environment });
   assert.deepEqual(actual.metrics.trialsWithUnexpectedFailures, { observed: 0, total: 21 });
   assert.deepEqual(actual.metrics.trialsWithExpectationMisses, { observed: 6, total: 21 });

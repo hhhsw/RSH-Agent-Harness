@@ -8,6 +8,7 @@ import test from 'node:test';
 import { workflowCases } from '../../evaluations/workflow-fixtures.mjs';
 import { runWorkflowCase, workflowEntry } from '../../evaluations/workflow.mjs';
 
+// 只有统计和复现任务调用本机受控进程，在缺乏进程组支持的平台跳过这两组。
 const supportsProcessGroups = ['darwin', 'linux'].includes(process.platform);
 const supported = spec => !['analysis', 'reproduction'].includes(spec.family) || supportsProcessGroups;
 

@@ -21,6 +21,7 @@ interface PendingCall {
   arguments: string[];
 }
 
+// 以工具索引归并各帧的参数片段，只有收到终止标记并通过协议校验后才向循环交付完整调用。
 class ChatStream {
   #calls = new Map<number, PendingCall>();
   #finish?: string;
@@ -122,6 +123,7 @@ class ChatStream {
     }
   }
 
+  // 校验索引连续、调用 ID 唯一，防止把截断或重复的工具调用交给执行层。
   #finishedCalls(): ToolCall[] {
     if (!this.#calls.size) protocol('model stream completed without the requested tool calls');
     const seen = new Set<string>();

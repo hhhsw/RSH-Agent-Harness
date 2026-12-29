@@ -8,6 +8,7 @@ const simpleKeywords = new Set([
   'minLength', 'maxLength', 'minItems', 'maxItems', 'minProperties', 'maxProperties',
 ]);
 
+// 在编译远端 Schema 前限制结构和成本，仅接受本地能够安全处理的关键字。
 function inspect(schema: unknown, limits: { nodes: number }, depth = 0): void {
   if (++limits.nodes > 256 || depth > 16 || !schema || typeof schema !== 'object' || Array.isArray(schema)) {
     throw new Error('Unsupported schema shape or size');
@@ -68,6 +69,7 @@ function compileSchema(ajv: Ajv2020, schema: Record<string, unknown>) {
 export function compileTool(ajv: Ajv2020, input: Record<string, unknown>, output?: Record<string, unknown>) {
   const validateInput = compileSchema(ajv, input);
   const validateOutput = output ? compileSchema(ajv, output) : undefined;
+  // 模型只看到输入 Schema 的受限投影。派发使用完整的已编译输入 Schema，远端声明输出 Schema 时才校验结果。
   const parameters = project(input);
   parameters.type = 'object';
   assertSupportedToolSchema(parameters, 'mcp parameters');

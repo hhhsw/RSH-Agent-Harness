@@ -76,6 +76,7 @@ function textLines(content: string): TextLine[] {
   }));
 }
 
+// 用前缀表扫描旧行序列，同时拒绝零个和多个匹配，避免补丁落到歧义位置。
 function exactMatchIndex(lines: readonly TextLine[], pattern: readonly string[]): number {
   const prefix = new Array<number>(pattern.length).fill(0);
   for (let index = 1, matched = 0; index < pattern.length; index++) {
@@ -102,6 +103,7 @@ export function applyHunks(content: string, hunks: readonly PatchHunk[]): string
   const bom = content.startsWith('\uFEFF') ? '\uFEFF' : '';
   const lines = textLines(content.slice(bom.length));
   const eol = lines.find(line => line.full.endsWith('\n'))?.full.endsWith('\r\n') ? '\r\n' : '\n';
+  // 以原文定位所有差异块，随后按位置应用。复制原始上下文行并沿用邻近行的换行形式。
   const replacements = hunks.map(hunk => ({
     ...hunk,
     start: exactMatchIndex(lines, hunk.oldLines),

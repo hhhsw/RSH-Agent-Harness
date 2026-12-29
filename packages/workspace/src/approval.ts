@@ -41,6 +41,7 @@ export interface ApprovalPermit {
   consume(action: ApprovalAction, actor: ApprovalActor): void;
 }
 
+// 许可绑定动作内容、工作区与具体工具调用者，防止将一次批准转给其他目标或回合。
 function digest(root: string, action: ApprovalAction, actor: ApprovalActor): string {
   return createHash('sha256').update(JSON.stringify([
     root, action.tool, action.source, action.targets, action.summary, action.operationDigest, action.trustRequirement,
@@ -72,6 +73,7 @@ export async function requestApproval(
     workspaceRoot: root,
     ...(action.trustRequirement ? { trustRequirement: action.trustRequirement } : {}),
   };
+  // 同时等待撤销信号和交互结果。即使宿主交互忽略信号，调用也会按时结束。
   let removeListener: (() => void) | undefined;
   const interrupted = new Promise<never>((_, reject) => {
     const onAbort = () => reject(requestSignal.reason);

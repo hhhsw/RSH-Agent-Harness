@@ -23,6 +23,7 @@ export function createSkillToolSource(catalog: SkillCatalog, options: {
     parameters: { type: 'object', properties, required: [...required], additionalProperties: false },
     async execute(input, context) {
       if (closed) throw new ToolExecutionError('SKILL_UNAVAILABLE', 'Skill source is closed');
+      // 资源读取需要本回合已经加载的技能版本。会话或回合切换时丢弃先前的固定记录。
       const key = JSON.stringify([context.sessionId, context.turnId]);
       if (key !== scope) { scope = key; active.clear(); }
       const { id, path } = input as { id: string; path: string };

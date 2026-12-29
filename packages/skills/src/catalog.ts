@@ -215,6 +215,7 @@ export async function createSkillCatalog(options: { roots: readonly SkillRoot[];
           await readHashes(policy, item.name, hashes, signal, charge);
           if (meta.outputSchema && !hashes.has(meta.outputSchema)) throw new SkillError('SKILL_RESOURCE_MISSING', 'Skill output schema does not exist');
           const id = `${root.id}:${name}`;
+          // 按相对路径排序后的文件摘要共同固定版本。宿主可以据此批准已审阅的内容。
           const pin = Object.freeze({
             id, version: meta.version,
             digest: digest(JSON.stringify([...hashes].sort(([left], [right]) => left < right ? -1 : Number(left !== right)))),
@@ -252,6 +253,7 @@ export async function createSkillCatalog(options: { roots: readonly SkillRoot[];
       candidates.length > 1 ? 'Select a source-qualified skill ID' : 'Unknown skill');
     return candidates[0]!;
   }
+  // 发现和使用之间文件可能变化，读取时逐个校验已固定的摘要。
   async function pinnedRead(entry: Entry, path: string, signal: AbortSignal) {
     try {
       const file = await readText(entry.policy, posix.join(entry.directory, path), signal);

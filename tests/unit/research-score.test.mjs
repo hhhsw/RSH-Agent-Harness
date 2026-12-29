@@ -11,6 +11,7 @@ async function fixture(id = 'plain--rank-right') {
   return [cases.find(item => item.id === id), source.rows.find(item => item.id === id)];
 }
 
+// 先用预定用例锁定分母，缺行、重复和格式错误都须作为数据错误计入。
 test('independent score preserves the denominator for missing, duplicate and malformed observations', async () => {
   const [item, row] = await fixture();
   const missing = scoreResearchMatrix([item], []);
@@ -69,6 +70,7 @@ test('historic claim remaining supported after a revision fails the history guar
   assert.equal(verdict.contract, false);
 });
 
+// 单独打乱比较结果或审批与持久回执的关联，即使保留正确正文也应被识别。
 test('independent score binds comparison dispatch, result, approval and durable receipt to the observed turn', async t => {
   const [item, row] = await fixture();
   for (const [name, alter] of [

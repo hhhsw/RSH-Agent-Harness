@@ -32,6 +32,7 @@ for await (const line of server) {
     capabilities: { tools: { listChanged: true } },
   });
   else if (method === 'tools/list') {
+    // 把第二次工具变化通知插入尚未返回的刷新请求，用文件标记让测试同步到这一窗口。
     if (generation === 1 && refreshMarker) {
       writeFileSync(refreshMarker, 'refresh started');
       output({ method: 'notifications/tools/list_changed' });

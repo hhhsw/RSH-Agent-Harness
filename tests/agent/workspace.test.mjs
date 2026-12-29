@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { createAgent } from '../../packages/agent/dist/index.js';
 
+// 取消发生在文件已发布之后，读取文件和回执可检测是否误报成从未执行。
 test('a completed write keeps its receipt when the active turn is cancelled', { timeout: 3000 }, async t => {
   const workspace = await mkdtemp(join(tmpdir(), 'coding-agent-receipt-'));
   t.after(() => rm(workspace, { recursive: true, force: true }));

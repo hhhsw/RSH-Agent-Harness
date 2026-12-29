@@ -73,6 +73,7 @@ async function observeTurn(directory, workspace, commands, spec, index) {
     turn.finalText = outcome.output?.text ?? null;
     turn.answer = turn.finalText?.startsWith('{') ? JSON.parse(turn.finalText) : null;
     turn.task = agent.getSnapshot().task?.status ?? null;
+    // 从会话历史独立抽取持久化回执，并用本轮前缀排除重开后载入的上一轮调用。
     const history = await agent.readHistory();
     turn.persistedReceipts = history.flatMap(entry => entry.message.content)
       .filter(block => block.type === 'tool-result' && block.callId.startsWith(turn.prefix + '-'));
@@ -107,7 +108,7 @@ export async function runWorkflowCase(spec) {
       commands = commandsFor(script, workspace);
     }
     for (const [index, turn] of spec.turns.entries()) {
-      // Only the request and host permission policy enter the live SDK runner.
+      // 只将用户请求与宿主权限政策传给实际 SDK，独立的预期留给评分器。
       row.turns.push(await observeTurn(directory, workspace, commands, { request: turn.request, grant: turn.grant }, index));
     }
   } catch (error) {

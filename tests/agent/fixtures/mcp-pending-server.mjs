@@ -14,6 +14,7 @@ const replies = {
 for await (const line of createInterface({ input: process.stdin })) {
   const request = JSON.parse(line);
   if (request.method === 'tools/call') {
+    // 先留下服务端派发标记，再刻意不发送响应，便于验证未知副作用不会被自动重试。
     appendFileSync(process.argv[2], 'dispatched\n');
     continue;
   }

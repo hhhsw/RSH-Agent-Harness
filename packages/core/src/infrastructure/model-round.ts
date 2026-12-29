@@ -8,6 +8,7 @@ function guardOutput(output: ModelOutput): ModelOutput {
   return { ...output, text: guardedToolText(output.text, output.finishReason === 'stop' || output.finishReason === 'tool-calls') };
 }
 
+// 将文本增量与最终结果合并为同一轮输出，取消竞速可解除对迟迟不返回的迭代器的等待。
 async function collectStream(
   events: ReturnType<NonNullable<ModelPort['stream']>>,
   signal: AbortSignal | undefined,
@@ -63,6 +64,7 @@ async function collectStream(
   }
 }
 
+// 统一流式和非流式模型的回合校验及观测，只有经文本守卫处理的数据才进入输出。
 export async function runModelRound(
   modelPort: ModelPort,
   request: ModelRequest & { model: string },

@@ -1,4 +1,4 @@
-// Bound the search for unchanged lines in a large replacement. An unresolved middle is one hunk.
+// 搜索相同行时限制编辑步数。无法进一步识别的中间区域以单个差异块展示。
 const MAX_EDIT_STEPS = 64;
 
 function lines(text: string | null): string[] {
@@ -14,6 +14,7 @@ interface Hunk {
 
 function matchingLines(before: string[], after: string[], start: number, oldEnd: number, newEnd: number) {
   if (start === Math.min(oldEnd, newEnd) || Math.abs(oldEnd - newEnd) > MAX_EDIT_STEPS) return [];
+  // 沿行号差值的对角线推进各编辑步数的最远位置，找到终点后回溯未改变的行。
   const frontiers: Map<number, number>[] = [];
   let frontier = new Map([[1, start]]);
   for (let step = 0; step <= MAX_EDIT_STEPS; step++) {

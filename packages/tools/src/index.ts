@@ -64,6 +64,7 @@ export function createWorkspaceToolSource(policy: WorkspacePolicy, options?: {
   /** An artifact-producing operation retains explicit publication approval in every mode. */
   publishArtifact?: boolean;
 }): ToolSource {
+  // 内置读工具直接通过工作区路径策略。写入、编辑和补丁共用预览、审批与发布流程。
   const mutate = createMutator(policy, options?.onWriteReceipt, options?.publishArtifact);
   const definitions = [
     defineTool(

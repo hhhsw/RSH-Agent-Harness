@@ -3,6 +3,7 @@ import type { AgentMessage } from './messages';
 import type { StoredMessage, TemporaryMaterial } from './ports';
 import type { WorkingMemorySummary } from './working-memory';
 
+// 上下文预算同时预留输出空间，供各构建策略以同一口径衡量请求输入。
 export interface ContextBudget {
   maxChars: number;
   reservedOutputChars: number;

@@ -5,6 +5,7 @@ import { WorkspaceError } from '@ah/workspace';
 import type { LocalResearchEvidence, ResearchComparisonInput } from './comparison';
 import { reportPath } from './report-reader';
 
+// 工具只读取宿主列出的报告。动作获批后将带引用的观测写入宿主管理的证据库。
 export function createResearchToolSource(
   service: LocalResearchEvidence,
   options: { readonly allowedPaths: readonly string[] },

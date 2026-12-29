@@ -42,6 +42,7 @@ function observationArguments(call: ToolCall): unknown {
   return { path: '.', limit: 100, ...call.arguments };
 }
 
+// 装配会话持久化、权限与模型适配器。在回合边界从已发布的注册表取工具快照，刷新中的候选工具不会直接进入执行。
 export async function bootstrapAgent(
   workspace: string,
   sessionId: string,

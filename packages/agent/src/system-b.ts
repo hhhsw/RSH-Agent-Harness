@@ -102,6 +102,7 @@ async function withSignal<T>(signal: AbortSignal, action: () => T | Promise<T>):
   finally { signal.removeEventListener('abort', listener); }
 }
 
+// 把会话分支接入 System B 的提取与只读投影。模型只提出意图，材料范围、版本与审批由宿主确定。
 export function createAgentSystemB(options: Options) {
   const { config, policy } = options;
   const scopes = [...new Set<SystemBScope>(config.scopes ?? ['project', 'session'])];
@@ -192,6 +193,7 @@ export function createAgentSystemB(options: Options) {
               return { requestId: id, status: 'denied', receipts: [] };
             }
             const authorized = structuredClone(grant);
+            // 把来源版本、范围及纠正目标绑定到审批，交给提取器前再次通过宿主核对授权。
             const fingerprint = grantDigest(authorized);
             const action = {
               tool: 'memory_extract', source: source.id, targets: authorized.sources.map(item => item.id),
@@ -278,6 +280,7 @@ export function createAgentSystemB(options: Options) {
       const report = (details: Partial<typeof payload>) => options.notify(turnId, {
         type: 'memory_projection', payload: { ...payload, ...details },
       });
+      // 配置了外部证据刷新时，刷新失败就不向模型注入这次记忆投影。
       const refresh = config.beforeProjection;
       if (refresh) {
         try {

@@ -35,7 +35,7 @@ export function replaceRegions(original: string, edits: readonly ExactEdit[]): s
     }
   }
 
-  // Map normalized offsets to the original UTF-16 offsets while keeping the BOM outside the editable text.
+  // 匹配时统一换行，偏移映射回原始 UTF-16 文本。BOM 不参与编辑。
   const bom = Number(original.startsWith('\uFEFF'));
   const logical = original.slice(bom).replaceAll('\r\n', '\n');
   const boundaries = new Uint32Array(logical.length + 1);
@@ -47,6 +47,7 @@ export function replaceRegions(original: string, edits: readonly ExactEdit[]): s
   boundaries[logical.length] = offset;
 
   const firstEol = /\r?\n/u.exec(original)?.[0] ?? '\n';
+  // 所有替换都在同一份原文定位。排序后检查重叠，再用原位置拼接未修改的内容。
   const regions = edits.map(({ oldText, newText }, index) => {
     const pattern = oldText.replaceAll('\r\n', '\n');
     const match = locate(logical, pattern, `edits[${index}].oldText`);

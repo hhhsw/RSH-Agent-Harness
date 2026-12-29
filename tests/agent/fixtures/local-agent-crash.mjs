@@ -10,6 +10,7 @@ const session = await createAgent({
     }] };
   } },
 });
+// 在真实写工具已发出回执事件时强杀进程，在下次启动中检验已发布文件与未完回合的恢复。
 session.subscribe(event => {
   if (event.type === 'tool_receipt') process.kill(process.pid, 'SIGKILL');
 });

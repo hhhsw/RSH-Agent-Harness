@@ -22,6 +22,7 @@ export class ContextSizing {
     }
   }
 
+  // 以实际入口的工具描述估计占用，先扣除工具和预留输出，再限制可见消息预算。
   budget(configured: ContextBudget, tools: readonly ToolDescriptor[]): ContextBudget {
     if (this.contextWindowTokens === undefined) return configured;
     const ratio = this.#lastTokensPerByte ?? 0.25;

@@ -27,6 +27,7 @@ test('research matrix has distinct experiments with complete SDK evidence and co
   assert.equal(result.score.summary.negativeControlsRecognized.passed, 2);
 });
 
+// 对历史记录独立重算，每条故意伪造的答案都须按预期判为联合失败。
 test('research results archive is independently re-scored from durable observations', async () => {
   const file = new URL('../../evaluations/research-results.json', import.meta.url);
   const archive = JSON.parse(await readFile(file, 'utf8'));

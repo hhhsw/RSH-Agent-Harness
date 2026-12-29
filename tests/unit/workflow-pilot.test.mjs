@@ -18,6 +18,7 @@ function match(answer, expected) {
     .every((field, index) => field === expected[index]);
 }
 
+// v2 脱敏记录只保留阶段、工具名与起止状态。评分按这些可见字段和回执交叉核对。
 function checkEvidence(row, material, phase) {
   const final = phase === 'final';
   const checked = row.checked[phase];

@@ -1,3 +1,4 @@
+// 路径与审批失败使用稳定错误码，供工具和宿主映射用户可见的结果。
 export type WorkspaceErrorCode =
   | 'PATH_OUTSIDE_ROOT'
   | 'PATH_PROTECTED'

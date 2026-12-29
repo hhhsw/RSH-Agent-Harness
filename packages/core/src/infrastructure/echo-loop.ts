@@ -2,6 +2,7 @@ import type { LoopPort, LoopTurnResult, ModelPort } from '../domain/ports';
 import { ServiceName } from '../domain/ports';
 import type { AgentPlugin } from '../application/plugin';
 
+// 模型请求的消息列表只包含本次用户消息，循环将取消信号和模型取消响应映射为取消状态。
 export function echoLoopPlugin(): AgentPlugin {
   return {
     id: 'harness.echo-loop',

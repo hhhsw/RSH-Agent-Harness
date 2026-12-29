@@ -151,6 +151,7 @@ async function repairTail(nodes: JsonlSessionFile): Promise<void> {
   await nodes.ensureLoaded({ force: true });
 }
 
+// 根据待提交意图、磁盘节点和分支头区分未写入、待发布与已提交三个恢复状态，拒绝不一致组合。
 async function recoverAppend(index: Index, path: string, indexPath: string, nodes: JsonlSessionFile): Promise<Index> {
   const raw = await readJson(path);
   if (raw === undefined) return index;
@@ -194,6 +195,7 @@ async function readTools(path: string): Promise<Map<string, JournalEntry>> {
   return entries;
 }
 
+// 以工作区和会话标识定位本地存储，持有单写租约、串行提交分支索引，并独立登记工具效果。
 export async function openLocalSession(options: LocalSessionOptions): Promise<LocalSession> {
   if (!validId(options.sessionId)) conflict('Local session ID must be nonempty');
   const workspace = await realpath(options.workspace);
@@ -270,6 +272,7 @@ export async function openLocalSession(options: LocalSessionOptions): Promise<Lo
       try { await publishJson(toolsPath, [...ledger.values()]); }
       catch (error) { faulted = true; throw error; }
     }
+    // 账本可复用已完成结果；进程重启后遗留的未完成意图只能作为未知效果返回。
     function toolReceipt(intent: LocalToolIntent): Exclude<LocalToolReceipt, { status: 'started' }> | null {
       if (!isToolIntent(intent)) conflict('Tool intent is invalid');
       const existing = ledger.get(intent.id);
@@ -325,6 +328,7 @@ export async function openLocalSession(options: LocalSessionOptions): Promise<Lo
         if (before.headNodeId !== parent || (branchId !== undefined && branchId !== before.branchId) ||
             (expectedVersion !== undefined && expectedVersion !== before.version)) conflict('Local session head or version has changed');
         const nodeId = randomUUID();
+        // 先持久化追加意图，再写节点及新分支头。只有头索引同步之后才能撤销恢复记录。
         const intent: AppendIntent = { before, nodeId, requestId };
         const next = advanced(before, nodeId);
         try {

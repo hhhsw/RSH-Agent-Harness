@@ -32,6 +32,7 @@ async function child(options, phase, effect = '') {
   return { code, signal, error };
 }
 
+// 用真实子进程跨越节点和索引各自的同步点，检查进程内清理无法参与时仍能恢复一次写入。
 test('real process loss before and after node/index sync recovers exactly one committed append', async t => {
   for (const phase of ['append_intent', 'node_synced', 'index_synced']) {
     await t.test(phase, async t => {
@@ -160,6 +161,7 @@ test('writer is exclusive across processes and branches and workspaces retain in
   assert.equal((await reopened.checkoutBranch('alternative')).headNodeId, fork.nodeId);
 });
 
+// 区分可能在掉电时截断的尾部与已换行的损坏记录，避免恢复流程静默丢弃已提交历史。
 test('tail bytes are backed up while a completed malformed line is refused without repair', async t => {
   const options = await setup(t);
   const current = await openLocalSession(options);

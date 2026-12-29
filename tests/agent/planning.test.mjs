@@ -243,6 +243,7 @@ test('P5 A: a failed test causes revision, one actual edit and a verified second
   assert.doesNotMatch(JSON.stringify(requests.at(-1).messages), /Unverified premature success/u);
 });
 
+// 退出码为零可能只说明测试进程正常结束。跳过的测试没有验证目标行为。
 test('a skipped test remains unknown even when the command reports exit zero', { skip: !posix }, async t => {
   const { agent, workspace, events } = await fixture(t, [
     use(call('plan', 'todo_write', plan(0, 'done', []))),
@@ -317,6 +318,7 @@ test('an unplanned test with an invalid working directory cannot be reported as 
   assert.match(outcome.output.text, /invalid working directory/u);
 });
 
+// 把替换动作放在通过回执产生之后，可发现实现是否误用针对旧可执行目标的证据。
 test('a fresh passing receipt cannot verify a replaced executable or working directory', { skip: !posix }, async t => {
   for (const changed of ['executable', 'directory']) {
     await t.test(changed, async child => {
@@ -415,6 +417,7 @@ test('only tests after a real local file change can confirm completion', { skip:
   }
 });
 
+// 在工具组结算前排入两类输入，可检测消息交错是否拆散工具调用和回执。
 test('user steering waits for paired tool output and follow-up is FIFO', { timeout: 5_000 }, async t => {
   const waiting = Promise.withResolvers();
   const approve = Promise.withResolvers();

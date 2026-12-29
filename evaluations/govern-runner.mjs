@@ -200,12 +200,13 @@ export async function runGovernCase(spec, measure = plain) {
         });
       }
       if (group === 'invalidation') await measure.async('sourceMutation', async () => {
-        // The input mutation is independent of the expected projection and retirement list.
+        // 独立修改源文件，预期投影和失效清单只留给评分器。
         if (['report-a-replaced', 'both-replaced', 'refresh-repeat'].includes(name)) await replace(first);
         if (['report-b-replaced', 'both-replaced'].includes(name)) await replace(second);
         if (name === 'report-a-deleted') await rm(paths.get(first));
         if (name === 'prose-only') await writeFile(paths.get(first), reportA + '\nAppendix formatting notes are now included.');
       });
+      // 刷新时从当前文件重新确认摘要。已记录失效的版本不在第二次投影中重复提交失效操作。
       const beforeProjection = group !== 'invalidation' ? undefined : () => measure.async('evidenceRefresh', async () => {
         if (name === 'refresh-error') throw new Error('Source refresh failed');
         const changed = [];

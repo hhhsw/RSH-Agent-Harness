@@ -8,6 +8,7 @@ export interface QueuedInput {
   readonly text: string;
 }
 
+// 在回合进行中缓存引导和后续输入。引导必须等对应历史节点提交后才离开队列。
 export class InputQueue {
   #pending: QueuedInput[] = [];
   #paused = false;
@@ -40,6 +41,7 @@ export class InputQueue {
 
   pause(): void { if (this.#pending.length) this.#paused = true; }
 
+  // 用户显式恢复后，未消费的引导作为新回合处理，保留原有顺序。
   resume(): void {
     this.#pending = this.#pending.map(input => ({ ...input, kind: 'follow-up' }));
     this.#paused = false;

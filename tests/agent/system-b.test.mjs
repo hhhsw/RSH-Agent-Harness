@@ -221,6 +221,7 @@ test('projection yields to current user budget and a failed evidence refresh deg
   assert.equal(material(seen.at(-1)), '');
 });
 
+// 压缩记录继续指向原始材料，独立的保留动作仍须等到宿主批准才能提取。
 test('compaction pins original sources without extracting and a reopened session can retain them', async t => {
   const f = await fixture(t);
   let extractNext = false;
@@ -431,6 +432,7 @@ test('a report changed while approval is pending never reaches the extraction mo
   await f.assertEmpty();
 });
 
+// 换源发生在子模型已经拿到输入之后，验证交付前的第二次版本检查。
 test('a report changed during extraction is rechecked before candidate delivery', { timeout: 5000 }, async t => {
   const f = await liveReport(t);
   const dispatched = Promise.withResolvers();

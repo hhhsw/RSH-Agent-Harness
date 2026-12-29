@@ -1,5 +1,6 @@
 import { HarnessError } from './errors';
 
+// 描述角色的执行上限；单次回合的预算还可在循环入口进一步收紧。
 export interface ExecutionPolicy {
   maxTurns: number;
   maxToolCalls?: number;

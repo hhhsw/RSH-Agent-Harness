@@ -19,6 +19,7 @@ function credentialRedaction(credential) {
   return { contains, replace, containsStructured };
 }
 
+// 在线模式共用同一模型提供方。回答正文可以脱敏，结构化工具调用与提取结果需要整份拦截。
 export function researchModels(mode, env) {
   if (mode === 'demo') return { main: demoModel, extraction: demoExtractionModel };
   if (mode !== 'model') throw new ResearchHostError('INVALID_MODE', '模型模式须为 demo 或 model。');

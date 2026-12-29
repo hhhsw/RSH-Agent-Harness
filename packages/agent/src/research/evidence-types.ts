@@ -16,6 +16,7 @@ export interface ResearchSourceObservation {
     | { readonly issue: ResearchSourceIssue };
 }
 
+// 行位置配合原文存储，允许复核引用是否精确匹配被冻结的来源版本。
 export interface ResearchLocation {
   readonly headerLine: number;
   readonly headerQuote: string;

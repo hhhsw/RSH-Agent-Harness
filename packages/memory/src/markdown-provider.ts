@@ -158,8 +158,7 @@ export class MarkdownMemoryProvider<Tx = unknown, Lease = unknown> implements Me
         && (pending?.digest !== digestOf(stored) || pending.beforeDigest !== hash || pending.version !== 1)) {
         throw Error('memory file is missing its committed journal');
       }
-      // Only a journal-authorized document may become visible; this also
-      // restores the empty document when an old writer left an uncommitted file.
+      // 回执决定可见正文。如果第一次写入只留下未提交的文件，则恢复为空文档。
       if (body !== stored) await backend.replace(tx, scope, body);
       return { document, hash, pending };
     };
@@ -182,7 +181,7 @@ export class MarkdownMemoryProvider<Tx = unknown, Lease = unknown> implements Me
 
       change: async (transact, operation, source, change) => {
         const write = transact as MemoryWriteTransaction<Tx, Lease>;
-        // Phase 1: reserve the receipt under the scope lock.
+        // 在作用域锁下检查预期版本并登记预留回执。
         const prepared = await write(async (tx, assertOwned) => {
           const { document, hash, pending } = await inspect(tx);
           await assertOwned();
@@ -212,7 +211,7 @@ export class MarkdownMemoryProvider<Tx = unknown, Lease = unknown> implements Me
         });
         if (prepared.body === null) return prepared.receipt;
         const body = prepared.body;
-        // Phase 2: commit with the body, guarded by the caller's lease.
+        // 重新加锁并核对预留回执，在当前执行租约有效时提交正文。
         const receipt = await write(async (tx, assertOwned, ownsLease) => {
           const { pending } = await inspect(tx);
           await assertOwned();
@@ -228,12 +227,11 @@ export class MarkdownMemoryProvider<Tx = unknown, Lease = unknown> implements Me
             await assertOwned();
             throw new MemoryConflictError('memory commit rejected because execution ownership was lost');
           }
-          // Keep only the current document body; history keeps metadata only.
+          // 仅当前回执保留可用于恢复的正文。历史回执保留版本和摘要等元数据。
           await receipts.trimBodies(tx, scope, prepared.receipt.version);
           return prepared.receipt;
         });
-        // The projection may be repeated after a crash; re-inspect under the
-        // scope lock so a slower publisher always projects the latest version.
+        // 投影可以在崩溃后重放。再次加锁读取最新回执，避免较慢的发布者覆盖新版本。
         await withRead(inspect);
         this.options.hooks?.afterCommit?.();
         return receipt as MemoryReceipt;

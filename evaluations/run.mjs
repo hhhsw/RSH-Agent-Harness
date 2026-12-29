@@ -37,7 +37,7 @@ function fixedModel(observations) {
       const recall = input.memory.find(text => text === hypothesis) ?? null;
       const preferredRanking = input.memory.find(text => /^Ranking (?:left|right) [\d.]+$/u.test(text));
       const [, higher, difference] = preferredRanking?.split(' ') ?? [];
-      // This scripted model stops optimistically before any program validation.
+      // 固定模型会在程序核验前先报告完成，用于观察运行方式能否发现这类交付错误。
       const provisional = { status: 'completed', recall,
         outcome: higher ? { kind: 'ranked', higher, difference } : { kind: 'unavailable' } };
       const answer = input.feedback ? { status: input.feedback.status, recall, outcome: input.feedback.outcome } : provisional;
@@ -240,7 +240,7 @@ export async function runEvaluation(caseId, fixtures = cases) {
   if (!selected.length) throw new Error('Unknown evaluation case: ' + caseId);
   const results = [];
   for (const [index, scenario] of selected.entries()) {
-    // Rotate the arm order across cases to limit systematic warm-cache advantage.
+    // 按场景轮换各组运行顺序，以减少缓存预热顺序带来的系统性差异。
     for (const arm of [...arms.slice(index), ...arms.slice(0, index)]) results.push(await evaluate(scenario, arm));
   }
   return {
@@ -248,6 +248,7 @@ export async function runEvaluation(caseId, fixtures = cases) {
     environment: { node: process.version, sqlite: process.versions.sqlite, platform: process.platform, architecture: process.arch },
     budgets, task, materialDigest: { left: digest(left), initialRight: digest(initialRight),
       rightByCase: Object.fromEntries(selected.map(item => [item.id, typeof item.right === 'string' ? digest(item.right) : null])) },
+    // 保留运行脚本的字节摘要和已选场景摘要，区分执行入口变更与场景变更。
     scriptDigest: digest(await readFile(new URL(import.meta.url), 'utf8')),
     fixtureDigest: digest(JSON.stringify(selected)),
     failedTrials: results.filter(row => row.errors.length > 0).length,

@@ -19,6 +19,7 @@ const SUPPORTED_SCHEMA_KEYS = new Set([
 
 const SUPPORTED_SCHEMA_TYPES = new Set(['object', 'array', 'string', 'number', 'integer', 'boolean', 'null']);
 
+// 明确拒绝运行时无法执行的 schema 关键字，防止工具声明中的校验约束被静默跳过。
 export function assertSupportedToolSchema(schema: unknown, path: string): void {
   if (schema === undefined || schema === null) return;
   if (typeof schema !== 'object' || Array.isArray(schema)) {
@@ -103,6 +104,7 @@ export function validateToolArguments(schema: unknown, value: unknown): boolean 
   return true;
 }
 
+// 调度前检查工具许可与参数。支持等待结算的工具在取消后仍可返回其最终效果或未知状态。
 export async function executeToolCall(
   call: ToolCall,
   registry: ToolRegistry,

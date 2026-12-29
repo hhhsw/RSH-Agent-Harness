@@ -1,4 +1,4 @@
-// Reproduce a historical fixture using the built Core from an archived checkout.
+// 使用历史签出目录的 Core 构建产物生成兼容性夹具。
 import { copyFile, mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
@@ -22,6 +22,7 @@ try {
     await session.checkoutBranch('legacy-side');
     await session.append(first.nodeId, assistantTextMessage('Legacy side reply'));
     await session.checkoutBranch('main');
+    // 历史夹具同时保存分支、工具意图与完成结果，供新运行时验证续写和结果重放。
     const call = { callId: 'legacy-call', name: 'echo', arguments: { text: 'legacy value' } };
     const assistant = await session.append(first.nodeId, assistantToolCallMessage(undefined, [call]));
     const intent = localToolIntent(call, assistant.nodeId);

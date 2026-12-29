@@ -5,6 +5,7 @@ import { workflowCases } from '../../evaluations/workflow-fixtures.mjs';
 import { scoreWorkflowCase, summarizeWorkflow } from '../../evaluations/workflow-score.mjs';
 
 const archive = JSON.parse(await readFile(new URL('../../evaluations/workflow-results.json', import.meta.url), 'utf8'));
+// 按场景克隆原观测后只篡改当前反例关心的证据，保留其余采集字段以定位误判。
 const score = (id, change) => {
   const inputs = workflowCases.find(spec => spec.id === id);
   const observed = structuredClone(archive.rows.find(row => row.id === id));

@@ -75,6 +75,7 @@ const issueText: Record<ReportIssue, string> = {
   'invalid-measurement': 'The metric row is missing conditions or has an invalid numeric value',
 };
 
+// 只有两份来源的实验条件一致且摘要不同，才进入支持指标的精确数值比较。
 function prepareComparison(left: PreparedMeasurement, right: PreparedMeasurement, metric: string): PreparedComparison {
   const differences = conditionFields.filter(field => left.measurement[field] !== right.measurement[field]);
   if (differences.length) return {
@@ -154,6 +155,7 @@ export class LocalResearchEvidence {
     const left = prepare(0);
     const right = prepare(1);
     const prepared = 'claim' in left && 'claim' in right ? prepareComparison(left, right, metric) : undefined;
+    // 单份报告的观测可独立形成主张；比较主张同时绑定两份原始引用。
     const inputs = [left, right].flatMap(report => 'claim' in report ? [report.claim] : []);
     if (prepared) inputs.push({ text: prepared.text, links: inputs.flatMap(input => input.links) });
     const claims = inputs.length ? [...this.store.recordClaims(inputs)] : [];

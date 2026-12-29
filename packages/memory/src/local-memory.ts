@@ -10,6 +10,7 @@ interface LocalTransaction {
   release?: () => Promise<void>;
 }
 
+// 旧版工作区记忆在每个作用域锁下更新 JSON 回执与 Markdown 投影。
 class LocalReceiptStore implements MemoryReceiptStore<LocalTransaction, AbortSignal | undefined> {
   constructor(readonly root: string) {}
 
@@ -26,6 +27,7 @@ class LocalReceiptStore implements MemoryReceiptStore<LocalTransaction, AbortSig
     return join(this.root, scope + '.json');
   }
 
+  // 读取时检查连续版本、相邻摘要和操作唯一性。未提交回执只能位于末尾且不带正文。
   async #rows(tx: LocalTransaction, scope: string): Promise<MemoryOperationRow[]> {
     const rows = await readLocalJson(this.#path(tx, scope));
     if (rows === undefined) return [];
@@ -72,6 +74,7 @@ class LocalReceiptStore implements MemoryReceiptStore<LocalTransaction, AbortSig
     const pending = rows.at(-1);
     if (!pending || pending.committed || pending.operation !== operation || pending.digest !== digestOf(body)) return 0;
     const committed = { ...pending, committed: true, committedBody: body };
+    // 文件发布前最后检查执行信号，防止已取消的写入提交回执。
     await publishLocalJson(this.#path(tx, scope), [...rows.slice(0, -1), committed], () => signal?.throwIfAborted());
     return 1;
   }

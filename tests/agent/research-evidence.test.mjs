@@ -17,6 +17,7 @@ const citation = (versionId, value) => ({ versionId, location: { headerLine: 1, 
 const supports = citation => ({ relation: 'supports', citation });
 const contradicts = citation => ({ relation: 'contradicts', citation });
 
+// 原始引用精确到表头和数据行。切换来源版本后，重开仍需保留旧版与引用失效的关系。
 test('source versions, exact citation locations, conflicts and dependent state persist across opens', async t => {
   const temp = await mkdtemp(join(tmpdir(), 'ah-research-evidence-'));
   t.after(() => rm(temp, { recursive: true, force: true }));

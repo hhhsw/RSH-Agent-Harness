@@ -5,6 +5,7 @@ import { HarnessError } from '../domain/errors';
 import { ServiceName } from '../domain/ports';
 import type { AgentPlugin } from '../application/plugin';
 
+// 内存会话借父指针读取历史；配置分支后，每次追加还须匹配当前分支头与指定版本。
 export function memorySessionPlugin(options: { branchId?: string } = {}): AgentPlugin {
   return {
     id: 'harness.memory-session',

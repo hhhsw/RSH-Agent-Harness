@@ -15,6 +15,7 @@ export type ToolResult =
   | { callId: string; ok: true; value: unknown }
   | { callId: string; ok: false; error: { code: string; message: string } };
 
+// 结构化工具调用与结果依靠调用 ID 关联，文本内容始终是单独的消息块。
 export type ContentBlock =
   | TextContent
   | ({ type: 'tool-call' } & ToolCall)

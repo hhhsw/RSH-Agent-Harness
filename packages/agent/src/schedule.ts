@@ -21,6 +21,7 @@ function validateTime(time: number): void {
 }
 
 /** In-memory one-shot schedule. The host controls when to tick and which authorized operation to register. */
+// 单次调度由宿主时钟触发；运行中的取消只发信号，回执由原操作结算后确定。
 export class Schedule<T> {
   readonly #id: string;
   readonly #dueAt: number;

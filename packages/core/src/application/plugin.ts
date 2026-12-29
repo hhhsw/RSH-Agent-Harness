@@ -116,6 +116,7 @@ function findCycle(ids: readonly string[], dependencies: Map<string, Set<string>
   return [...ids];
 }
 
+// 启动前建立服务的提供与依赖关系，检查缺失、冲突与循环，并生成可执行的装配顺序。
 export function planAssembly(
   plugins: readonly AgentPlugin[],
   inheritedServices: readonly string[],
@@ -231,6 +232,7 @@ async function disposeQuietly(fiber: CordisFiber | undefined): Promise<void> {
   }
 }
 
+// 插件逐个启动并检查声明的服务，任一失败都回收本次已启动的组件。
 export async function startAssembly(
   context: PluginContext,
   plan: AssemblyPlan,

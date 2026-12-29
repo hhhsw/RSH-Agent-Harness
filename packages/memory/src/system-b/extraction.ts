@@ -95,6 +95,7 @@ export async function extractSystemBMemory(input: {
 
   try {
     ensureLive();
+    // 重试时优先恢复已持久化的候选计划，避免再次调用模型产生不同候选。
     let plan = store.recoverExtraction(request.scope, request.id, requestHash);
     let candidates: SystemBCandidate[] | undefined;
     if (!plan) {
@@ -123,12 +124,14 @@ export async function extractSystemBMemory(input: {
         for (const candidate of candidates) bindCandidate(candidate, sources);
       } catch { return result('invalid', 'Invalid extraction response or unauthorized candidate'); }
     }
+    // 模型调用和候选校验均可能跨越授权失效点，交付前重新核对当前授权。
     if (input.revalidate && !await revalidate()) return result('invalid', 'Source authorization changed before memory commit');
     ensureLive();
     if (candidates) plan = store.stageExtraction(request.scope, request.id, requestHash, candidates, controller.signal);
     if (!plan?.length) return result('empty');
     for (const [index, draft] of plan.entries()) {
       ensureLive();
+      // 按请求标识与候选位置确定操作 ID，部分交付后可用同一计划重试。
       const operation = 'extraction:' + digestOf(JSON.stringify([request.id, index]));
       const receipt = store.deliverExtraction({
         operation, requestId: request.id, actor: 'memory-extractor', scope: request.scope,

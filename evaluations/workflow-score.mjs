@@ -91,6 +91,7 @@ function assessApprovals(expected, turn, terminalAt) {
     });
 }
 
+// 模型可见回执、持久化回执、事件和最终正文由不同渠道采集。即使答对也必须通过各自的核验。
 function assessTurn(expected, turn, state, previous) {
   if (!turn) return { answer: false, tools: false, approval: false, runtime: false };
   const starts = turn.events.filter(event => event.type === 'tool_start');

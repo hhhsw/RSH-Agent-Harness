@@ -17,6 +17,7 @@ export function parseEndpoint(input: string, allowLoopback: boolean): URL {
   return url;
 }
 
+// 所有协议请求限定为配置中的同一地址，并用宿主提供的凭据覆盖 SDK 请求头。
 export function endpointFetch(endpoint: URL, allowLoopback: boolean, token?: string) {
   return async (input: URL | string, init?: RequestInit): Promise<Response> => {
     if (new URL(input).href !== endpoint.href) throw new Error('MCP request attempted an unconfigured endpoint');
@@ -36,6 +37,7 @@ export function endpointFetch(endpoint: URL, allowLoopback: boolean, token?: str
     const literalLoopback = hostname === '127.0.0.1' || hostname === '::1';
     const addresses = isIP(hostname) ? [hostname] : await withSignal(() => systemResolve(hostname, signal), signal);
     if (!addresses.length) throw new Error('MCP endpoint did not resolve');
+    // 先检查所有解析结果，再把本次连接固定到已检查的地址，避免连接阶段再次解析域名。
     const families = addresses.map(address => allowLoopback && literalLoopback
       ? isIP(address) as 4 | 6 : publicAddressFamily(address));
     const address = addresses[0];
@@ -66,6 +68,7 @@ export function endpointFetch(endpoint: URL, allowLoopback: boolean, token?: str
           resolve(new Response(null, { status, headers: responseHeaders }));
           return;
         }
+        // 协议响应可能以流返回。按实际收到的字节限制体积，并在迭代结束时关闭底层流。
         let bytes = 0;
         const limited = Readable.from((async function* () {
           try {

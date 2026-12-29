@@ -93,6 +93,7 @@ const revision = [
   ['review-retired', 'host tries to review a finding after its sole source is retired', 'completed', [disposition('pending', 'finding-requires-review')], disposition('rejected', 'retired-source-version'), 'active', [published()]],
 ];
 
+// 五组刺激分别作用于真实的用户、项目和会话范围。表中预期由评分器消费，运行器只根据场景选择刺激。
 const cases = [];
 for (const scope of scopes) {
   const add = (group, name, input, expected, spec = {}) => cases.push({

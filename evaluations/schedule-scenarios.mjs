@@ -36,6 +36,7 @@ async function fileText(path) {
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
+// 本地和 MCP 读取都需验证回执内容。两种传输方式使用相同的报告作对照。
 function reportText(receipt, transport) {
   if (!receipt) throw new Error('The Agent did not return a report receipt');
   if (!receipt.ok) throw Object.assign(new Error(receipt.error.message), { code: receipt.error.code });
@@ -146,7 +147,7 @@ export async function executeScheduleScenario(scenario) {
         const receipt = (await session.readHistory()).flatMap(entry => entry.message.content)
           .find(block => block.type === 'tool-result' && block.callId === callId);
         toolCode = receipt?.error?.code;
-        // The host admits only the selected tool result and selects the snapshot path itself.
+        // 宿主只接纳选定工具的结果，并自行选择快照路径。
         const snapshot = reportText(receipt, transport);
         await writeFile(join(workspace, reportPath), snapshot, { flag: 'wx', signal });
         research = await verifyComparison(base, workspace, session, outcome.turnId, signal, async request => {

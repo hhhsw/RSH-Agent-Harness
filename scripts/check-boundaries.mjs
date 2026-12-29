@@ -1,4 +1,4 @@
-// Check local import edges (including relative imports) before compiling.
+// 编译前检查工作区包的依赖声明与源码导入边界。
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -27,6 +27,7 @@ for (const [name, { dir, manifest }] of packages) {
   if (!fs.existsSync(src)) continue;
   for (const file of fs.readdirSync(src, { recursive: true }).filter(f => !f.startsWith('generated/') && /\.(tsx?|mjs)$/.test(f))) {
     const filename = path.join(src, file);
+    // 从源码提取导入，核对包内层级和包间声明。随后对清单依赖图检查环路。
     const imports = ts.preProcessFile(fs.readFileSync(filename, 'utf8')).importedFiles;
     for (const { fileName: spec } of imports) {
       if (spec.startsWith('@ah/')) {

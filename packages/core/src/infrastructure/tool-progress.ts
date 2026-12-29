@@ -19,6 +19,7 @@ export function observationIdentity(call: ToolCall, args: unknown, result: ToolR
 const REMIND_AFTER = 3;
 const STOP_AFTER_UNCHANGED_BATCHES = 4;
 
+// 跨批次记录可比较只读观测的重复结果，异类操作可能改变证据，因此打断连续计数。
 export class ToolProgress {
   readonly #reads = new Map<string, { digest: string; count: number }>();
   readonly #observe: ObserveTool;

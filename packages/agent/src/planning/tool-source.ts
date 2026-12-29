@@ -10,6 +10,7 @@ const STATUS_DESCRIPTION = 'Use ' + stepStatuses.join(', ')
   + '. The aliases in_progress and completed are accepted and stored as running and done.';
 const statusAliases = new Map([['completed', 'done'], ['in_progress', 'running']]);
 
+// 模型只经由计划工具读取和提交当前回合的计划变更，版本与验收约束由规划器校验。
 export function planningToolSource(read: (turnId: string) => TaskPlan | undefined, write: WritePlan): ToolSource {
   const string = { type: 'string' };
   const stringList = { type: 'array', items: string };

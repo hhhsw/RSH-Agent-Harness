@@ -3,7 +3,7 @@ import { WorkspaceError } from './errors';
 export const permissionModes = Object.freeze(['manual', 'acceptEdits', 'plan', 'auto'] as const);
 export type PermissionMode = typeof permissionModes[number];
 
-/** Runtime-only mode state. A transition invalidates previously issued approvals. */
+/** 权限模式只存在于运行时。切换模式会撤销旧许可。 */
 export class PermissionModeState {
   #mode: PermissionMode;
   #revision = new AbortController();
@@ -41,6 +41,7 @@ export class PermissionModeState {
       throw new WorkspaceError('PERMISSION_MODE_BUSY', 'Wait for the active operation to finish.');
     }
     this.#transitioning = true;
+    // 先发布新模式及信号，再通知旧信号和监听器。切换期间拒绝重入。
     const previous = this.#revision;
     this.#mode = permissionModes[(permissionModes.indexOf(this.#mode) + 1) % permissionModes.length]!;
     this.#revision = new AbortController();

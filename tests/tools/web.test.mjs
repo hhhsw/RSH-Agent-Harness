@@ -84,6 +84,7 @@ test('configured network origins reject unsupported URLs, private answers and mi
   assert.equal(requests, 0);
 });
 
+// 重定向目的地另走来源和 DNS 校验，并把确切的 GET 与它自己的批准绑定。
 test('every redirect requires a fresh origin and DNS check before an exact approved GET', async t => {
   const approvals = [];
   const requests = [];
@@ -210,6 +211,7 @@ test('web responses are bounded, and cancellation or a deadline closes pending o
   }
 });
 
+// 假传输在取消结算后才返回；验证这次迟到的返回仍释放响应体。
 test('a transport that responds after cancellation or timeout releases its late response', async t => {
   for (const reason of ['timeout', 'cancelled']) {
     await t.test(reason, async child => {

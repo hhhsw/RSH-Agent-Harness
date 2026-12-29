@@ -41,12 +41,12 @@ test('a change writes a journaled receipt and projects the document to its markd
   const file = path.join(dir, `${memoryScopeKey(provider.id, userRef)}.md`);
   assert.match(await fs.readFile(file, 'utf8'), /Use short answers\./);
 
-  // A replayed operation is idempotent: same receipt, no second version.
+  // 重放需要返回同一回执，验证版本号能排除重复提交。
   const replay = await memory.change(transact, 'op-1', 'user:1', { expectedVersion: 1, key: 'style', text: 'changed' });
   assert.equal(replay.version, 1);
   assert.equal((await memory.read()).entries[0].text, 'Use short answers.');
 
-  // Omitting text deletes the entry.
+  // 省略正文表示删除，与把正文存为空字符串的用途不同。
   await memory.change(transact, 'op-2', 'user:2', { expectedVersion: 1, key: 'style' });
   assert.deepEqual((await memory.read()).entries, []);
   assert.equal(await memory.receipt('op-1') !== null, true);
@@ -75,7 +75,7 @@ test('a stale expectedVersion or an unknown key is a conflict, and capacity is b
     memory.change(transact, 'op-5', 'user:1', { expectedVersion: 1, key: 'a', text: 'x'.repeat(9000) }),
     error => error instanceof MemoryCapacityError,
   );
-  // The rejected writes left the document at version 1.
+  // 失败路径后再读持久版本，确保拒绝未推进修订号。
   assert.equal((await memory.read()).version, 1);
 });
 
@@ -108,7 +108,7 @@ test('the memory tools read first, then write with the observed version', async 
     hooks: { afterWrite: receipt => writes.push(receipt) },
   });
   const byName = new Map(tools.map(tool => [tool.name, tool]));
-  // Writing before any read is refused by the tool itself.
+  // 未先读到文档版本时，写入在工具入口直接拒绝。
   await assert.rejects(
     byName.get('memory_write').execute({ expectedVersion: 0, key: 'preference', text: 'x' }),
     /read memory before writing/,
@@ -120,11 +120,11 @@ test('the memory tools read first, then write with the observed version', async 
   assert.equal(written.version, 1);
   assert.equal(written.committed, true);
   assert.equal(writes.length, 1);
-  // A replay of the same operation is idempotent even with a stale version.
+  // 同一操作的旧版本用于重放已存回执，不能引起新提交。
   const replay = await byName.get('memory_write').execute({ expectedVersion: 0, key: 'preference', text: 'stale' });
   assert.equal(replay.version, 1);
 
-  // A new operation (another run) starts unread and refuses a stale version as a conflict.
+  // 读取记录按运行隔离。新一轮须先读取当前版本才能提交。
   const later = new Map(memoryTools({
     memory,
     transact,
@@ -140,7 +140,7 @@ test('the memory tools read first, then write with the observed version', async 
   assert.equal(second.entries[0].text, 'Prefer bullet points.');
   const updated = await later.get('memory_write').execute({ expectedVersion: 1, key: 'preference', text: 'Prefer tables.' });
   assert.equal(updated.version, 2);
-  // Another run with a version it never read is refused at commit time.
+  // 第三轮读取当前版本后，第二轮的重放仍应复用旧回执，不能改写已提交的正文。
   const third = new Map(memoryTools({
     memory,
     transact,

@@ -39,6 +39,7 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === 'object' && value !== null && typeof (value as { then?: unknown }).then === 'function';
 }
 
+// 按实例分发事件。同步抛错和异步拒绝都交给诊断通道，后续监听器仍可收到通知。
 export class AgentEventBus {
   #listeners = new Map<string, Set<EventListener>>();
   #report: (event: string, error: unknown) => void;
@@ -98,6 +99,7 @@ function wrapFiber(fiber: CordisFiber, events: AgentEventBus): CordisFiber {
   };
 }
 
+// 包装传入插件的上下文，使其后续创建的组件和隔离作用域继续使用同一个事件总线。
 export function createPluginContext(raw: PluginContext, events: AgentEventBus): PluginContext {
   return {
     use: (component, config) => wrapFiber(raw.use(wrapComponent(component, events), config), events),

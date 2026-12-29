@@ -1,6 +1,6 @@
 import type { MemoryOperationRow, MemoryReceiptStore } from './provider';
 
-/** Journal-only store for the embedded runtime; nothing survives a restart. */
+/** 嵌入式运行时使用的内存回执，进程重启后会丢失。 */
 export class InMemoryMemoryReceiptStore implements MemoryReceiptStore {
   readonly #rows = new Map<string, MemoryOperationRow[]>();
   #erasures = new Map<string, Set<string>>();
@@ -46,7 +46,7 @@ export class InMemoryMemoryReceiptStore implements MemoryReceiptStore {
   }
 
   async commit(_tx: unknown, scope: string, operation: string, body: string, ownsLease: unknown): Promise<number> {
-    // The embedded store relies on the caller's in-memory lease check.
+    // 嵌入式存储在调用者报告租约已失效时拒绝提交。
     if (ownsLease === false) return 0;
     const rows = [...this.rows(scope)];
     const index = rows.findIndex(row => row.scope === scope && row.operation === operation && !row.committed);

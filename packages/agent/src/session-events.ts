@@ -7,6 +7,7 @@ const REPLAY_LIMIT = 256;
 type Listener = (event: AgentEvent) => unknown;
 type Subscription = { pending: AgentEvent[]; draining: boolean };
 
+// 为每个会话实例保留有限事件窗口。订阅先重放序号大于游标的事件，再按同一顺序接收实时事件。
 export class SessionEvents {
   #streamId = randomUUID();
   #seq = 0;
@@ -47,6 +48,7 @@ export class SessionEvents {
 
   clear(): void { this.#subscriptions.clear(); }
 
+  // 监听器可以同步触发新的通知；逐订阅排队确保新通知排在已存在的记录后面。
   #drain(listener: Listener, subscription: Subscription): void {
     if (subscription.draining) return;
     subscription.draining = true;

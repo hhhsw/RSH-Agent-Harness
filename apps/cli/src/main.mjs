@@ -72,6 +72,7 @@ function parse(argv) {
 
 async function execute(host, { command, operand, turnCommand, values }, signal) {
   if (turnCommand) {
+    // 一次命令行显式批准最多放行一次交互请求，后续请求仍拒绝。
     let permitted = false;
     return host.run(command, {
       sessionId: values.session,
@@ -136,7 +137,7 @@ function format(command, value) {
 }
 
 function terminalText(text) {
-  // Raw report and model text may include terminal escape sequences.
+  // 报告和模型原文可能含有终端控制序列，展示时将其转为可读的转义文本。
   return text.replace(/\p{Cc}/gu, char =>
     char === '\n' || char === '\t' ? char : '\\x' + char.codePointAt(0).toString(16).padStart(2, '0'));
 }
@@ -168,6 +169,7 @@ async function main() {
     console.error(terminalText(message));
     process.exitCode = error instanceof UsageError ? 2 : 1;
   } finally {
+    // 中断信号先撤销当前命令，退出前等待宿主关闭以释放案例目录租约。
     try { await host?.close(); }
     finally {
       process.off('SIGINT', sigint);

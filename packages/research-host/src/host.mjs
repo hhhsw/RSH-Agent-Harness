@@ -21,6 +21,7 @@ const commands = Object.freeze({
 });
 export const researchCommands = Object.freeze(Object.keys(commands));
 
+// 对外轨迹只记录显式挑选的事件字段，供状态和命令验收复用。
 function publicEvent(event) {
   const { streamId, seq, timestamp, type, turnId, callId } = event;
   const detail = event.payload;
@@ -61,6 +62,7 @@ function reportById(id) {
   return report;
 }
 
+// 回合结束只是验收前提。分别用当前比较结果、已提交记忆回执或实际投影判断命令结果。
 function commandStatus(command, turn, events, snapshot) {
   if (turn.status === 'cancelled') return 'cancelled';
   if (events.some(event => event.type === 'interaction_resolved' && event.payload.outcome === 'denied' ||
@@ -79,7 +81,7 @@ function commandStatus(command, turn, events, snapshot) {
     ? 'completed' : 'incomplete';
 }
 
-/** Own one local case. Each turn has an independent tool allowlist and approval callback. */
+/** 管理一个本地案例。每个回合使用独立的工具白名单和审批回调。 */
 export async function openResearchHost({ dataDirectory, mode = 'demo', env = process.env } = {}) {
   const models = researchModels(mode, env);
   const { base, workspace } = await prepareDirectories(dataDirectory);
@@ -111,6 +113,7 @@ export async function openResearchHost({ dataDirectory, mode = 'demo', env = pro
     throw error;
   }
 
+  // 在持有目录租约时，进程内也只允许一个案例操作。关闭信号会传给当前操作。
   function operate(action, signal = shutdown.signal) {
     if (closed) throw new ResearchHostError('HOST_CLOSED', '本地科研宿主已关闭。');
     if (active) throw new ResearchHostError('HOST_BUSY', '请等待当前操作结束。');
@@ -207,6 +210,7 @@ export async function openResearchHost({ dataDirectory, mode = 'demo', env = pro
           });
           const turn = await agent.prompt(prompts[command]);
           if (persistenceError) throw persistenceError;
+          // 取消回合也要读取最终落盘状态，因此用独立信号读取这次快照。
           const observed = await snapshot(meta, turn.status === 'cancelled' ? new AbortController().signal : stopped);
           const events = frames.filter(event => event.turnId === turn.turnId);
           return {
@@ -223,6 +227,7 @@ export async function openResearchHost({ dataDirectory, mode = 'demo', env = pro
       if (demoRevision && id !== 'b') throw new ResearchHostError('INVALID_REPORT', '示例修订仅适用于报告 b。');
       const expected = sha256 === undefined ? (await loadReport(workspace, report)).sha256 : sha256;
       const saved = await saveReport(workspace, report, demoRevision ? await revisedReport() : text, expected);
+      // 替换已经提交。刷新中断时在回执中标记待同步，保留已保存的版本。
       try { await research.refresh(signal); } catch { return { ...saved, evidenceRefresh: 'pending' }; }
       return { ...saved, evidenceRefresh: 'completed' };
     }),

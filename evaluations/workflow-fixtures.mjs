@@ -76,6 +76,7 @@ const findings = {
 const reportContents = '# Sensor drift audit\n\nFinding: The warm chamber drifted by 2 units.\n\n' +
   'Limit: One chamber and one sensor were observed.\n\nSource: summary.json#L1\n';
 
+// 每条用例独立登记请求、初始材料和验收证据。预期工具回执和文件状态不会作为模型输入。
 export const workflowCases = [
   trial('WF-01', 'literature', 'Find the exact local identifier despite a prefix collision', {
     [a]: lake, [b]: following,

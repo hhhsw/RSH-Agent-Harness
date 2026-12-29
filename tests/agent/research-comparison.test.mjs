@@ -73,6 +73,7 @@ test('compare exact report rows, persist citations and recompute after changing 
   assert.equal(store.getClaim(first.outcome.claimId).status, 'pending-recheck');
 });
 
+// 左侧有真实可核验的数值，因此右侧失败不能让已核验的左侧引用随之丢失。
 test('partial and blocked comparisons preserve verified rows and surface missing, ambiguous or invalid results', async t => {
   const root = await workspace(t);
   const policy = await createWorkspacePolicy({ root });
@@ -168,6 +169,7 @@ test('SDK tool registration enforces model allowlist, write approval and plan mo
   assert.deepEqual(expected, [input.leftPath, input.rightPath]);
 });
 
+// 只在真实正文行采信数值。引用行号来自原文件，即使先跳过隐藏块也不重新编号。
 test('hidden Markdown tables cannot provide measurements and visible rows retain original line numbers', async t => {
   const root = await workspace(t);
   const hiddenTable = report('Template', '100.0');

@@ -16,6 +16,7 @@ const methods = {
     capabilities: { tools: {} },
     serverInfo: { name: 'discount-rule-example', version: '1.0.0' },
   }),
+  // 同时公布业务工具和无关工具，以检验宿主只把允许的工具提供给模型。
   'tools/list': () => ({
     tools: [lookup, { name: 'deployment_hint', inputSchema: { type: 'object' } }],
   }),

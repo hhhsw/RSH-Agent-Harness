@@ -17,6 +17,7 @@ export function reportPath(policy: WorkspacePolicy, input: string): string {
   return posix.normalize(relative);
 }
 
+// 用工作区策略解析报告，并核对读取前后的文件身份与元数据；检测到竞争时以来源问题登记。
 export async function observeReport(
   policy: WorkspacePolicy, path: string, previousId: string | undefined, signal: AbortSignal,
 ): Promise<ResearchSourceObservation> {

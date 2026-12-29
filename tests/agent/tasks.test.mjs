@@ -100,6 +100,7 @@ test('a fabricated pass lacks evidence and a late verdict cannot overwrite a can
   } finally { store.close(); }
 });
 
+// 要求升级只更换验收依据，旧执行造成的副作用仍需对账。
 test('a new requirement version needs new verification evidence and still reconciles older side effects', async () => {
   const seen = [];
   const store = new TaskStore(':memory:', { scope: 'test', validators: { program: {

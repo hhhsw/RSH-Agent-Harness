@@ -28,6 +28,7 @@ test('structured HTTP overflow is diagnostic and generic bad requests remain gen
   }
 });
 
+// 长度截断是模型的正常终止原因之一，只有显式溢出错误才允许上层进入上下文恢复。
 test('stream transport distinguishes an explicit context error frame from length completion', async () => {
   const stream = frames => new Response(frames.map(frame => `data: ${JSON.stringify(frame)}\n\n`).join(''),
     { headers: { 'Content-Type': 'text/event-stream' } });

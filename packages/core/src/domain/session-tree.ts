@@ -39,6 +39,7 @@ function updateOpenToolCalls(unresolved: Set<string>, node: StoredMessage) {
   }
 }
 
+// 从分支链选择最近的稳定节点。仍有工具调用待结算的节点不能作为稳定恢复点。
 export function stableConversationNode(messages: readonly StoredMessage[]): string | null {
   const unresolved = new Set<string>();
   let stable: string | null = null;
@@ -49,6 +50,7 @@ export function stableConversationNode(messages: readonly StoredMessage[]): stri
   return stable;
 }
 
+// 沿树传播未结算的调用集合，每条分支单独继承，兄弟分支的结果互不抵销。
 export function nodesWithOpenToolCalls(messages: readonly StoredMessage[]): Set<string> {
   const children = new Map<string | null, StoredMessage[]>();
   for (const node of messages) {

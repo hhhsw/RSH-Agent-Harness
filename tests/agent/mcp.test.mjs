@@ -97,6 +97,7 @@ const fixtureServer = {
   tools: ['lookup', 'replacement'], timeoutMs: 1500,
 };
 
+// 在后续回合观察动态注册表，防止外部发现结果被同名扩展挤掉或使有效服务整体不可用。
 test('reserved extension tool names cannot disrupt MCP discoveries at the next turn boundary', { timeout: 6_000 }, async t => {
   const workspace = process.cwd();
   const oldName = 'mcp__p5-fixture__lookup';

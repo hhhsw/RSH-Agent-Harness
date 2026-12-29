@@ -1,3 +1,4 @@
+// SDK 公共入口同时提供会话 API 与宿主装配科研、任务、计划所需的契约。
 export type { AgentEvent, AgentEventCursor, AgentSession, AgentSnapshot, PendingAgentInteraction } from './agent-session';
 export type { QueuedInput } from './input-queue';
 export type { MemoryExtractionContext, MemoryExtractionOrigin, MemoryExtractionSourceGrant } from './memory-extraction';

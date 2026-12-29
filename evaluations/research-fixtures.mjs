@@ -96,6 +96,7 @@ const variants = [
     right: settings('70', { Metric: 'F1' }), leftIssue: 'metric-missing', rightIssue: 'metric-missing' },
 ];
 
+// 表格排版决定材料和引用行号，场景参数决定预期条件和数值。评分预期不调用被测解析器。
 function createStep(layout, variant) {
   const paths = ['a', 'b'].map(side => layout.path + '/' + side + '.' + (layout.extension ?? 'md'));
   const values = [variant.left ?? settings('80.10'), variant.right ?? settings('85.30')];
@@ -176,6 +177,7 @@ const controls = [
 
 export const cases = [...comparisons, ...revisions, ...controls];
 
+// 单独保留 HTML 原样块回归，以免补充解析反例改变比较矩阵的分母。
 export const htmlBlockRegressions = [
   { id: 'aside', description: 'HTML aside 块中的干扰表', path: 'sidebars',
     beforeRight: ['<aside class="example">', '$decoy', '</aside>'] },
