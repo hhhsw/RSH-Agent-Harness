@@ -1,8 +1,112 @@
 # RSH · Research Agent Harness
 
-RSH 是用于构建科研 Agent 的 TypeScript SDK，提供任务编排、工具调用、上下文管理和证据核验。长期记忆系统 System B 负责候选审核、版本追踪与失效处理。配套 CLI 用于本地运行和验证科研工作流。
+RSH 是面向科研任务的 TypeScript Agent SDK。它将模型行动、工具回执、证据版本和任务验收关联起来，并在来源变化后重新判断哪些结论可以继续使用。
 
-## 安装与构建
+[科研 Agent Harness](#科研-agent-harness) · [长期记忆治理](#长期记忆治理) · [测试与评测](#测试与评测) · [使用指南](#使用指南)
+
+## 科研 Agent Harness
+
+主 Agent 选择行动，宿主控制权限，科研工作流根据原始材料和执行回执验收结果。模型结束回答和科研任务通过验收是两个独立状态。
+
+```mermaid
+flowchart TB
+    CLI["本地 CLI"] --> Host["科研宿主 research-host"]
+    Schedule["Schedule · 到期回调"] -.-> App["自定义 SDK 应用"]
+    Host --> Session["AgentSession · 会话、分支与取消"]
+    App --> Session
+
+    subgraph Runtime["执行循环"]
+        Context["上下文构建 · 分支摘要与预算"] --> Agent["主 Agent · 模型调用与行动选择"]
+        Agent -->|请求工具| Policy["工具注册表 · 工作区权限与审批"]
+        Policy --> Tools["本地工具 / MCP / 科研工具"]
+        Tools -->|结果或错误回执| Context
+    end
+
+    Session --> Context
+    Skills["Skills · 研究方法"] -.-> Context
+    Memory["System B · 有效记忆"] --> Context
+    Tools -->|科研工具调用| Compare
+
+    subgraph Research["科研工作流"]
+        Compare["解析材料 · 比较数值、单位与实验条件"]
+        Compare --> Evidence["证据库 · 来源版本、引用位置与主张"]
+        Evidence --> Verify["验收检查 · 引用、数值与可比性"]
+        Verify --> Tasks["任务库 · 状态、检查结果与操作回执"]
+    end
+
+    Agent -->|模型答复| Result["宿主交付 · 答复、验收状态与证据"]
+    Tasks --> Result
+    Evidence -.->|宿主触发工作流复核后传播失效| Memory
+```
+
+实线表示主要调用或数据流，虚线表示按需触发的路径。Schedule 由宿主驱动，MCP、Skills 和扩展按需启用。
+
+内置报告比较任务有三项必需检查。前两项分别核对 A、B 的原始表格行，第三项核对实验条件与比较结论。材料更新时，工作流按失效的主张 ID 同步标记相关任务和记忆，避免旧排名继续参与回答。
+
+[架构详解](docs/architecture.md) · [模块与源码地图](docs/README.md) · [科研工作流实现](packages/agent/src/tasks/research-workflow.ts)
+
+## 长期记忆治理
+
+主 Agent 决定何时保留或修正知识，只读子 Agent 提取带来源的候选。System B 负责裁决、持久化和检索，子 Agent 没有直接写入权限。
+
+```mermaid
+flowchart TB
+    Main["主 Agent · 指定提取目的与来源"] --> Host["宿主 · 授权并限定材料范围"]
+    Host --> Extract["只读子 Agent · 提取候选与来源 ID"]
+    Extract --> Bind["宿主 · 校验请求、作用域与来源版本"]
+
+    subgraph Governance["System B · 候选治理"]
+        Rules["内容过滤与脱敏 · 去重 · 冲突检测"]
+        Rules --> Decision{"候选裁决"}
+        Decision -->|允许| Commit["提交新条目或修订版本"]
+        Decision -->|冲突或需核实| Pending["待审 · 暂不参与召回"]
+        Pending -->|审核通过并复核版本| Commit
+        Decision -->|拒绝或重复| Skip["不新增条目 · 返回原因或已有 ID"]
+        Pending -->|审核拒绝| Skip
+    end
+
+    Bind --> Rules
+    Commit --> Store["Markdown 正文 · SQLite 清单与检索索引"]
+    Commit --> Audit["审计日志与操作回执"]
+    Skip --> Audit
+    Pending --> Audit
+    Change["科研来源版本变化"] --> Invalidate["关联记忆失效 · 保留历史"]
+    Invalidate --> Store
+    Store --> Filter["按用户、项目、会话过滤有效条目"]
+    Filter --> Project["按查询相关性与上下文预算选择记忆"]
+    Project --> Next["下一轮 Agent 上下文"]
+```
+
+写入成功只确认条目已保存。假设仍保留原置信类别，失效结论退出后续上下文。用户可以沿操作回执追溯每次处理的来源和原因。
+
+[治理与恢复设计](docs/memory.md) · [提取实现](packages/memory/src/system-b/extraction.ts) · [治理存储实现](packages/memory/src/system-b/store.ts)
+
+## 测试与评测
+
+工程测试检查模块契约，场景评测核对答案、证据和实际状态，真实模型对照观察记忆策略对回答的影响。各项分母不同，部分样本重叠，不合并为总分。
+
+| 范围 | 指标 | 判定依据 | 实测结果 |
+|---|---|---|---:|
+| [工程测试](https://github.com/hhhsw/RSH-Agent-Harness/actions/runs/52340538298) | 自动化回归 | 单元、集成与端到端测试通过数 | 486/486 |
+| [科研任务](evaluations/research-cases.md) | 常规场景联合成功 | 答案、引用、任务状态与工具行为均符合预期 | 252/252 |
+| [评分器](evaluations/research-results.json) | 预设错误识别 | 识别伪造答案和虚假完成 | 2/2 |
+| [跨任务工作流](evaluations/workflow-cases.md) | 合成任务通过 | 文献、引用、统计、复现与交付等场景达标 | 24/24 |
+| [调度与 MCP](evaluations/schedule-results.json) | 执行与异常处理 | 到期、审批、取消、断连及副作用符合预期 | 8/8 |
+| [记忆治理](evaluations/govern-cases.md) | 端到端场景通过 | 候选处置、写入、重开、隔离与召回符合预期 | **162/165** |
+| 记忆治理 | 失效拦截 | 应失效的旧结论未再进入上下文 | 18/18 |
+| 记忆治理 | 有效内容保留 | 应继续可用的内容仍能召回 | **21/24** |
+| 记忆治理 | 整条场景耗时 | 本机顺序执行 165 例，含重开与审计，不含远端推理 | P50 573 ms · P95 2,617 ms |
+| [SDK 配对对照](evaluations/paired-sample.json) | 同预算任务通过 | 最小工具循环与 SDK 使用相同模型、材料和工具 | 均为 8/8 |
+| [真实模型对照](evaluations/pilot-v2-sample.json) | 旧结论进入初答输入 | 普通 Markdown 记忆与 System B 分别统计 | 3/3 与 0/3 |
+| 真实模型对照 | 核验后答对 | 无记忆、普通 Markdown、System B 三组分别统计 | 均为 4/4 |
+
+**结果边界**　治理的三例失败均由无关附录变更触发，文件版本变化使有效结论暂时不可用。记忆策略对照只覆盖一个模型的四个场景，观察到旧结论暴露减少，未观察到终答正确率提升。
+
+[测试覆盖](docs/testing/README.md) · [指标定义与分阶段耗时](docs/evaluation/README.md) · [复现实验](evaluations/README.md) · [持续集成](https://github.com/hhhsw/RSH-Agent-Harness/actions/workflows/ci.yml)
+
+## 使用指南
+
+### 安装与构建
 
 推荐 macOS 或 Linux，使用 Node.js 24.12.0 和 pnpm 10.30.3。
 
@@ -13,7 +117,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm build
 ```
 
-## 配置模型 API
+### 配置模型 API
 
 选择支持工具调用的 OpenAI Chat Completions 兼容模型。在同一个 Bash 或 Zsh 终端中，将下面的地址和模型 ID 换成服务商提供的值，再按提示输入密钥。输入时密钥不会显示。
 
@@ -26,7 +130,7 @@ printf 'API Key: ' && read -rs AH_LLM_API_KEY && export AH_LLM_API_KEY && printf
 - 如果请求地址是 `https://api.example.com/v1/chat/completions`，只填写到 `/v1`。CLI 会自动追加 `/chat/completions`。
 - CLI 从进程环境读取配置，不自动加载 `.env`。每次调用真实模型都要加 `--model`。模型服务可能收到实验数据和会话内容，请确认材料允许外发。
 
-## 导入论文实验结果
+### 导入论文实验结果
 
 当前 CLI 核对两组实验的准确率及可比条件，不直接解析 PDF。请将论文中的两组结果分别整理为 `a.md` 和 `b.md`，使用 UTF-8 编码，每份不超过 48 KiB。
 
@@ -48,7 +152,7 @@ corepack pnpm rsh replace a --from "$HOME/papers/a.md" --data-dir "$study"
 corepack pnpm rsh replace b --from "$HOME/papers/b.md" --data-dir "$study"
 ```
 
-## 比较与复核
+### 比较与复核
 
 ```sh
 corepack pnpm rsh compare --model --approve --data-dir "$study"
@@ -73,15 +177,7 @@ corepack pnpm rsh retrieve --model --data-dir "$study"
 
 无需 API 的本地验证可使用内置 Markdown 报告运行 `corepack pnpm rsh compare --data-dir "$(mktemp -d)" --approve`。
 
-## 测试与评测
-
-运行 `corepack pnpm check` 执行静态检查、构建和回归测试。科研任务与记忆治理的评测可按[复现指南](evaluations/README.md)单独运行。
-
-## 文档
-
-- [源码导读](docs/README.md) · [系统架构](docs/architecture.md) · [长期记忆治理](docs/memory.md)
-- [SDK 示例](examples/minimal-agent/src/index.ts) · [开发指南](docs/development-process.md)
-- [测试清单](docs/testing/README.md) · [评价方法与结果](docs/evaluation/README.md) · [持续集成](https://github.com/hhhsw/RSH-Agent-Harness/actions/workflows/ci.yml)
+运行 `corepack pnpm check` 执行静态检查、构建和回归测试。开发接入见 [SDK 示例](examples/minimal-agent/src/index.ts)和[开发指南](docs/development-process.md)。
 
 ## 许可证
 
