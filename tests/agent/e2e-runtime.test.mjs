@@ -58,7 +58,7 @@ function recordedTransport(observations) {
 
 test('矩阵编排保持计数、固定首项和显式付费选择', () => {
   const tasks = Array.from({ length: 18 }, (_, index) => ({ id: `T${String(index + 1).padStart(2, '0')}` }));
-  for (const [matrix, count] of [['pilot', 24], ['formal', 216], ['cross', 144], ['ablation', 90]]) {
+  for (const [matrix, count] of [['pilot', 24], ['formal', 216], ['cross', 144], ['ablation', 108]]) {
     const jobs = jobsFor(matrix, tasks);
     assert.equal(jobs.length, count);
     assert.equal(new Set(jobs.map(job => job.id)).size, count);
@@ -185,6 +185,8 @@ test('输出越限冻结预算，累计输入超限、部分用量与未知终�
     { id: 'output', usage: { ...bill, completion_tokens: 4097 }, error: 'PROVIDER_LIMIT_VIOLATION', halted: true },
     { id: 'input', usage: { ...bill, prompt_tokens: 96001 }, error: 'INPUT_LIMIT_EXCEEDED' },
     { id: 'partial', usage: { prompt_tokens: 120 }, error: 'USAGE_MISSING', partial: true },
+    { id: 'inconsistent-zero', usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 300 }, error: 'INVALID_USAGE', partial: true, input: 0 },
+    { id: 'inconsistent-total', usage: { ...bill, total_tokens: 300 }, error: 'INVALID_USAGE', partial: true },
     { id: 'finish', usage: bill, finish: 'private-reason', error: 'INVALID_RESPONSE' },
   ];
   for (const item of cases) {
@@ -203,7 +205,11 @@ test('输出越限冻结预算，累计输入超限、部分用量与未知终�
     const row = trace.find(entry => entry.type === 'model_response');
     assert.equal(row.error, item.error);
     assert.equal(row.finish, item.finish ? 'other' : 'stop');
-    assert.equal(row.partialUsage?.inputTokens, item.partial ? 120 : undefined);
+    assert.equal(row.partialUsage?.inputTokens, item.partial ? item.input ?? 120 : undefined);
+    if (item.error === 'INVALID_USAGE') {
+      assert.equal(row.estimated, true);
+      assert.equal(budget.snapshot().spent, rates.context * rates.input + limits.output * rates.output);
+    }
     assert.doesNotMatch(JSON.stringify(row), /private/u);
     if (item.halted) {
       assert.equal(budget.snapshot().halted, true);

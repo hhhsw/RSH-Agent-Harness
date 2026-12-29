@@ -53,7 +53,8 @@ export async function memoryBackend(ablation) {
     }
     const store = await import(pathToFileURL(join(root, 'system-b/store.js')).href);
     const extraction = await import(pathToFileURL(join(root, 'system-b/extraction.js')).href);
-    return { ...store, ...extraction, dispose };
+    const fragments = await import(pathToFileURL(join(root, 'system-b/fragments.js')).href);
+    return { ...store, ...extraction, ...fragments, dispose };
   } catch (error) {
     await dispose();
     throw error;

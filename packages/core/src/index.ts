@@ -106,6 +106,7 @@ export type {
 
 export {
   buildContext,
+  completeContextBuilder,
   messageLength,
   messagesLength,
   recentContextBuilder,

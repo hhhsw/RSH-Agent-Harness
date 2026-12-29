@@ -1,11 +1,12 @@
 import { lstatSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { digestOf, MemoryConflictError } from '../provider';
-import { bindCandidate, contentKey, governText, redactSystemBText, validCandidate, validCorrection, validId, validateSources } from './governance';
+import { systemBSourceCurrent } from './fragments';
+import { bindCandidate, contentKey, governText, redactSystemBText, validCandidate, validCorrection, validDigest, validId, validateSources } from './governance';
 import { missing, storageDirectory, SystemBRepository } from './repository';
 import type { EntryMatch, StoredEntry } from './repository';
 import type {
-  SystemBAuditRecord, SystemBCandidate, SystemBEntry, SystemBEvidenceInvalidation, SystemBOptions, SystemBPendingReview, SystemBProjection,
+  SystemBAuditRecord, SystemBCandidate, SystemBEntry, SystemBEvidenceInvalidation, SystemBEvidenceRefresh, SystemBFeedback, SystemBOptions, SystemBPendingReview, SystemBProjection,
   SystemBReceipt, SystemBRecord, SystemBReconciliation, SystemBScope, SystemBSourceRef, SystemBTransition,
   SystemBVerificationCheck,
 } from './types';
@@ -14,6 +15,7 @@ type Operation = Pick<SystemBRecord, 'operation' | 'requestId' | 'actor' | 'scop
 type OpenScope = { identity: string; repository?: SystemBRepository; recovery?: SystemBReconciliation };
 type ScopeSelection = { scopes: readonly SystemBScope[] };
 type Draft = { candidate: SystemBCandidate; rejection?: string };
+const hiddenVerification = new Set<SystemBEntry['verification']>(['conflicted', 'refuted', 'needs-review']);
 
 function receiptOf(audit: SystemBAuditRecord): SystemBReceipt {
   const receipt = { ...audit };
@@ -47,13 +49,28 @@ export function resolveSystemBDirectory(directory: string, project?: string): st
   }
 }
 
-function projectionBlock(entry: SystemBEntry): string {
+function projectionBlock(entry: SystemBEntry, references?: boolean): string {
   const confidence = entry.type === 'hypothesis' ? 'hypothesis'
     : entry.confidence === 'fact' && entry.verification !== 'supported' ? 'unverified observation'
       : entry.confidence;
-  const sources = entry.sources.map(source => source.id + '@' + source.version).join(', ');
+  const sources = entry.sources.map(source => {
+    const fragment = source.fragment;
+    return fragment ? fragment.documentId + '@' + fragment.documentVersion + ' ' + JSON.stringify(fragment.locator)
+      : source.id + '@' + source.version;
+  }).join(', ');
   return '- [' + entry.scope + '/' + entry.type + '; ' + confidence + '; ' + entry.verification + '] '
-    + entry.text.replace(/\n/gu, '\n  ') + ' (sources: ' + sources + ')';
+    + entry.text.replace(/\n/gu, '\n  ') + ' (sources: ' + sources + ')'
+    + (entry.conditions?.length ? ' (conditions: ' + JSON.stringify(entry.conditions) + ')' : '')
+    + (references ? ' (memory reference: ' + entry.id + '@' + entry.digest + ')' : '');
+}
+
+function claimKey(text: string, candidate: Pick<SystemBCandidate, 'conditions' | 'upstream'>, sources: SystemBSourceRef[]): string {
+  const key = contentKey(text);
+  const fragments = sources.flatMap(source => source.fragment ? [[source.id, source.fragment.digest]] : []);
+  if (!fragments.length && !candidate.conditions?.length && !candidate.upstream?.length) return key;
+  return digestOf(JSON.stringify([key, [...candidate.conditions ?? []].sort(),
+    (candidate.upstream ?? []).map(ref => [ref.id, ref.digest]).sort(), fragments.sort(),
+    sources.filter(source => !source.fragment).map(source => [source.id, source.version]).sort()]));
 }
 
 function estimatedTokens(text: string): number {
@@ -180,7 +197,7 @@ export class SystemBStore {
     const candidate = input.candidate;
     const fingerprint = digestOf(JSON.stringify([
       'record', input.requestId, input.actor, candidate, [...byId.values()].map(source => [source.id, source.version,
-        source.session, source.branch, source.task, source.tool, digestOf(source.text)]),
+        source.session, source.branch, source.task, source.tool, digestOf(source.text), ...(source.fragment ? [source.fragment] : [])]),
       prepared?.rejection,
     ]));
     return this.#write(input, fingerprint, (repository, base) => {
@@ -189,13 +206,17 @@ export class SystemBStore {
       try { sources = bindCandidate(candidate, byId); }
       catch { return { ...base, reason: 'unauthorized-source' }; }
       const governed = governText(candidate);
-      const audit = { ...base, sources };
+      const audit = { ...base, sources, ...(candidate.upstream?.length && { upstream: [...candidate.upstream] }) };
       const rejection = governed.rejection ?? prepared?.rejection;
       if (rejection) return { ...audit, reason: rejection };
-      if (sources.some(source => repository.isSourceRetired(source.id, source.version))) {
+      if (sources.some(source => repository.isReferenceRetired(source))) {
         return { ...audit, reason: 'retired-source-version' };
       }
-      const key = contentKey(governed.text);
+      if (!repository.validDependencies(candidate.upstream, candidate.corrects?.id)) {
+        return { ...audit, reason: 'invalid-upstream-dependency' };
+      }
+      const governedCandidate = { ...candidate, conditions: governed.conditions };
+      const key = claimKey(governed.text, governedCandidate, sources);
       const previous = candidate.corrects && repository.metadata(candidate.corrects.id);
       if (candidate.corrects && (!previous || previous.digest !== candidate.corrects.digest
         || previous.state === 'deleted' || previous.state === 'superseded' || previous.type !== candidate.type)) {
@@ -216,30 +237,65 @@ export class SystemBStore {
         return {
           ...audit, decision: 'pending', reason: competing ? 'conflicting-evidence' : 'finding-requires-review',
           pending: { text: governed.text, tags: governed.tags, type: candidate.type, confidence: candidate.confidence,
-            evidenceIds: candidate.evidenceIds, corrects: candidate.corrects },
+            evidenceIds: candidate.evidenceIds, corrects: candidate.corrects,
+            conditions: governed.conditions, upstream: candidate.upstream },
         };
       }
-      return this.#publishCandidate(repository, audit, candidate, governed.text, governed.tags, previous);
+      return this.#publishCandidate(repository, audit, governedCandidate, governed.text, governed.tags, previous);
     });
   }
 
-  #publishCandidate(repository: SystemBRepository, audit: SystemBReceipt, candidate: Pick<SystemBCandidate, 'type' | 'confidence' | 'evidenceIds'>,
+  #publishCandidate(repository: SystemBRepository, audit: SystemBReceipt,
+    candidate: Pick<SystemBCandidate, 'type' | 'confidence' | 'evidenceIds' | 'conditions' | 'upstream'>,
     text: string, tags: string[], previous?: StoredEntry, verification: SystemBEntry['verification'] = 'unverified'): SystemBReceipt {
+    let affectedIds: string[] | undefined;
     if (previous) {
       try { repository.read(previous); }
       catch { return { ...audit, reason: 'correction-requires-reconciliation' }; }
       const archive = { ...previous, state: 'superseded' as const, updatedAt: audit.at, nextId: audit.candidateId };
       repository.update(archive);
       repository.index(archive);
+      affectedIds = this.#invalidateDependents(repository, [archive.id], audit.at);
     }
     const entry = repository.put({
       id: audit.candidateId, scope: audit.scope, type: candidate.type, confidence: candidate.confidence,
       verification, state: 'active', tags, sources: audit.sources,
       evidenceIds: [...candidate.evidenceIds ?? []], createdAt: audit.at, updatedAt: audit.at,
-      previousId: previous?.id, accesses: 0, key: contentKey(text),
+      previousId: previous?.id, accesses: 0, key: claimKey(text, candidate, audit.sources),
+      ...(candidate.conditions?.length && { conditions: [...candidate.conditions] }),
+      ...(candidate.upstream?.length && { upstream: [...candidate.upstream] }),
     }, text);
     repository.index(entry, text);
-    return { ...audit, decision: 'committed', reason: previous ? 'correction' : 'accepted', entryId: entry.id, digest: entry.digest };
+    return { ...audit, decision: 'committed', reason: previous ? 'correction' : 'accepted', entryId: entry.id, digest: entry.digest,
+      ...(affectedIds?.length && { affectedIds }) };
+  }
+
+  #invalidateDependents(repository: SystemBRepository, roots: readonly string[], at: number): string[] {
+    if (!roots.length) return [];
+    const downstream = new Map<string, StoredEntry[]>();
+    for (const entry of repository.allMetadata()) {
+      if (entry.state !== 'active') continue;
+      for (const upstream of entry.upstream ?? []) {
+        const siblings = downstream.get(upstream.id) ?? [];
+        siblings.push(entry);
+        downstream.set(upstream.id, siblings);
+      }
+    }
+    const seen = new Set(roots);
+    const affected: string[] = [];
+    const queue = [...roots];
+    for (let index = 0; index < queue.length; index++) {
+      for (const entry of downstream.get(queue[index]) ?? []) {
+        if (seen.has(entry.id)) continue;
+        seen.add(entry.id);
+        queue.push(entry.id);
+        affected.push(entry.id);
+        const revised = { ...entry, state: 'invalidated' as const, verification: 'needs-review' as const, updatedAt: at };
+        repository.update(revised);
+        repository.index(revised);
+      }
+    }
+    return affected;
   }
 
   reviewPending(input: SystemBPendingReview): SystemBReceipt {
@@ -258,7 +314,7 @@ export class SystemBStore {
       }
       const candidate = saved.pending;
       if (input.decision === 'reject') return { ...audit, sources: saved.sources, reason: 'pending-review-rejected' };
-      if (saved.sources.some(source => repository.isSourceRetired(source.id, source.version))) {
+      if (saved.sources.some(source => repository.isReferenceRetired(source))) {
         return { ...base, reason: 'retired-source-version' };
       }
       const evidence = new Map(input.evidence?.map(item => [item.id, item.version]));
@@ -268,6 +324,9 @@ export class SystemBStore {
         return { ...base, reason: 'pending-review-evidence-conflict' };
       }
       const target = input.supersedes ?? candidate.corrects;
+      if (!repository.validDependencies(candidate.upstream, target?.id)) {
+        return { ...base, reason: 'invalid-upstream-dependency' };
+      }
       const previous = target && repository.metadata(target.id);
       const conflict = repository.allMetadata().some(entry => entry.id !== previous?.id && entry.state === 'active'
         && entry.type === candidate.type && entry.evidenceIds.some(id => evidence.has(id)));
@@ -275,10 +334,12 @@ export class SystemBStore {
         || previous.state === 'deleted' || previous.state === 'superseded')) {
         return { ...base, reason: 'pending-review-version-conflict' };
       }
-      const duplicate = repository.duplicate(candidate.type, contentKey(candidate.text));
+      const duplicate = repository.duplicate(candidate.type, claimKey(candidate.text, candidate, saved.sources));
       if (duplicate && duplicate.id !== previous?.id) return { ...base, reason: 'pending-review-duplicate' };
-      const verification = candidate.type !== 'hypothesis' && candidate.confidence === 'fact' ? 'supported' : 'unverified';
-      return this.#publishCandidate(repository, { ...audit, sources: saved.sources }, candidate, candidate.text,
+      const verification = candidate.type !== 'hypothesis' && candidate.confidence === 'fact'
+        && candidate.upstream?.every(ref => repository.metadata(ref.id)?.verification === 'supported') !== false
+        ? 'supported' : 'unverified';
+      return this.#publishCandidate(repository, { ...audit, sources: saved.sources, ...(saved.upstream && { upstream: saved.upstream }) }, candidate, candidate.text,
         [...candidate.tags ?? []], previous, verification);
     });
   }
@@ -295,7 +356,9 @@ export class SystemBStore {
       const entry = { ...previous, state: input.state, verification, updatedAt: base.at } satisfies StoredEntry;
       repository.update(entry);
       repository.index(entry);
-      return { ...base, sources: entry.sources, decision: 'transitioned', reason: entry.state, entryId: entry.id, digest: entry.digest };
+      const affectedIds = this.#invalidateDependents(repository, [entry.id], base.at);
+      return { ...base, sources: entry.sources, decision: 'transitioned', reason: entry.state, entryId: entry.id, digest: entry.digest,
+        ...(affectedIds.length && { affectedIds }) };
     });
   }
 
@@ -305,23 +368,88 @@ export class SystemBStore {
     }
     const fingerprint = digestOf(JSON.stringify(['evidence-invalidated', input.requestId, input.actor, input.evidenceId, input.version]));
     return this.#write(input, fingerprint, (repository, base) => {
-      const sources: SystemBSourceRef[] = [];
-      const affectedIds: string[] = [];
-      // 先登记退役来源，令后续候选同样受限，再使引用该版本的现有活动条目失效。
       repository.retireSource(input.evidenceId, input.version);
-      for (const entry of repository.allMetadata()) {
-        if (entry.state !== 'active') continue;
-        const source = entry.sources.find(source => source.id === input.evidenceId
-          && (input.version === undefined || source.version === input.version));
-        if (!source) continue;
-        const revised = { ...entry, state: 'invalidated' as const, verification: 'needs-review' as const, updatedAt: base.at };
-        repository.update(revised);
-        repository.index(revised);
-        sources.push(source);
-        affectedIds.push(entry.id);
-      }
-      return { ...base, decision: 'transitioned', reason: 'evidence-invalidated', sources, affectedIds };
+      return this.#invalidateEntries(repository, base);
     });
+  }
+
+  refreshEvidence(input: SystemBEvidenceRefresh): SystemBReceipt {
+    const { document, replacement } = input;
+    const granularity = input.granularity ?? 'fragment';
+    if (!document || !validId(document.id) || !validDigest(document.version)
+      || replacement !== undefined && typeof replacement !== 'string' || !['file', 'fragment'].includes(granularity)) {
+      throw new Error('Invalid System B evidence snapshot');
+    }
+    const replacementVersion = replacement === undefined ? undefined : digestOf(replacement);
+    const fingerprint = digestOf(JSON.stringify(['evidence-refresh', input.requestId, input.actor, document.id,
+      document.version, replacementVersion, granularity]));
+    return this.#write(input, fingerprint, (repository, base) => {
+      if (document.version === replacementVersion) return { ...base, decision: 'observed', reason: 'same-document' };
+      const exceptions = new Set<string>();
+      const examined = new Set<string>();
+      let hasEligibleFragment = false;
+      for (const record of repository.audit()) {
+        if (!['committed', 'pending', 'duplicate'].includes(record.decision)) continue;
+        for (const source of record.sources) {
+          const fragment = source.fragment;
+          if (!fragment || fragment.documentId !== document.id || fragment.documentVersion !== document.version) continue;
+          const key = source.id + '@' + source.version;
+          if (examined.has(key)) continue;
+          examined.add(key);
+          if (repository.isReferenceRetired(source)) continue;
+          hasEligibleFragment = true;
+          if (systemBSourceCurrent(source, replacement, granularity === 'file')) exceptions.add(key);
+        }
+      }
+      if (!hasEligibleFragment && repository.isReferenceRetired({ id: document.id, version: document.version })) {
+        return { ...base, decision: 'observed', reason: 'document-already-retired' };
+      }
+      repository.refreshDocument(document.id, document.version, [...exceptions]);
+      const result = this.#invalidateEntries(repository, base);
+      const retainedIds = repository.allMetadata().filter(entry => entry.state === 'active' && entry.sources.some(source =>
+        source.fragment?.documentId === document.id && source.fragment.documentVersion === document.version
+          && exceptions.has(source.id + '@' + source.version))).map(entry => entry.id);
+      return { ...result, retainedIds };
+    });
+  }
+
+  #invalidateEntries(repository: SystemBRepository, base: SystemBReceipt): SystemBReceipt {
+    const sources: SystemBSourceRef[] = [];
+    const affectedIds: string[] = [];
+    for (const entry of repository.allMetadata()) {
+      if (entry.state !== 'active') continue;
+      const source = entry.sources.find(ref => repository.isReferenceRetired(ref));
+      if (!source) continue;
+      const revised = { ...entry, state: 'invalidated' as const, verification: 'needs-review' as const, updatedAt: base.at };
+      repository.update(revised);
+      repository.index(revised);
+      sources.push(source);
+      affectedIds.push(entry.id);
+    }
+    affectedIds.push(...this.#invalidateDependents(repository, affectedIds, base.at));
+    return { ...base, decision: 'transitioned', reason: 'evidence-invalidated', sources, affectedIds };
+  }
+
+  recordFeedback(input: SystemBFeedback): SystemBReceipt {
+    if (!Array.isArray(input.items) || input.items.length > 512 || !input.items.every(item => item && validDigest(item.id)
+      && validDigest(item.digest) && ['projected', 'cited', 'rechecked'].includes(item.activity)
+      && ['observed', 'current', 'stale', 'unverified', 'unknown'].includes(item.outcome))) {
+      throw new Error('Invalid System B feedback');
+    }
+    const items = input.items.map(({ activity, id, digest, outcome }) => ({ activity, id, digest, outcome }));
+    const fingerprint = digestOf(JSON.stringify(['feedback', input.requestId, input.actor, items]));
+    return this.#write(input, fingerprint, (repository, base) => ({
+      ...base, decision: 'observed', reason: 'feedback',
+      feedback: items.map(item => {
+        const meta = repository.metadata(item.id);
+        if (!meta || meta.digest !== item.digest) return { ...item, outcome: 'unknown' };
+        if (item.outcome === 'current' && (meta.state !== 'active' || hiddenVerification.has(meta.verification)
+          || meta.sources.some(source => repository.isReferenceRetired(source)) || !repository.validDependencies(meta.upstream, meta.id))) {
+          return { ...item, outcome: 'stale' };
+        }
+        return item;
+      }),
+    }));
   }
 
   verify(input: SystemBVerificationCheck): SystemBReceipt {
@@ -337,18 +465,21 @@ export class SystemBStore {
       if (!entry || entry.digest !== input.expectedDigest || entry.state !== 'active') {
         return { ...base, reason: 'verification-version-conflict' };
       }
-      if (entry.sources.some(source => repository.isSourceRetired(source.id, source.version))) {
+      if (entry.sources.some(source => repository.isReferenceRetired(source))) {
         return { ...base, reason: 'retired-source-version' };
       }
+      if (!repository.validDependencies(entry.upstream, entry.id)) return { ...base, reason: 'invalid-upstream-dependency' };
       const evidence = new Map(input.evidence.map(item => [item.id, item.version]));
       const sources = entry.sources.filter(source => entry.evidenceIds.includes(source.id) && evidence.get(source.id) === source.version);
       if (sources.length !== input.evidence.length || input.outcome === 'supported'
-        && (sources.length !== entry.evidenceIds.length || entry.type === 'hypothesis' || entry.confidence !== 'fact')) {
+        && (sources.length !== entry.evidenceIds.length || entry.type === 'hypothesis' || entry.confidence !== 'fact'
+          || entry.upstream?.some(ref => repository.metadata(ref.id)?.verification !== 'supported'))) {
         return { ...base, reason: 'verification-evidence-conflict' };
       }
       repository.update({ ...entry, verification: input.outcome, updatedAt: base.at });
+      const affectedIds = input.outcome === 'supported' ? [] : this.#invalidateDependents(repository, [entry.id], base.at);
       return { ...base, decision: 'transitioned', reason: 'verification:' + input.outcome, checkId: input.checkId,
-        sources, entryId: entry.id, digest: entry.digest };
+        sources, entryId: entry.id, digest: entry.digest, ...(affectedIds.length && { affectedIds }) };
     });
   }
 
@@ -370,7 +501,8 @@ export class SystemBStore {
       if (!candidates.every(validCandidate)) throw new Error('Invalid extraction candidates');
       const plan = candidates.map(candidate => {
         const governed = governText(candidate);
-        return { candidate: { ...candidate, text: governed.rejection ? '[withheld]' : governed.text, tags: governed.tags },
+        return { candidate: { ...candidate, text: governed.rejection ? '[withheld]' : governed.text, tags: governed.tags,
+          conditions: governed.conditions },
           rejection: governed.rejection };
       });
       repository.stageExtraction(requestId, fingerprint, JSON.stringify(plan));
@@ -403,7 +535,8 @@ export class SystemBStore {
     const { matches, degraded } = this.#find(input.scopes, input.query.slice(0, 4096));
     const limit = input.limit ?? 20;
     if (!Number.isSafeInteger(limit) || limit < 0) throw new Error('Invalid System B search limit');
-    const entries = matches.sort((a, b) => a.rank - b.rank || b.entry.updatedAt - a.entry.updatedAt
+    const entries = matches.filter(({ entry }) => !hiddenVerification.has(entry.verification))
+      .sort((a, b) => a.rank - b.rank || b.entry.updatedAt - a.entry.updatedAt
       || b.entry.id.localeCompare(a.entry.id)).slice(0, Math.min(limit, 100)).map(match => match.entry);
     for (const entry of entries) {
       try { this.#repository(entry.scope).access(entry.id); entry.accesses++; }
@@ -412,14 +545,16 @@ export class SystemBStore {
     return { entries, degraded: [...new Set(degraded)] };
   }
 
-  project(input: ScopeSelection & { query?: string; budget?: number }): SystemBProjection {
+  project(input: ScopeSelection & { query?: string; budget?: number; references?: boolean }): SystemBProjection {
     const budget = input.budget ?? 4000;
     if (!Number.isSafeInteger(budget) || budget < 0) throw new Error('Invalid System B projection budget');
     const base = this.#find(input.scopes);
     const relevant = input.query ? this.#find(input.scopes, input.query.slice(0, 4096)) : undefined;
     const matchIds = new Set(relevant?.matches.map(match => match.entry.id));
     const now = Date.now();
-    // 投影按新鲜度、访问次数、置信度和查询命中排序，随后逐条应用验证状态与预算限制。
+    // 验证状态先决定参与排序的集合，停用内容不影响活动条目的得分。
+    const rejected = new Set(base.matches.filter(({ entry }) => hiddenVerification.has(entry.verification)));
+    base.matches = base.matches.filter(match => !rejected.has(match));
     const maxAccesses = base.matches.reduce((maximum, match) => Math.max(maximum, match.entry.accesses), 1);
     const score = ({ entry }: EntryMatch): number => {
       const recent = 1 / (1 + Math.max(0, now - entry.updatedAt) / 86_400_000);
@@ -428,17 +563,16 @@ export class SystemBStore {
       return 0.5 * recent + 0.3 * access + 0.2 * confidence + (matchIds.has(entry.id) ? 0.3 : 0);
     };
     const sorted = base.matches.sort((a, b) => score(b) - score(a) || b.entry.updatedAt - a.entry.updatedAt || b.entry.id.localeCompare(a.entry.id));
-    const result: SystemBProjection = { text: '', entries: [], omitted: [], estimatedTokens: 0,
+    const result: SystemBProjection = { text: '', entries: [],
+      omitted: [...rejected].map(({ entry }) => ({ id: entry.id, reason: 'verification-state' })), estimatedTokens: 0,
       degraded: [...new Set([...base.degraded, ...relevant?.degraded ?? []])] };
     const blocks: string[] = [];
     const counts = new Map<string, number>();
     for (const { entry } of sorted) {
       const count = counts.get(entry.type) ?? 0;
-      const block = projectionBlock(entry);
+      const block = projectionBlock(entry, input.references);
       const tokens = estimatedTokens(block + '\n');
-      if (entry.verification === 'conflicted' || entry.verification === 'refuted') {
-        result.omitted.push({ id: entry.id, reason: 'verification-state' });
-      } else if (count >= 20) result.omitted.push({ id: entry.id, reason: 'category-limit' });
+      if (count >= 20) result.omitted.push({ id: entry.id, reason: 'category-limit' });
       else if (result.estimatedTokens + tokens > budget) result.omitted.push({ id: entry.id, reason: 'token-budget' });
       else {
         counts.set(entry.type, count + 1);

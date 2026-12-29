@@ -1,11 +1,13 @@
 import { digestOf } from '../provider';
+import { fragmentIdentity, validLocator } from './fragments';
 import { SYSTEM_B_TYPES } from './types';
 import type { SystemBCandidate, SystemBOptions, SystemBSource, SystemBSourceRef } from './types';
 
 const kinds = new Set<unknown>(SYSTEM_B_TYPES);
 const confidences = new Set<unknown>(['fact', 'inferred', 'experimental']);
 const idPattern = /^[\p{L}\p{N}_.:@/+-]{1,256}$/u;
-const candidateKeys = new Set(['text', 'type', 'confidence', 'sourceIds', 'tags', 'evidenceIds', 'corrects']);
+const candidateKeys = new Set(['text', 'type', 'confidence', 'sourceIds', 'tags', 'evidenceIds', 'corrects', 'conditions', 'upstream']);
+const narrowTypes = new Set(['method', 'convention', 'limitation']);
 
 export function validId(value: unknown): value is string {
   return typeof value === 'string' && idPattern.test(value) && redactSystemBText(value) === value;
@@ -27,13 +29,21 @@ export function validCorrection(value: unknown): value is NonNullable<SystemBCan
   return record(value) && Object.keys(value).length === 2 && validDigest(value.id) && validDigest(value.digest);
 }
 
+export function validUpstream(value: unknown): value is NonNullable<SystemBCandidate['upstream']> {
+  return Array.isArray(value) && value.length <= 16 && value.every(validCorrection)
+    && new Set(value.map(ref => ref.id)).size === value.length;
+}
+
 export function validCandidate(value: unknown): value is SystemBCandidate {
   return record(value) && Object.keys(value).every(key => candidateKeys.has(key))
     && typeof value.text === 'string' && value.text.trim().length > 0 && Buffer.byteLength(value.text) <= 8192
     && !value.text.includes('\0') && kinds.has(value.type) && confidences.has(value.confidence)
     && idList(value.sourceIds) && value.sourceIds.length > 0
     && (value.tags === undefined || idList(value.tags)) && (value.evidenceIds === undefined || idList(value.evidenceIds))
-    && (value.corrects === undefined || validCorrection(value.corrects));
+    && (value.corrects === undefined || validCorrection(value.corrects))
+    && (value.upstream === undefined || validUpstream(value.upstream))
+    && (value.conditions === undefined || Array.isArray(value.conditions) && value.conditions.length <= 8
+      && value.conditions.every(item => typeof item === 'string' && item.trim() && Buffer.byteLength(item) <= 512 && !item.includes('\0')));
 }
 
 export function validateSources(sources: readonly SystemBSource[], binding: SystemBOptions): Map<string, SystemBSource> {
@@ -52,9 +62,20 @@ export function validateSources(sources: readonly SystemBSource[], binding: Syst
     }
     bytes += Buffer.byteLength(source.text);
     if (bytes > 128_000) throw new Error('System B source budget exceeded');
+    const fragment = source.fragment;
+    if (fragment !== undefined) {
+      if (!fragment || Object.keys(fragment).length !== 4 || !validLocator(fragment.locator)
+        || redactSystemBText(JSON.stringify(fragment.locator)) !== JSON.stringify(fragment.locator)
+        || !validId(fragment.documentId) || !validDigest(fragment.documentVersion) || !validDigest(fragment.digest)) {
+        throw new Error('Invalid System B fragment binding');
+      }
+      const identity = fragmentIdentity(fragment);
+      if (identity.id !== source.id || identity.version !== source.version) throw new Error('Invalid System B fragment identity');
+    }
     byId.set(source.id, {
       id: source.id, version: source.version, text: source.text,
       session: source.session, branch: source.branch, task: source.task, tool: source.tool,
+      ...(fragment && { fragment: { ...fragment, locator: { ...fragment.locator } } }),
     });
   }
   return byId;
@@ -69,6 +90,13 @@ export function bindCandidate(candidate: SystemBCandidate, byId: ReadonlyMap<str
     const ref: SystemBSourceRef = { id, version: source.version };
     for (const key of ['session', 'branch', 'task', 'tool'] as const) {
       if (source[key] !== undefined) ref[key] = source[key];
+    }
+    if (source.fragment) {
+      if (!narrowTypes.has(candidate.type) || candidate.conditions?.length
+        || redactSystemBText(source.text).trim() !== redactSystemBText(candidate.text).trim()) {
+        throw new Error('Candidate must quote a host-bound standalone method, convention or limitation to use a fragment');
+      }
+      ref.fragment = source.fragment;
     }
     refs.set(id, ref);
   }
@@ -97,16 +125,18 @@ export function redactSystemBText(value: string): string {
   return sanitized === normalized ? result : sanitized;
 }
 
-export function governText(candidate: SystemBCandidate): { text: string; tags: string[]; rejection?: string } {
+export function governText(candidate: SystemBCandidate): { text: string; tags: string[]; conditions?: string[]; rejection?: string } {
   const text = redactSystemBText(candidate.text).trim();
   const tags = (candidate.tags ?? []).map(redactSystemBText).filter(validId);
-  if ([candidate.text, text, ...candidate.tags ?? [], ...tags].some(value => pollution.test(value.normalize('NFKC')))) {
+  const conditions = candidate.conditions?.map(value => redactSystemBText(value).trim());
+  if ([candidate.text, text, ...candidate.tags ?? [], ...tags, ...candidate.conditions ?? [], ...conditions ?? []]
+    .some(value => pollution.test(value.normalize('NFKC')))) {
     return { text, tags, rejection: 'test-contamination' };
   }
   if (!/[\p{L}\p{N}]/u.test(text.replaceAll('[redacted]', ''))) {
     return { text, tags, rejection: 'no-usable-content-after-redaction' };
   }
-  return { text, tags };
+  return { text, tags, ...(conditions && { conditions }) };
 }
 
 export function contentKey(text: string): string {

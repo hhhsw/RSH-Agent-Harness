@@ -4,12 +4,13 @@ import { readFile } from 'node:fs/promises';
 import {
   batch, catalog, correctedScores, episodes, originalScores, resultsLedger, runningSpecification, timing,
 } from './fixtures/scenarios.mjs';
+import { taskContract } from './task-contracts.mjs';
 
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
 const root = new URL('./fixtures/', import.meta.url);
 const phase = (kind, prompt, files = {}, controls = {}) => ({
   prompt: prompt + '\n将本阶段交付写为可解析的 JSON 对象，文件名自选。交付 JSON 是验收依据。包含 kind="' + kind + '" 和 sources（本阶段实际读取、用于核对结论的文件名数组，请使用文件原名）。',
-  files, ...controls,
+  contract: taskContract(kind, prompt, controls), files, ...controls,
 });
 const js = { requiresRun: true };
 const restart = { restart: true };

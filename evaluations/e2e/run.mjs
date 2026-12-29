@@ -4,9 +4,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { digest, runMatrix, withRunLock, writeJson } from './driver.mjs';
 import { deepseekModels, limits, makeOpenAiTransport, pricingSource, usd, ExperimentError } from './provider.mjs';
 import { readResults, summarize } from './summary.mjs';
+import { contextCalibration } from './context.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const data = join(root, '.data', 'e2e');
+const data = join(root, '.data', 'e2e', 'v3');
 const pilotTasks = ['T01', 'T08', 'T16'];
 const crossTasks = ['T01', 'T04', 'T08', 'T10', 'T13', 'T16'];
 const models = Object.freeze({
@@ -18,7 +19,7 @@ const models = Object.freeze({
 
 const ablations = {
   'no-planning': { tasks: ['T04', 'T08', 'T13'], blocked: 'SDK 计划依赖额外的 todo 工具，四工具先导协议下不可独立开关' },
-  'no-layered-storage': { tasks: ['T13', 'T14', 'T16'], note: '切换 SDK 到内存会话，同时移除分层上下文、会话持久化及持久回执' },
+  'no-layered-storage': { tasks: ['T13', 'T14', 'T16'], note: '切换 SDK 到内存会话，同时移除会话持久化及持久回执；两侧均使用保留完整证据的上下文入口' },
   'no-completion': { tasks: ['T04', 'T08', 'T13'], note: '通过 SDK completionCheck 关闭公开交付复核' },
   'no-recovery': { tasks: ['T08', 'T13', 'T15'], blocked: '工具返回失败与 SDK 未结算的进程中断具有不同语义，暂缺同一中断点的受控对照' },
   'no-evidence': { tasks: ['T08', 'T13', 'T15'], note: '验收仅使用实验工具事件，省去 SDK 已提交调用与结果节点的关联，独立评分规则不变' },
@@ -27,6 +28,8 @@ const ablations = {
   'no-invalidation': { tasks: ['T13', 'T15', 'T16'] },
   'no-ranking': { tasks: ['T13', 'T16', 'T17'] },
   'no-dedup': { tasks: ['T13', 'T16', 'T17'] },
+  'file-level-invalidation': { tasks: ['T13', 'T16', 'T17'], note: '使用相同来源与依赖，仅改为文件版本变化即失效；既有任务的差异触发仍待验证' },
+  'no-context-control': { tasks: ['T01', 'T08', 'T16'], note: '同时关闭请求侧版本去重、预留收尾及 SDK 轮次和工具策略，计量与费用规则相同，属于耦合对照' },
 };
 
 export function jobsFor(matrix, tasks, selectedModel = 'deepseek-flash') {
@@ -49,7 +52,7 @@ export function jobsFor(matrix, tasks, selectedModel = 'deepseek-flash') {
 const help = `用法：node evaluations/e2e/run.mjs [--plan|--live] [--matrix pilot|formal|cross|ablation]
   [--model MODEL] [--budget-usd USD] [--concurrency 1-4] [--limit N] [--run-id ID]
 默认展示 pilot 矩阵。可用 --live --limit 1 运行第一项，再以相同参数（可调整并发及本次项数）继续。
-结果目录固定为 .data/e2e/MATRIX，--run-id 设置该矩阵的归档标签。`;
+结果目录为 .data/e2e/v3/RUN_ID。RUN_ID 默认为矩阵名称。`;
 
 export function parseArguments(args) {
   const config = { matrix: 'pilot', mode: 'plan', concurrency: 1 };
@@ -118,7 +121,8 @@ async function formalReferences(tasks, model, protocolSha256) {
   const directory = join(data, 'formal');
   try {
     const previous = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
-    if (previous.protocol?.protocolSha256 !== protocolSha256 || !previous.modelIds.includes(model)) return [];
+    if (previous.version !== 3 || previous.matrix !== 'formal' || previous.protocol?.protocolSha256 !== protocolSha256 ||
+      !previous.modelIds.includes(model)) return [];
   } catch (error) {
     if (error.code === 'ENOENT') return [];
     throw error;
@@ -135,23 +139,23 @@ export async function main(config) {
   const taskById = new Map(tasks.map(task => [task.id, task]));
   const allowedModels = [...new Set(jobs.map(job => job.model))];
   const rates = Object.fromEntries(allowedModels.map(id => [id, models[id]]));
-  const manifest = { version: 2, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
+  const manifest = { version: 3, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
     rates: Object.fromEntries(allowedModels.map(model => {
       const { input, output, context, source } = rates[model];
       return [model, { input, output, context, source }];
-    })), thinking: 'disabled' };
+    })), thinking: 'disabled', contextCalibration };
   const plan = { ...manifest, planned: jobs.length, runnable: jobs.filter(job => !job.blocked).length,
-    limits,
+    limits, directory: `.data/e2e/v3/${manifest.runId}`,
     budgetUsd: config.cap === null ? null : usd(config.cap),
     phases: jobs.reduce((sum, job) => sum + taskById.get(job.task).phases.length, 0), jobs };
   if (config.mode === 'plan') return plan;
-  const { grade } = await import('./grader.mjs');
+  const { gradeV3 } = await import('./grader.mjs');
   const { runIsolated } = await import('./tools.mjs');
   return withRunLock(async () => {
-    const directory = join(data, config.matrix);
+    const directory = join(data, manifest.runId);
     try {
       const previous = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
-      if (previous.version !== manifest.version) throw new ExperimentError('RUN_MANIFEST_CHANGED');
+      if (previous.version !== manifest.version || previous.matrix !== config.matrix) throw new ExperimentError('RUN_MANIFEST_CHANGED');
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     const preflight = await runIsolated({ 'preflight.js': 'console.log("e2e-preflight")' }, 'preflight.js');
     if (!preflight.ok || preflight.value.stdout.trim() !== 'e2e-preflight') throw new ExperimentError('SANDBOX_PREFLIGHT_FAILED');
@@ -162,7 +166,7 @@ export async function main(config) {
     process.once('SIGTERM', abort);
     try {
       const protocol = await provenance(tasks);
-      const { rows, budget } = await runMatrix({ jobs, tasks, directory, transports, rates, cap: config.cap, grade,
+      const { rows, budget } = await runMatrix({ jobs, tasks, directory, transports, rates, cap: config.cap, grade: gradeV3,
         concurrency: config.concurrency, limit: config.limit, signal: controller.signal, readResults,
         manifest: { ...manifest, protocol } });
       const references = config.matrix === 'ablation' ? await formalReferences(tasks, config.model, protocol.protocolSha256) : [];
@@ -173,7 +177,7 @@ export async function main(config) {
       if (controller.signal.aborted) process.exitCode = 130;
       return { matrix: config.matrix, planned: jobs.length, attempted: rows.filter(row => row.attempted).length,
         recorded: rows.filter(row => row.status === 'recorded').length, budget: publicBudget,
-        archive: `.data/e2e/${config.matrix}/public.json` };
+        archive: `.data/e2e/v3/${manifest.runId}/public.json` };
     } finally {
       process.removeListener('SIGINT', abort);
       process.removeListener('SIGTERM', abort);

@@ -1,8 +1,10 @@
 import { performance } from 'node:perf_hooks';
+import { createHash, randomUUID } from 'node:crypto';
 import { checkFiles, checkScript, runIsolated, validName } from './sandbox.mjs';
 
 export { runIsolated };
 
+const digest = text => createHash('sha256').update(text).digest('hex');
 const pathProperty = { type: 'string', description: 'Simple filename in the current lab workspace' };
 const tools = [
   ['list_files', 'List workspace filenames.', {}],
@@ -19,7 +21,7 @@ const tools = [
   } },
 }));
 
-export function createLab({ files: input, fault = false, readOnly = Object.keys(input ?? {}) }) {
+export function createLab({ files: input, fault = false, readOnly = Object.keys(input ?? {}) }, run = runIsolated) {
   const invalid = checkFiles(input);
   if (invalid) throw new Error(invalid);
   if (!Array.isArray(readOnly) || readOnly.some(name => !Object.hasOwn(input, name))) {
@@ -28,9 +30,13 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
   const protectedNames = new Set(readOnly);
   const files = Object.assign(Object.create(null), input);
   const events = [];
+  const phaseId = randomUUID();
+  const versions = new Map(Object.entries(files).map(([path, content]) =>
+    [path, { path, sha256: digest(content), revision: 0 }]));
+  const startedVersions = [...versions.values()];
   let pendingFault = fault === true;
 
-  async function execute(name, args) {
+  async function execute(name, args, commit) {
     if (!tools.some(tool => tool.function.name === name)) return { ok: false, error: 'unknown lab tool' };
     if (!args || typeof args !== 'object' || Array.isArray(args)) return { ok: false, error: 'invalid tool arguments' };
     const keys = Object.keys(args);
@@ -44,11 +50,15 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
       const invalid = checkFiles({ ...files, [args.path]: args.content });
       if (invalid) return { ok: false, error: invalid };
       files[args.path] = args.content;
+      const file = { path: args.path, sha256: digest(args.content), revision: (versions.get(args.path)?.revision ?? 0) + 1 };
+      versions.set(args.path, file);
+      commit({ operation: 'write', file });
       return { ok: true, value: { path: args.path, bytes: Buffer.byteLength(args.content) } };
     }
     if (keys.length !== 1) return { ok: false, error: 'invalid tool arguments' };
     if (name === 'read_file') {
       if (!Object.hasOwn(files, args.path)) return { ok: false, error: 'file not found' };
+      commit({ operation: 'read', file: versions.get(args.path) });
       return { ok: true, value: files[args.path] };
     }
     const invalid = checkScript(files, args.path);
@@ -57,18 +67,30 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
       pendingFault = false;
       return { ok: false, error: 'injected transient script failure' };
     }
-    return runIsolated({ ...files }, args.path);
+    const snapshot = { ...files };
+    const inputs = [...versions.values()];
+    const file = versions.get(args.path);
+    const result = await run(snapshot, args.path);
+    if (result.ok) commit({ operation: 'run', file, inputs, stdoutSha256: digest(result.value.stdout), stdout: result.value.stdout });
+    return result;
   }
 
-  async function call(name, args = {}) {
+  async function callWithEvent(name, args = {}) {
     const started = performance.now();
     // 执行开始前预留记录位置，保留并行调用与重复尝试的实际次序。
     const event = { name, args: structuredClone(args) };
     events.push(event);
-    const result = await execute(name, event.args);
+    const id = phaseId + ':' + events.length;
+    const result = await execute(name, event.args, receipt => {
+      event.receipt = structuredClone({ version: 1, phaseId, id, outcome: 'success', ...receipt });
+    });
     Object.assign(event, structuredClone(result), { ms: performance.now() - started });
-    return result;
+    return { result, event };
   }
 
-  return { tools: structuredClone(tools), call, files, events };
+  return { tools: structuredClone(tools), phaseId,
+    call: async (name, args) => (await callWithEvent(name, args)).result,
+    callWithEvent, files, events, startedVersions: structuredClone(startedVersions),
+    snapshot: () => [...versions.values()].map(file => ({ ...file, content: files[file.path], input: protectedNames.has(file.path) })),
+  };
 }

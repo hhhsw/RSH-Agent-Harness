@@ -13,7 +13,7 @@
     "agent/src/research/evidence-store.ts": "80b090707e1c9a6ba1857bdaa67d5082d8683a79bbf4b1548687a7c6bf6f80e9",
     "agent/src/research/report-reader.ts": "2805287cc80e2f68be75673e8a248618e27f2367b8a7a2aa9eb29eaaed1cfef3",
     "agent/src/research/report-table.ts": "da65a7dbcd1a97ab1c686cc701e7c36233804ce1765bf7a9fa111737e42d6749",
-    "memory/src/system-b/store.ts": "3064511c572bdc350fe3acfbd32bf9e60c98fb08b5c03c9e2d6813d55b6c8d64"
+    "memory/src/system-b/store.ts": "04d89e305e61f558571ef5a9b977edcd66342470591f386e6a5815d5cbead4c7"
   },
   "metrics": {
     "currentResultCorrect": {

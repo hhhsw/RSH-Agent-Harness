@@ -1,4 +1,5 @@
 import { performance } from 'node:perf_hooks';
+import { closePrompt, compactContext, estimateInput } from './context.mjs';
 
 // 使用峰值未命中价格。记录现行价格来源，实际用量按提供方返回核算。
 export const pricingSource = 'https://api-docs.deepseek.com/quick_start/pricing/';
@@ -27,15 +28,21 @@ function responseMetadata(response) {
     ? reason : typeof reason === 'string' ? 'other' : null;
   const inputTokens = integer(usage?.prompt_tokens) ? usage.prompt_tokens : undefined;
   const outputTokens = integer(usage?.completion_tokens) ? usage.completion_tokens : undefined;
-  const metering = inputTokens !== undefined && outputTokens !== undefined ? {
+  const cached = usage?.prompt_cache_hit_tokens ?? usage?.prompt_tokens_details?.cached_tokens;
+  const message = choices?.[0]?.message;
+  const invalidUsage = inputTokens === 0 || (outputTokens === 0 &&
+    Boolean(message?.content || message?.reasoning_content || message?.tool_calls?.length)) ||
+    (usage?.total_tokens !== undefined && (!integer(usage.total_tokens) || inputTokens !== undefined &&
+      outputTokens !== undefined && usage.total_tokens !== inputTokens + outputTokens)) ||
+    (cached !== undefined && (!integer(cached) || inputTokens !== undefined && cached > inputTokens));
+  const metering = !invalidUsage && inputTokens !== undefined && outputTokens !== undefined ? {
     inputTokens,
     outputTokens,
     ...(integer(usage.total_tokens) ? { totalTokens: usage.total_tokens } : {}),
-    ...(integer(usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details?.cached_tokens) ? {
-      cachedInputTokens: usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details.cached_tokens,
-    } : {}),
+    ...(cached !== undefined ? { cachedInputTokens: cached } : {}),
   } : null;
   return { finish, usage: metering,
+    ...(invalidUsage ? { usageError: 'INVALID_USAGE' } : {}),
     ...(metering === null && (inputTokens !== undefined || outputTokens !== undefined) ? { partialUsage: { inputTokens, outputTokens } } : {}),
   };
 }
@@ -200,29 +207,56 @@ export function createBudget({ cap, existing = [], append }) {
 }
 
 // 缺用量或网络中断时按整个窗口及输出上限记账，阻止重跑时遗失可能的费用。
-export function phaseCompleter({ key, transport, rates, budget, trace, signal, policy = limits }) {
+export function phaseCompleter({ key, transport, rates, budget, trace, signal, policy = limits, context }) {
   let requests = 0;
   let inputTokens = 0;
   let outputTokens = 0;
-  return async ({ messages, tools, purpose }) => {
-    const byteCount = Buffer.byteLength(JSON.stringify({ messages, tools }));
-    // 提供方使用量是输入累计值的主来源。请求前以序列化字节数和固定开销保守约束下一次输入。
-    const inputGuard = byteCount + 256;
-    const denied = signal?.aborted ? 'RUN_CANCELLED' : requests >= policy.requests ? 'REQUEST_LIMIT' :
-      inputTokens + inputGuard > policy.input ? 'INPUT_LIMIT' : null;
+  let closingSent = false;
+  let calibrationExceeded = false;
+  return async ({ messages: originalMessages, tools: originalTools, purpose }) => {
+    const calibrationModel = calibrationExceeded ? undefined : context?.model;
+    const profile = calibrationExceeded ? undefined : context?.profile;
+    const projected = compactContext(originalMessages, originalTools, calibrationModel, { ...context, profile });
+    let messages = projected.messages;
+    let tools = originalTools;
+    let estimate = projected.after;
+    let closingReason = null;
+    const available = policy.input - inputTokens;
+    const window = context ? rates.context - policy.output : Infinity;
+    if (context?.enabled && !closingSent && purpose === 'main' && originalTools.length &&
+        !projected.compactionBlocked && requests < policy.requests) {
+      if (requests + 1 === policy.requests) closingReason = 'REQUEST_HEADROOM';
+      else if (estimate.estimate > window) closingReason = 'CONTEXT_HEADROOM';
+      else if (estimate.estimate * 2 > available) closingReason = 'INPUT_HEADROOM';
+      if (closingReason) {
+        messages = [...messages, { role: 'user', content: closePrompt }];
+        tools = [];
+        estimate = estimateInput(messages, tools, calibrationModel, profile);
+      }
+    }
+    const inputGuard = estimate.estimate;
+    const contextDetails = context ? {
+      before: projected.before, after: estimate, compactedReads: projected.sources.length, sources: projected.sources,
+      window, remainingStageInput: available, closingReason, calibrationExceeded,
+      ...(projected.compactionBlocked ? { compactionBlocked: projected.compactionBlocked } : {}),
+    } : undefined;
+    const denied = signal?.aborted ? 'RUN_CANCELLED' : closingSent ? 'FINALIZATION_LIMIT' :
+      requests >= policy.requests ? 'REQUEST_LIMIT' : projected.compactionBlocked ? 'CONTEXT_UNPAIRED_TOOLS' :
+      inputGuard > window ? 'CONTEXT_WINDOW_LIMIT' : inputGuard > available ? 'INPUT_LIMIT' : null;
     if (denied) {
-      await trace({ type: 'model_blocked', purpose, code: denied, messages, tools, inputGuard, inputTokens, outputTokens });
+      await trace({ type: 'model_blocked', purpose, code: denied, messages, tools, inputGuard, inputTokens, outputTokens, context: contextDetails });
       throw new ExperimentError(denied);
     }
     const id = `${key}:${++requests}`;
     const reserve = rates.context * rates.input + policy.output * rates.output;
     try { await budget.reserve(id, reserve); } catch (error) {
-      await trace({ type: 'model_blocked', purpose, code: error.code, messages, tools, inputGuard, inputTokens, outputTokens });
+      await trace({ type: 'model_blocked', purpose, code: error.code, messages, tools, inputGuard, inputTokens, outputTokens, context: contextDetails });
       throw error;
     }
     const start = performance.now();
+    if (closingReason) closingSent = true;
     await trace({ type: 'model_request', id, purpose, messages, tools, maxTokens: policy.output, inputGuard, reserve,
-      inputTokens, outputTokens, timestamp: new Date().toISOString() });
+      inputTokens, outputTokens, context: contextDetails, timestamp: new Date().toISOString() });
     let result;
     let validationError;
     let metadata = { finish: null, usage: null };
@@ -234,22 +268,26 @@ export function phaseCompleter({ key, transport, rates, budget, trace, signal, p
       validationError = error instanceof ExperimentError ? error.code : 'PROVIDER_ERROR';
     }
     const usage = metadata.usage;
+    const softEstimateExceeded = Boolean(context && usage && usage.inputTokens > inputGuard);
+    if (softEstimateExceeded) calibrationExceeded = true;
     const reported = usage ? usage.inputTokens * rates.input + usage.outputTokens * rates.output : null;
     const observed = usage ?? metadata.partialUsage;
     const violation = Boolean(observed && (observed.inputTokens > rates.context || observed.outputTokens > policy.output ||
+      context && observed.inputTokens + observed.outputTokens > rates.context ||
       reported !== null && !integer(reported)));
     const amount = integer(reported) ? (violation ? Math.max(reported, reserve) : reported) : reserve;
     if (usage) {
       inputTokens += usage.inputTokens;
       outputTokens += usage.outputTokens;
     } else inputTokens = policy.input;
-    const failure = violation ? 'PROVIDER_LIMIT_VIOLATION' : validationError ?? (usage === null ? 'USAGE_MISSING'
+    const failure = violation ? 'PROVIDER_LIMIT_VIOLATION' : metadata.usageError ?? validationError ?? (usage === null ? 'USAGE_MISSING'
       : inputTokens > policy.input ? 'INPUT_LIMIT_EXCEEDED' : null);
     await trace({ type: 'model_response', id, purpose, elapsedMs: performance.now() - start, ...metadata,
       ...(failure ? { error: failure, ...(validationError ? { validationError } : {}) } : { message: result.message }),
-      amount, estimated: !usage || violation, inputTokens, outputTokens });
+      amount, estimated: !usage || violation, inputTokens, outputTokens,
+      ...(context ? { inputGuard, estimateError: usage ? usage.inputTokens - inputGuard : null, closingReason, softEstimateExceeded } : {}) });
     await budget.settle(id, amount, violation);
     if (failure) throw new ExperimentError(failure);
-    return result;
+    return closingReason ? { ...result, closing: true } : result;
   };
 }

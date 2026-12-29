@@ -9,6 +9,7 @@ import type { SkillRoot } from '@ah/skills';
 import type { ExtensionDefinition } from '@ah/extensions';
 import type { CompletionCheck } from './planning/types';
 import type { AgentSystemBOptions } from './system-b';
+import type { ResearchTaskInputs } from './tasks/research-task-control';
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 2_147_483_647;
@@ -23,6 +24,8 @@ export interface AgentOptions {
   branchId?: string;
   resumeOnly?: boolean;
   contextChars?: number;
+  /** Keep the full current branch context and report overflow rather than summarize or truncate it. */
+  contextHistory?: 'complete';
   contextWindowTokens?: Readonly<Record<string, number>>;
   env?: NodeJS.ProcessEnv;
   signal?: AbortSignal;
@@ -45,6 +48,8 @@ export interface AgentOptions {
   skillSelection?: readonly string[];
   extensions?: readonly { definition: ExtensionDefinition; trustedDigest: string }[];
   completionCheck?: CompletionCheck;
+  researchTask?: () => ResearchTaskInputs | undefined;
+  executionLimits?: { readonly maxRounds?: number; readonly maxToolCalls?: number };
   projectToolResult?: ProjectToolResult;
   summarizeToolResults?: SummarizeToolResults;
 }

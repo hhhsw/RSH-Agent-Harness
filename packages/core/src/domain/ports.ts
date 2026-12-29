@@ -148,6 +148,7 @@ export type ToolEvent = { turnId: string; callId: string; round: number; name: s
 );
 
 export type TurnFailureStatus =
+  | 'incomplete'
   | 'max-rounds'
   | 'tool-limit'
   | 'deadline'
@@ -172,6 +173,7 @@ export interface CommittedToolBatch {
 export type CompletionDecision =
   | { action: 'accept' }
   | { action: 'revise'; feedback: string }
+  | { action: 'reject'; error: TurnError }
   | { action: 'stop'; text: string };
 
 export interface CompletionReview {
@@ -194,6 +196,7 @@ export interface TurnControl {
   steering?(): readonly SteeringInput[];
   temporaryMaterials?(): readonly TemporaryMaterial[];
   review?(candidate: CompletionReview): CompletionDecision | Promise<CompletionDecision>;
+  observeCommittedBatch?(batch: CommittedToolBatch, remaining: { rounds: number; tools: number }): void;
   beforeTool?(call: ToolCall, callNodeId: string): TurnError | undefined;
   draftDiscarded?(reason: 'steering' | 'revision' | 'stopped'): void;
 }

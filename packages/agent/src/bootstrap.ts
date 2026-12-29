@@ -3,6 +3,7 @@ import {
   ServiceName,
   agentLoopPlugin,
   BranchSummaryMemory,
+  completeContextBuilder,
   createAgentFactory,
   createInMemoryAccess,
   createLayeredContextBuilder,
@@ -188,6 +189,11 @@ export async function bootstrapAgent(
       await publishTools(signal);
     }
     const tools = registry.list().map(tool => tool.name);
+    const maxTurns = options.executionLimits?.maxRounds ?? STANDALONE_MAX_ROUNDS;
+    const maxToolCalls = options.executionLimits?.maxToolCalls ?? STANDALONE_MAX_TOOL_CALLS;
+    if ([maxTurns, maxToolCalls].some(limit => !Number.isSafeInteger(limit) || limit < 1)) {
+      throw new AgentConfigError('Execution limits must be positive safe integers.');
+    }
     const blueprint: AgentBlueprint = {
       principal: 'local',
       scopeId: workspace,
@@ -203,7 +209,7 @@ export async function bootstrapAgent(
           + 'Include requested checks and update the plan as evidence or user directions change.',
         model: modelId,
         tools,
-        executionPolicy: { maxTurns: STANDALONE_MAX_ROUNDS, maxToolCalls: STANDALONE_MAX_TOOL_CALLS, deadlineMs },
+        executionPolicy: { maxTurns, maxToolCalls, deadlineMs },
       },
     };
     const access = createInMemoryAccess([blueprint]);
@@ -238,7 +244,8 @@ export async function bootstrapAgent(
     const markdownMemory = persisted && await openWorkspaceMemory({
       directory: join(storage, 'memory'), workspace, principal: blueprint.principal,
     });
-    const context = workingMemory && createLayeredContextBuilder({ memory: workingMemory, scopeId: workspace, sessionId });
+    const context = options.contextHistory === 'complete' ? completeContextBuilder :
+      workingMemory && createLayeredContextBuilder({ memory: workingMemory, scopeId: workspace, sessionId });
     const factory = await createAgentFactory({
       shared: [{
         id: 'standalone.model',
@@ -254,7 +261,8 @@ export async function bootstrapAgent(
         } : memorySessionPlugin({ branchId: memoryBranchId }),
         toolRegistryPlugin({ list: () => registry.list(), get: name => registry.get(name) }),
         context ? {
-          id: 'standalone.layered-context', provides: [ServiceName.context],
+          id: options.contextHistory === 'complete' ? 'standalone.complete-context' : 'standalone.layered-context',
+          provides: [ServiceName.context],
           setup(ctx) { ctx.provide(ServiceName.context, context); },
         } : recentContextPlugin(),
         agentLoopPlugin({

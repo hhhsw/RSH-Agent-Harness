@@ -523,7 +523,7 @@ async function runAgentLoop(
         try {
           built = await builder.build(contextInput);
         } catch (error) {
-          if (!boundedExploration || !isContextOverflow(error) || signal.aborted) throw error;
+          if (!boundedExploration || builder.allowLossyReduction === false || !isContextOverflow(error) || signal.aborted) throw error;
           built = await reduce(contextInput);
         }
       } catch (error) {
@@ -547,7 +547,7 @@ async function runAgentLoop(
         let streamedText = false;
         try {
           output = await runModelRound(model, {
-            messages: built.messages, tools, model: modelId, signal,
+            messages: built.messages, tools, model: modelId, signal, ...(toolStopReason ? { closing: true } : {}),
           }, input, round, aborted, attempt, () => { streamedText = true; });
           sizing.observe(output.usage?.inputTokens, projectionBytes(built.messages) + projectionBytes(tools));
           break;
@@ -557,7 +557,7 @@ async function runAgentLoop(
           if (code !== 'PROVIDER_CONTEXT_OVERFLOW') return failure('model-error', code, safeMessage(error), trace);
           await observeContext('provider-overflow', attempt, projectedBudget, built, code);
           const overflow = () => failure('context-overflow', code, safeMessage(error), trace);
-          if (overflowRetried || streamedText) return overflow();
+          if (builder.allowLossyReduction === false || overflowRetried || streamedText) return overflow();
           overflowRetried = true;
           // 上下文溢出只在尚未发出文本增量时缩减重试，且每回合最多一次。
           const smallerBudget = overflowBudget(projectedBudget, built.messages);
@@ -648,6 +648,10 @@ async function runAgentLoop(
           if (decision.action === 'stop') {
             input.control?.draftDiscarded?.('stopped');
             output = { ...output, text: escapeToolText(decision.text) };
+          }
+          if (decision.action === 'reject') {
+            input.control?.draftDiscarded?.('stopped');
+            return failure('incomplete', decision.error.code, decision.error.message, trace);
           }
         }
         if (output.text) {
@@ -751,7 +755,9 @@ async function runAgentLoop(
       head = (await session.append(head, resultMessage, internalOptions(`tool-results:${round}`))).nodeId;
       trace.headNodeId = head;
       if (signal.aborted) return abortedResult(timedOut, trace);
-      if (input.control?.review) toolBatches.push({ round, nodeId: head, callNodeId, calls, results });
+      const batch = { round, nodeId: head, callNodeId, calls, results };
+      if (input.control?.review) toolBatches.push(batch);
+      input.control?.observeCommittedBatch?.(batch, { rounds: maxRounds - round, tools: maxToolCalls - trace.toolCalls });
       if (boundedExploration && round < maxRounds && (skippedCalls || trace.toolCalls >= maxToolCalls)) continue;
       if (progress && !skippedCalls) ({ stalled, reminder } = progress.observeBatch(calls, results));
       if (skippedCalls) {

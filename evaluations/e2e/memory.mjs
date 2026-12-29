@@ -5,12 +5,17 @@ import { performance } from 'node:perf_hooks';
 import { memoryBackend } from './memory-variant.mjs';
 import { validName } from './sandbox.mjs';
 
-export const memoryAblations = Object.freeze(['no-extraction', 'no-conflict', 'no-invalidation', 'no-ranking', 'no-dedup']);
+export const memoryAblations = Object.freeze(['no-extraction', 'no-conflict', 'no-invalidation', 'no-ranking', 'no-dedup', 'file-level-invalidation']);
 const projectionBudget = 3500;
 const sourceLimit = 16;
 const sourceExcerptBytes = 6000;
 const principal = 'rsh-e2e';
 const scope = 'project';
+const standaloneFields = ['method', 'protocol', 'convention', 'limitation', 'primary', 'eligibility', 'distance', 'tieBreak', 'rowIds'];
+const validDigest = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
+const referenceInstruction = '\nIf you relied on a projected memory, optionally cite its exact ID and digest in the JSON report as memoryReferences: [{id, digest}]. Include the underlying files you checked in sources.';
+const extractionLimits = new Set(['RUN_CANCELLED', 'FINALIZATION_LIMIT', 'REQUEST_LIMIT', 'CONTEXT_UNPAIRED_TOOLS',
+  'CONTEXT_WINDOW_LIMIT', 'INPUT_LIMIT', 'SPEND_LIMIT', 'PROVIDER_LIMIT_VIOLATION', 'MEMORY_EXTRACTION_NOT_STOPPED']);
 
 function digest(value) {
   return createHash('sha256').update(value, 'utf8').digest('hex');
@@ -44,6 +49,27 @@ function observedSources(files, events) {
 function changedSource(files, source) {
   const path = source.id.slice('file:'.length);
   return !Object.hasOwn(files, path) || digest(files[path]) !== source.version;
+}
+
+function trustedFragments(backend, files, sources, readOnly, independentJsonFields) {
+  const trusted = new Set(readOnly);
+  const fragments = [];
+  for (const source of sources) {
+    const path = source.id.slice('file:'.length);
+    const format = /\.(json|csv)$/u.exec(path)?.[1];
+    // Only the host's provided inputs can supply narrow excerpts. Artifacts written
+    // by the model and arbitrary pointers in its response never authorize them.
+    if (!format || !trusted.has(path)) continue;
+    for (const locator of backend.listSystemBLocators(files[path], format, standaloneFields, sourceLimit - fragments.length)) {
+      const independent = locator.kind === 'json-pointer' && Object.hasOwn(independentJsonFields, path)
+        && independentJsonFields[path].includes(locator.pointer);
+      const fragment = backend.makeSystemBFragmentSource({ ...source, text: files[path] },
+        independent ? { ...locator, independent: true } : locator);
+      if (fragment && Buffer.byteLength(fragment.text) <= 1500) fragments.push(fragment);
+    }
+    if (fragments.length >= sourceLimit) break;
+  }
+  return fragments;
 }
 
 async function isolatedDirectory(directory, name) {
@@ -116,9 +142,12 @@ function extractionModel(complete) {
   return {
     async complete({ messages, signal }) {
       const converted = messages.map(({ role, content }) => ({ role, content: content.map(part => part.text).join('\n') }));
-      const answer = await complete(converted, [], { signal, purpose: 'memory-extraction' });
+      const outcome = await complete(converted, [], { signal, purpose: 'memory-extraction' });
+      const answer = outcome?.message ?? outcome;
+      const finish = outcome?.finish ?? (outcome?.message === undefined ? 'stop' : undefined);
       return { text: answer?.content, calls: answer?.tool_calls, finishReason: signal.aborted ? 'cancelled'
-        : typeof answer?.content === 'string' ? 'stop' : 'error' };
+        : finish === 'length' || finish === 'tool_calls' ? finish
+          : finish === 'stop' && typeof answer?.content === 'string' ? 'stop' : 'error' };
     },
   };
 }
@@ -131,24 +160,114 @@ function updatedSourceEvents(store, files, phase, ablation) {
     // 已拒绝且没有保留的候选不产生新的退役记录。
     if (!['committed', 'pending', 'duplicate'].includes(receipt.decision)) continue;
     for (const source of receipt.sources) {
-      if (!source.id.startsWith('file:') || !changedSource(files, source)) continue;
-      const operation = 'retire:' + digest(JSON.stringify([source.id, source.version]));
-      if (!operations.has(operation)) changed.set(operation, source);
+      const document = source.fragment ? { id: source.fragment.documentId, version: source.fragment.documentVersion }
+        : { id: source.id, version: source.version };
+      const path = document.id.slice('file:'.length);
+      if (!document.id.startsWith('file:') || !changedSource(files, document)) continue;
+      const replacement = Object.hasOwn(files, path) ? files[path] : undefined;
+      const operation = 'refresh:' + digest(JSON.stringify([document, replacement === undefined ? null : digest(replacement)]));
+      if (!operations.has(operation)) changed.set(operation, { document, replacement });
     }
   }
-  return [...changed].map(([operation, source]) => {
+  const granularity = ablation === 'file-level-invalidation' ? 'file' : 'fragment';
+  const events = [...changed].flatMap(([operation, { document, replacement }]) => {
     const started = performance.now();
-    const receipt = ablation === 'no-invalidation' ? undefined : store.invalidateEvidence({
-      operation, requestId: 'phase:' + phase, actor: principal, scope, evidenceId: source.id, version: source.version,
+    const receipt = ablation === 'no-invalidation' ? undefined : store.refreshEvidence({
+      operation, requestId: 'phase:' + phase, actor: principal, scope, document, replacement, granularity,
     });
-    return { name: 'memory.invalidate', phase, source: { id: source.id, version: source.version },
-      replacement: Object.hasOwn(files, source.id.slice('file:'.length)) ? 'updated' : 'removed',
+    if (receipt?.decision === 'observed') return [];
+    return [{ name: 'memory.invalidate', phase, source: document, granularity,
+      replacement: replacement === undefined ? 'removed' : 'updated',
       skipped: receipt === undefined, receipt, affected: receipt?.affectedIds?.length ?? 0,
-      ms: performance.now() - started };
+      ms: performance.now() - started }];
+  });
+  return events.map(event => {
+    const retainedEntries = (event.receipt?.retainedIds ?? []).map(id => store.get(scope, id)).filter(entry => entry?.state === 'active');
+    const refs = new Map();
+    for (const entry of retainedEntries) {
+      for (const { id, version, fragment } of entry.sources) {
+        if (fragment?.documentId === event.source.id && fragment.documentVersion === event.source.version) {
+          refs.set(id + '@' + version, { id, version });
+        }
+      }
+    }
+    return { ...event, retainedIds: retainedEntries.map(entry => entry.id), retained: retainedEntries.length,
+      retainedFragments: [...refs.values()] };
   });
 }
 
-async function systemMemory(directory, ablation, complete) {
+function documentPath(source) {
+  const id = source.fragment?.documentId ?? source.id;
+  return id.startsWith('file:') ? id.slice('file:'.length) : undefined;
+}
+
+function entryEvidence(entry, store, backend, files) {
+  const paths = new Set();
+  const checked = new Set();
+  const queue = [entry];
+  while (queue.length) {
+    const current = queue.pop();
+    if (checked.has(current.id)) continue;
+    checked.add(current.id);
+    if (current.state !== 'active' || ['refuted', 'conflicted', 'needs-review'].includes(current.verification)) return;
+    for (const source of current.sources) {
+      const path = documentPath(source);
+      if (!path || !Object.hasOwn(files, path) || !backend.systemBSourceCurrent(source, files[path])) return;
+      paths.add(path);
+    }
+    for (const ref of current.upstream ?? []) {
+      const upstream = store.get(scope, ref.id);
+      if (!upstream || upstream.digest !== ref.digest) return;
+      queue.push(upstream);
+    }
+  }
+  return paths;
+}
+
+function writtenReport(files, events, accepted) {
+  if (!validName(accepted?.path) || !validDigest(accepted.sha256) || !Object.hasOwn(files, accepted.path)) return;
+  const path = accepted.path;
+  const content = files[path];
+  if (typeof content !== 'string' || digest(content) !== accepted.sha256) return;
+  const writeIndex = events.findLastIndex(event => event.name === 'write_file' && event.ok === true
+    && event.args?.path === path && event.args.content === content && event.value?.path === path
+    && event.value.bytes === Buffer.byteLength(content));
+  if (writeIndex < 0) return;
+  try { return { report: JSON.parse(content), beforeWrite: events.slice(0, writeIndex) }; }
+  catch { /* Evidence feedback applies only to the accepted JSON deliverable. */ }
+}
+
+function feedbackItems({ projected, report, files, events, store, backend }) {
+  const observedReads = new Set(events.filter(event => event.name === 'read_file' && event.ok === true
+    && validName(event.args?.path) && Object.hasOwn(files, event.args.path) && event.value === files[event.args.path])
+    .map(event => event.args.path));
+  const citedPaths = new Set(Array.isArray(report?.sources) ? report.sources : []);
+  const verify = (entry, listed = false) => {
+    const paths = entryEvidence(entry, store, backend, files);
+    if (!paths) return 'stale';
+    return paths.size && [...paths].every(path => observedReads.has(path) && (!listed || citedPaths.has(path)))
+      ? 'current' : 'unverified';
+  };
+  const items = [];
+  const refs = new Map(projected.map(entry => [entry.id + '@' + entry.digest, entry]));
+  const citations = Array.isArray(report?.memoryReferences) ? report.memoryReferences.slice(0, 128) : [];
+  const uniqueCitations = new Set();
+  for (const citation of citations) {
+    if (!validDigest(citation?.id) || !validDigest(citation?.digest)) continue;
+    const { id, digest } = citation;
+    const key = id + '@' + digest;
+    if (uniqueCitations.has(key)) continue;
+    uniqueCitations.add(key);
+    const entry = refs.get(key);
+    items.push({ id, digest, activity: 'cited', outcome: entry ? verify(entry, true) : 'unknown' });
+  }
+  for (const entry of refs.values()) {
+    if (verify(entry) === 'current') items.push({ id: entry.id, digest: entry.digest, activity: 'rechecked', outcome: 'current' });
+  }
+  return items;
+}
+
+async function systemMemory(directory, ablation, complete, independentJsonFields) {
   const backend = await memoryBackend(ablation);
   let store;
   try {
@@ -159,31 +278,53 @@ async function systemMemory(directory, ablation, complete) {
     throw error;
   }
 
+  let projected = [];
   return {
     async recall({ files, phase, query }) {
       const started = performance.now();
       const events = updatedSourceEvents(store, files, phase, ablation);
-      const projection = store.project({ scopes: [scope], query, budget: projectionBudget });
+      const referenceTokens = Math.ceil(Buffer.byteLength(referenceInstruction) / 3);
+      const projection = store.project({ scopes: [scope], query, budget: projectionBudget - referenceTokens, references: true });
+      projected = projection.entries;
+      const items = projected.map(({ id, digest }) => ({ id, digest, activity: 'projected', outcome: 'observed' }));
+      if (items.length) store.recordFeedback({ operation: 'project:' + digest(JSON.stringify([phase, items])),
+        requestId: 'phase:' + phase, actor: principal, scope, items });
       events.push({ name: 'memory.recall', phase, backend: 'system-b', ablation, projected: projection.entries.length,
-        omitted: projection.omitted, degraded: projection.degraded, estimatedTokens: projection.estimatedTokens,
-        stale: projection.entries.filter(entry => entry.sources.some(source => changedSource(files, source))).length,
-        entries: projection.entries.map(({ id, type, verification, sources }) => ({ id, type, verification, sources })),
+        omitted: projection.omitted, degraded: projection.degraded,
+        estimatedTokens: projection.estimatedTokens + (projection.text ? referenceTokens : 0),
+        stale: projection.entries.filter(entry => !entryEvidence(entry, store, backend, files)).length,
+        entries: projection.entries.map(({ id, digest, type, verification, sources, upstream }) => ({ id, digest, type, verification, sources, upstream })),
         ms: performance.now() - started });
-      return { text: projection.text, events };
+      return { text: projection.text && projection.text + referenceInstruction, events };
     },
-    async retain({ files, phase, answer, events = [] }) {
+    async feedback({ files, phase, acceptedReport, events = [] }) {
+      const accepted = writtenReport(files, events, acceptedReport);
+      if (!accepted) return { events: [] };
+      const items = feedbackItems({ projected, report: accepted.report, files, events: accepted.beforeWrite, store, backend });
+      const receipt = items.length ? store.recordFeedback({ operation: 'feedback:' + digest(JSON.stringify([phase, items])),
+        requestId: 'phase:' + phase, actor: principal, scope, items }) : undefined;
+      const entries = receipt?.feedback ?? [];
+      const cited = entries.filter(item => item.activity === 'cited');
+      return { events: [{ name: 'memory.feedback', phase, backend: 'system-b', ablation, cited: cited.length,
+        valid: cited.filter(item => item.outcome === 'current').length,
+        rechecked: entries.filter(item => item.activity === 'rechecked' && item.outcome === 'current').length, entries }] };
+    },
+    async retain({ files, phase, answer, events = [], readOnly = [] }) {
       const instruction = proposal(answer);
       if (!instruction) return { events: [] };
       const started = performance.now();
-      const sources = observedSources(files, events);
+      const whole = observedSources(files, events);
+      const fragments = trustedFragments(backend, files, whole, readOnly, independentJsonFields);
+      const sources = [...whole, ...fragments];
       const requestId = 'retain:phase:' + phase;
       let extraction;
       let extractionCalls = 0;
+      let extractionBlocked;
       if (!sources.length) {
         extraction = { status: 'invalid', receipts: [], error: 'no observed current source files' };
       } else if (ablation === 'no-extraction') {
         // 只替换候选提取，仍经真实 System B 的来源、文本、冲突及去重治理。
-        const sourceIds = sources.map(source => source.id);
+        const sourceIds = whole.map(source => source.id);
         const receipt = store.record({ operation: requestId, requestId, actor: principal, scope, sources,
           candidate: { text: instruction, type: 'finding', confidence: 'inferred', sourceIds, evidenceIds: sourceIds } });
         extraction = { status: 'completed', receipts: [receipt] };
@@ -191,14 +332,21 @@ async function systemMemory(directory, ablation, complete) {
         const model = extractionModel(async (...args) => {
           extractionCalls++;
           if (typeof complete !== 'function') throw new Error('extraction model unavailable');
-          return complete(...args);
+          try { return await complete(...args); }
+          catch (error) {
+            if (extractionLimits.has(error?.code)) extractionBlocked = error.code;
+            throw error;
+          }
         });
         extraction = await backend.extractSystemBMemory({ store, model,
-          request: { id: requestId, purpose: 'retain', instruction, scope, sources, deadline: Date.now() + 120_000 },
-          revalidate: () => sources.every(source => !changedSource(files, source)) });
+          request: { id: requestId, purpose: 'retain', instruction, scope, sources,
+            requiredWholeSources: whole.map(source => source.id),
+            upstream: projected.slice(0, 16).map(({ id, digest }) => ({ id, digest })), deadline: Date.now() + 120_000 },
+          revalidate: () => whole.every(source => !changedSource(files, source)) });
       }
       return { events: [{ name: 'memory.retain', phase, backend: 'system-b', ablation, status: extraction.status,
-        error: extraction.error, extractionCalls, sources: sources.map(({ id, version }) => ({ id, version })),
+        error: extraction.error, ...(extractionBlocked && { extractionBlocked }), extractionCalls,
+        sources: sources.map(({ id, version }) => ({ id, version })),
         receipts: extraction.receipts, ms: performance.now() - started }] };
     },
     async close() {
@@ -207,7 +355,7 @@ async function systemMemory(directory, ablation, complete) {
   };
 }
 
-export async function openMemory({ arm, directory, ablation, complete }) {
+export async function openMemory({ arm, directory, ablation, complete, independentJsonFields = {} }) {
   if (!['A', 'B', 'C', 'D'].includes(arm)) throw new Error('Unknown evaluation arm');
   if (ablation !== undefined && (arm !== 'D' || !memoryAblations.includes(ablation))) {
     throw new Error('Unknown or incompatible System B evaluation ablation');
@@ -218,5 +366,5 @@ export async function openMemory({ arm, directory, ablation, complete }) {
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const root = await isolatedDirectory(await realpath(directory), 'rsh-e2e-memory');
   const isolated = await isolatedDirectory(root, arm === 'C' ? 'direct' : ablation ?? 'system-b');
-  return arm === 'C' ? directMemory(join(isolated, 'entries.json')) : systemMemory(isolated, ablation, complete);
+  return arm === 'C' ? directMemory(join(isolated, 'entries.json')) : systemMemory(isolated, ablation, complete, independentJsonFields);
 }

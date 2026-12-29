@@ -121,3 +121,14 @@ node evaluations/workflow.mjs --case WF-18
 | [任务评分](../../tests/agent/e2e-tasks.test.mjs) | 真实材料摘要、18 题缺交付负例、三道先导题的正确交付与篡改反例、重启和回执 |
 
 默认回归不请求真实模型。预装[固定 Docker 镜像](../../evaluations/e2e/README.md)后运行 `RSH_E2E_DOCKER_TEST=1 node --test tests/agent/e2e-*.test.mjs`，可同时检查实际容器隔离。省略开关会跳过容器专测。付费结果见[先导复盘](../evaluation/e2e-pilot.md)，不计入自动化测试分母。
+
+## R9–R16 回归入口
+
+| 范围 | 正向与反向检查 |
+|---|---|
+| [公开任务契约](../../tests/agent/research-contract.test.mjs) | 比较工具提交时的文件快照，拒绝同名改写、跨阶段来源和伪完成，检验有限修复和实际程序执行 |
+| [System B 演化](../../tests/local-memory/system-b-evolution.test.mjs) | 结构定位、歧义拒绝、整份与局部依赖的不同失效结果、上游撤销、重启及反馈 |
+| [实验工具与治理](../../tests/agent/e2e-lab.test.mjs) | 同材料对照文件级与片段级变化，研究程序仅在预装固定镜像中执行 |
+| [第三版评分与预算](../../tests/agent/e2e-v3.test.mjs) | 科研和工程判定分离，输入校准、重复读取与收尾策略，真实 Docker 复跑 |
+
+先运行 `corepack pnpm build`。启用容器专项时执行 `RSH_E2E_DOCKER_TEST=1 corepack pnpm check`，另用 `corepack pnpm exec eslint evaluations/e2e` 检查评测代码。单元测试与模型试验分别报告。历史任务的离线重评不会替代新协议上的模型行为测量。

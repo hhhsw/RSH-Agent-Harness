@@ -41,7 +41,7 @@ async function openAgent(options: AgentOptions & { permissionMode: PermissionMod
   options.signal?.throwIfAborted();
 
   const interaction = options.interaction;
-  const planner = new Planner(options.completionCheck);
+  const planner = new Planner(options.completionCheck, options.researchTask);
   const assembly = await bootstrapAgent(workspace, sessionId, selection.model, selection.modelId, timeout, {
     ...options,
     interaction: interaction && {

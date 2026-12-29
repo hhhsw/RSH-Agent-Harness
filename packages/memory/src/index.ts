@@ -43,11 +43,13 @@ export { openWorkspaceMemory } from './local-memory';
 export type { LocalMemoryChange, LocalMemoryKind } from './local-memory';
 export { openSystemB, resolveSystemBDirectory, SystemBStore } from './system-b/store';
 export { extractSystemBMemory } from './system-b/extraction';
+export { listSystemBLocators, makeSystemBFragmentSource, systemBSourceCurrent } from './system-b/fragments';
 export { SYSTEM_B_TYPES } from './system-b/types';
 export type {
-  SystemBAuditRecord, SystemBCandidate, SystemBConfidence, SystemBEntry, SystemBEvidenceInvalidation,
+  SystemBAuditRecord, SystemBCandidate, SystemBConfidence, SystemBEntry, SystemBEntryRef, SystemBEvidenceInvalidation,
+  SystemBEvidenceRefresh, SystemBFeedback, SystemBFeedbackItem, SystemBFragment,
   SystemBExtractionRequest, SystemBExtractionResult, SystemBOptions, SystemBPendingReview, SystemBProjection, SystemBReceipt,
-  SystemBReconciliation, SystemBRecord, SystemBScope, SystemBSource, SystemBSourceRef, SystemBState,
+  SystemBLocator, SystemBReconciliation, SystemBRecord, SystemBScope, SystemBSource, SystemBSourceRef, SystemBState,
   SystemBTransition, SystemBType, SystemBVerification, SystemBVerificationCheck,
 } from './system-b/types';
 export { trialMigrateSystemB } from './system-b/migration';

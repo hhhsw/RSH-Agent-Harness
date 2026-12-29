@@ -39,6 +39,8 @@ export interface ModelRequest {
   tools: readonly ToolDescriptor[];
   model?: string;
   signal?: AbortSignal;
+  /** The host has reserved this request for a tool-free final answer. */
+  closing?: boolean;
 }
 
 export interface ModelOutput {

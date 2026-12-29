@@ -113,3 +113,16 @@ export function buildContext(input: ContextBuildInput): BuiltContext {
 export const recentContextBuilder: ContextBuilderPort = {
   build: async input => buildContext(input),
 };
+
+export const completeContextBuilder: ContextBuilderPort = {
+  allowLossyReduction: false,
+  async build(input) {
+    const messages = [systemMessage(input.rolePrompt), ...input.history.map(stored => stored.message)];
+    const temporary = temporaryMessage(input.temporaryMaterials);
+    if (temporary) messages.push(temporary);
+    if (messagesLength(messages) > assertContextBudget(input.budget)) {
+      throw new HarnessError('CONTEXT_OVERFLOW', 'complete context exceeds the local character budget');
+    }
+    return { messages, selectedNodeIds: input.history.map(stored => stored.nodeId) };
+  },
+};

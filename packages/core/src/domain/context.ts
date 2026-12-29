@@ -40,6 +40,8 @@ export interface BuiltContext {
 }
 
 export interface ContextBuilderPort {
+  /** A builder may require its full evidence projection to fit before a model call. */
+  readonly allowLossyReduction?: boolean;
   build(input: ContextBuildInput): Promise<BuiltContext>;
   buildReduced?(input: ContextBuildInput, reduce: (reservedHistoryChars: number) => ContextBuildInput): Promise<BuiltContext>;
 }

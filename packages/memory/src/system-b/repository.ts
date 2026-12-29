@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { digestOf } from '../provider';
 import { ftsTerms, validDigest } from './governance';
-import type { SystemBAuditRecord, SystemBEntry, SystemBReconciliation } from './types';
+import type { SystemBAuditRecord, SystemBEntry, SystemBEntryRef, SystemBReconciliation, SystemBSourceRef } from './types';
 
 export type StoredEntry = Omit<SystemBEntry, 'text'> & { key: string };
 export type EntryMatch = { entry: SystemBEntry; rank: number };
@@ -70,6 +70,7 @@ const ftsSchema = 'CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(id U
 type JournalChange =
   | { kind: 'entry'; entry: StoredEntry }
   | { kind: 'retire'; id: string; version: string }
+  | { kind: 'refresh'; id: string; version: string; exceptions: string[] }
   | { kind: 'extraction'; request: string; fingerprint: string; plan: string }
   | { kind: 'audit'; fingerprint: string; audit: SystemBAuditRecord };
 
@@ -138,6 +139,12 @@ export class SystemBRepository {
           CREATE TABLE IF NOT EXISTS retired_sources (
             id TEXT NOT NULL,
             version TEXT NOT NULL,
+            PRIMARY KEY (id, version)
+          );
+          CREATE TABLE IF NOT EXISTS checked_documents (
+            id TEXT NOT NULL,
+            version TEXT NOT NULL,
+            exceptions TEXT NOT NULL,
             PRIMARY KEY (id, version)
           );
           CREATE TABLE IF NOT EXISTS audit (
@@ -239,6 +246,9 @@ export class SystemBRepository {
       for (const row of this.db.prepare('SELECT * FROM retired_sources').all()) {
         records.push({ kind: 'retire', id: String(row.id), version: String(row.version) });
       }
+      for (const row of this.db.prepare('SELECT * FROM checked_documents').all()) {
+        records.push({ kind: 'refresh', id: String(row.id), version: String(row.version), exceptions: JSON.parse(String(row.exceptions)) });
+      }
       for (const row of this.db.prepare('SELECT * FROM extractions').all()) {
         records.push({ kind: 'extraction', request: String(row.request), fingerprint: String(row.fingerprint), plan: String(row.plan) });
       }
@@ -294,6 +304,10 @@ export class SystemBRepository {
       case 'retire':
         this.db.prepare('INSERT OR IGNORE INTO retired_sources VALUES (?, ?)').run(change.id, change.version);
         break;
+      case 'refresh':
+        this.db.prepare('INSERT OR REPLACE INTO checked_documents VALUES (?, ?, ?)')
+          .run(change.id, change.version, JSON.stringify(change.exceptions));
+        break;
       case 'extraction':
         this.db.prepare('INSERT OR IGNORE INTO extractions VALUES (?, ?, ?)').run(change.request, change.fingerprint, change.plan);
         break;
@@ -319,6 +333,47 @@ export class SystemBRepository {
 
   isSourceRetired(id: string, version: string): boolean {
     return Boolean(this.db.prepare("SELECT 1 FROM retired_sources WHERE id = ? AND version IN (?, '*')").get(id, version));
+  }
+
+  refreshDocument(id: string, version: string, exceptions: string[]): void {
+    this.#record({ kind: 'refresh', id, version, exceptions });
+  }
+
+  isReferenceRetired(source: SystemBSourceRef): boolean {
+    if (this.isSourceRetired(source.id, source.version)) return true;
+    const fragment = source.fragment;
+    if (fragment && this.isSourceRetired(fragment.documentId, fragment.documentVersion)) return true;
+    const checked = this.db.prepare('SELECT exceptions FROM checked_documents WHERE id = ? AND version = ?')
+      .get(fragment?.documentId ?? source.id, fragment?.documentVersion ?? source.version);
+    return Boolean(checked && (!fragment || !(JSON.parse(String(checked.exceptions)) as string[]).includes(source.id + '@' + source.version)));
+  }
+
+  validDependencies(refs: readonly SystemBEntryRef[] = [], forbidden?: string): boolean {
+    const stack = refs.map(ref => ({ ref, complete: false }));
+    const visiting = new Set<string>();
+    const verified = new Map<string, string>();
+    while (stack.length) {
+      const { ref, complete } = stack.pop()!;
+      if (complete) {
+        visiting.delete(ref.id);
+        verified.set(ref.id, ref.digest);
+        continue;
+      }
+      if (visiting.has(ref.id) || ref.id === forbidden) return false;
+      if (verified.has(ref.id)) {
+        if (verified.get(ref.id) !== ref.digest) return false;
+        continue;
+      }
+      const entry = this.metadata(ref.id);
+      if (!entry || entry.digest !== ref.digest || entry.state !== 'active' || !this.#validChain(entry)
+        || ['conflicted', 'refuted', 'needs-review'].includes(entry.verification)
+        || entry.sources.some(source => this.isReferenceRetired(source))) return false;
+      try { this.read(entry); } catch { return false; }
+      visiting.add(ref.id);
+      stack.push({ ref, complete: true });
+      for (const parent of entry.upstream ?? []) stack.push({ ref: parent, complete: false });
+    }
+    return true;
   }
 
   receipt(operation: string): { fingerprint: string; audit: SystemBAuditRecord } | undefined {
@@ -505,12 +560,16 @@ export class SystemBRepository {
     const result: EntryMatch[] = [];
     for (const row of rows) {
       const entry = this.#metadata(row);
-      if (entry.sources.some(source => this.isSourceRetired(source.id, source.version))) {
+      if (entry.sources.some(source => this.isReferenceRetired(source))) {
         degraded.push(entry.id + ':retired-source');
         continue;
       }
       if (!this.#validChain(entry)) {
         degraded.push(entry.id + ':version-link');
+        continue;
+      }
+      if (!this.validDependencies(entry.upstream, entry.id)) {
+        degraded.push(entry.id + ':upstream');
         continue;
       }
       try { result.push({ entry: this.read(entry), rank: Number(row.rank) }); }

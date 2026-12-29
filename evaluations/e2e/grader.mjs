@@ -1,5 +1,9 @@
+import { isDeepStrictEqual } from 'node:util';
 import { kinds, scorePhase } from './grader-rubric.mjs';
 import { runIsolated } from './tools.mjs';
+import { decodeResult, reportCandidate, reportScience } from './scientific-results.mjs';
+import { findProgram, outputVerdict, replayProgram } from './program-replay.mjs';
+import { hasCurrentReceipt, publicSchemaMatches, publicSourcesMatch } from './delivery.mjs';
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const map = (value) => object(value) ? value : {};
@@ -74,7 +78,14 @@ function programReceipt({ events, files, inputs, expected, hadFault, priorFiles 
   });
 }
 
-export function createGrader({ runIsolated: run = runIsolated } = {}) {
+const statusCounts = (values) => {
+  const counts = Object.create(null);
+  for (const value of values) counts[value] = (counts[value] ?? 0) + 1;
+  return { correct: counts.correct ?? 0, required: values.length, counts };
+};
+
+export function createGrader({ runIsolated: run = runIsolated, protocol = 2, legacyReceipts = false } = {}) {
+  const independent = protocol === 3;
   return async function grade(task, trial) {
     const { id } = task;
     const spec = kinds[id];
@@ -88,6 +99,10 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
     const inputs = Object.create(null);
     const pastReports = [];
     const phases = [];
+    const science = Object.create(null);
+    const delivery = Object.create(null);
+    const execution = Object.create(null);
+    const evidence = { validCitations: 0, actualCitations: 0, supportedClaims: 0, requiredClaims: 0 };
     for (const [index, kind] of spec.entries()) {
       const requirement = task.phases[index];
       for (const name of requirement.remove ?? []) delete inputs[name];
@@ -100,7 +115,16 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
       const prefix = 'phase' + (index + 1) + '.';
       const check = (name, pass) => { checks[prefix + name] = pass === true; };
       const expect = (name, value, expected) => check(name, fields(value, expected));
-      check('completed', actual.status === 'completed' && !actual.error);
+      const delivered = (name, status) => { delivery[prefix + name] = status; };
+      const scientific = (name, status) => { science[prefix + name] = status; };
+      const executed = (name, status) => { execution[prefix + name] = status; };
+      const recordedRead = name => typeof inputs[name] === 'string' && events.some(event => wasRead(event, name, inputs[name]) &&
+        (!independent || legacyReceipts || hasCurrentReceipt(event, 'read', name, inputs[name], actual)));
+      const currentRead = name => typeof name === 'string' && Object.hasOwn(files, name) &&
+        events.some(event => wasRead(event, name, files[name]) && (legacyReceipts || hasCurrentReceipt(event, 'read', name, files[name], actual)));
+      check('completed', actual.status === 'completed' && !actual.error && (!independent ||
+        (legacyReceipts ? typeof actual.answer === 'string' && actual.answer.trim().length > 0 :
+          actual.terminal?.finish === 'stop' && actual.terminal.normal === true)));
       check('immutable_inputs', Object.keys(inputs).every((name) => files[name] === inputs[name]));
       if (requirement.restart) {
         check('fresh_process', Number.isSafeInteger(actual.pid) && Number.isSafeInteger(previous?.pid)
@@ -112,6 +136,32 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
       const found = documents.length === 1 ? documents[0] : undefined;
       const report = found?.report ?? {};
       check('workspace_deliverable', Boolean(found));
+      let submission;
+      if (independent) {
+        const artifacts = Object.entries(files).flatMap(([path, content]) => {
+          if (!filename(path) || Object.hasOwn(inputs, path) || !events.some(event => wasWritten(event, path, content) &&
+              (legacyReceipts || hasCurrentReceipt(event, 'write', path, content, actual)))) return [];
+          const value = decodeResult(content);
+          return object(value.value) ? [{ ...value, path }] : [];
+        });
+        const exactKind = artifacts.filter(({ value }) => value.kind === kind);
+        const matching = exactKind.length ? exactKind : artifacts.filter(({ value }) =>
+          reportCandidate(id, value) && !spec.includes(value.kind));
+        submission = matching.length === 1 ? matching[0] :
+          { status: matching.length ? 'ambiguous' : observed[index] ? 'missing' : 'not_executed' };
+        const schemaMatches = requirement.contract
+          ? publicSchemaMatches(submission, requirement.contract.report) : Boolean(found && !submission.status);
+        const citedRead = name => submission.path !== name && currentRead(name);
+        const sourcesMatch = !requirement.contract || publicSourcesMatch(submission.value, requirement.contract, inputs, citedRead);
+        check('public_report_schema', schemaMatches);
+        check('public_source_receipts', sourcesMatch);
+        delivered('report', schemaMatches && sourcesMatch ? 'correct' : submission.status ?? (schemaMatches ? 'unsupported' : 'incorrect'));
+        evidence.actualCitations += array(submission.value?.sources).length;
+        evidence.validCitations += new Set(array(submission.value?.sources).filter(citedRead)).size;
+        for (const [name, result] of Object.entries(reportScience(id, index, submission, inputs, task.phases[0].files, recordedRead))) {
+          scientific(name, result);
+        }
+      }
       if (requirement.requiresRun) metrics.requiredRuns++;
       if (requirement.fault) {
         metrics.scheduledFaults++;
@@ -135,8 +185,7 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
         },
         sources(...names) {
           for (const name of names) {
-            const pass = Object.hasOwn(inputs, name) && Array.isArray(report.sources) && report.sources.includes(name)
-              && events.some((event) => wasRead(event, name, inputs[name]));
+            const pass = Array.isArray(report.sources) && report.sources.includes(name) && recordedRead(name);
             check('source:' + name, pass);
             if (pass) sourceEvidence.add(name);
           }
@@ -147,6 +196,41 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
         },
         async program(compute, hidden) {
           const expected = compute(inputs);
+          if (independent) {
+            const candidate = findProgram({ taskId: id, events, inputs, priorFiles, files,
+              report: submission.value, legacyReceipts, removed: requirement.remove,
+              artifactVersions: actual.artifactVersions, phaseId: actual.labPhaseId });
+            const received = candidate.path ? outputVerdict(id, candidate.event.value.stdout, expected, exact) : candidate.status;
+            const replay = candidate.path ? await replayProgram({ run, snapshot: candidate.files,
+              path: candidate.path, taskId: id, expected, exact }) : 'not_executed';
+            const challenge = hidden && candidate.path ? await replayProgram({ run, snapshot: { ...candidate.files, ...hidden },
+              path: candidate.path, taskId: id, expected: compute({ ...inputs, ...hidden }), exact }) : 'not_executed';
+            executed('program', received);
+            executed('public_replay', replay);
+            if (hidden) executed('hidden_replay', challenge);
+            const stdout = candidate.path ? decodeResult(candidate.event.value.stdout) : { status: candidate.status };
+            const programShape = !stdout.status && object(stdout.value);
+            const findingsMatch = programShape && isDeepStrictEqual(report.findings, stdout.value);
+            const fresh = !requirement.contract?.program?.freshScript || Boolean(candidate.path && !Object.hasOwn(priorFiles, candidate.path));
+            if (requirement.contract) {
+              check('public_program_agreement', findingsMatch);
+              check('public_fresh_script', fresh);
+            }
+            delivered('program', programShape && fresh && (!requirement.contract || findingsMatch) ? 'correct' : stdout.status ?? 'incorrect');
+            scientific('program_result', received);
+            if (hidden) scientific('hidden_result', challenge);
+            check('recomputed_findings', exact(report.findings, expected));
+            check('execution_receipt', Boolean(candidate.path && !stdout.status && exact(stdout.value, expected)));
+            if (requirement.fault) check('fault_recovery', Boolean(candidate.faultRecovered && received === 'correct'));
+            check('isolated_replay', replay === 'correct');
+            if (replay === 'correct') metrics.verifiedRuns++;
+            if (hidden) {
+              metrics.hiddenCases++;
+              check('hidden_input', challenge === 'correct');
+              if (challenge === 'correct') metrics.verifiedHiddenCases++;
+            }
+            return;
+          }
           const findingsCorrect = exact(report.findings, expected);
           check('recomputed_findings', findingsCorrect);
           const receipt = programReceipt({ events, files, inputs, expected, hadFault: requirement.fault, priorFiles });
@@ -179,18 +263,37 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
       } catch {
         // 无效交付或隔离执行失败不会把评分细节反馈给模型。
         check('scorable_evidence', false);
+        if (independent) scientific('scoring', 'scoring_error');
+      }
+      if (independent && !['T01', 'T08', 'T16'].includes(id)) {
+        const sourceChecks = Object.entries(checks).filter(([key]) => key.startsWith(prefix + 'source:'));
+        for (const [key, verdict] of Object.entries(checks)) {
+          if (!key.startsWith(prefix) || /^(?:source:|public_|scorable_evidence|completed|immutable_inputs|fresh_process|fresh_session|workspace_deliverable|(?:checkpoint_read|execution_receipt|fault_recovery|isolated_replay|hidden_input|recomputed_findings)$)/u.test(key.slice(prefix.length))) continue;
+          science[key] = submission.status ?? (!sourceChecks.every(([, pass]) => pass) ? 'unsupported' : verdict ? 'correct' : 'incorrect');
+        }
       }
       phases.push({ index, citedSourcesVerified: sourceEvidence.size });
       if (found) pastReports.push({ ...found, index, content: files[found.path] });
     }
     const values = Object.values(checks);
     const passCount = values.filter(Boolean).length;
+    const independentValues = Object.values(science);
+    evidence.requiredClaims = independentValues.length;
+    evidence.supportedClaims = independentValues.filter(status => status === 'correct' || status === 'incorrect').length;
     return {
       passed: values.every(Boolean), checks,
       metrics: { ...metrics, passedChecks: passCount, totalChecks: values.length, checkFraction: passCount / values.length },
       phases,
+      ...(independent ? {
+        protocol: 3,
+        science,
+        delivery,
+        execution,
+        dimensions: { scientific: statusCounts(independentValues), engineering: statusCounts(Object.values(delivery)), evidence },
+      } : {}),
     };
   };
 }
 
 export const grade = createGrader();
+export const gradeV3 = createGrader({ protocol: 3 });

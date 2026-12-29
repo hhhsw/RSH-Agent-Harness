@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -141,10 +142,10 @@ test('direct C counts stale entries only when projected and still considers olde
   assert.deepEqual({ entries, projected, omitted: omittedCount, stale }, { entries: 3, projected: 2, omitted: 1, stale: 1 });
 });
 
-async function retainSystem(memory, { phase, text, files, paths = Object.keys(files) }) {
-  const lab = createLab({ files });
+async function retainSystem(memory, { phase, text, files, paths = Object.keys(files), readOnly = [] }) {
+  const lab = createLab({ files, readOnly });
   for (const path of paths) await lab.call('read_file', { path });
-  const retained = await memory.retain({ files, phase, answer: 'MEMORY: ' + text, events: lab.events });
+  const retained = await memory.retain({ files, phase, answer: 'MEMORY: ' + text, events: lab.events, readOnly });
   return retained.events[0];
 }
 
@@ -204,7 +205,7 @@ test('ablation variants alter only the selected System B path and leave the orig
   const updated = { 'report.txt': 'revised condition' };
   const related = { ...original, 'other.txt': 'independent method' };
   const complete = deterministicExtraction();
-  assert.deepEqual(memoryAblations, ['no-extraction', 'no-conflict', 'no-invalidation', 'no-ranking', 'no-dedup']);
+  assert.deepEqual(memoryAblations, ['no-extraction', 'no-conflict', 'no-invalidation', 'no-ranking', 'no-dedup', 'file-level-invalidation']);
   const traces = new Map();
   for (const ablation of [...memoryAblations, undefined]) {
     const memory = await openMemory({ arm: 'D', directory: path, complete, ablation });
@@ -247,4 +248,103 @@ test('no-dedup commits two equivalent claims with independent sources', async t 
     assert.equal(result.receipts[0].decision, 'committed');
   }
   assert.equal((await memory.recall({ files, phase: 2 })).events[0].projected, 2);
+});
+
+test('D extracts atomic protocol and aggregate separately, with single-factor file granularity ablation', async t => {
+  const baseline = { 'ledger.json': '{"method":"Count all adjudicated observations","measurements":[1,0]}' };
+  const revised = { 'ledger.json': '{"method":"Count all adjudicated observations","measurements":[1,1]}' };
+  const complete = async messages => {
+    const { sources } = JSON.parse(messages[1].content);
+    const method = sources.find(source => source.fragment?.locator.pointer === '/method');
+    const file = sources.find(source => !source.fragment);
+    assert.equal(method.text, 'Count all adjudicated observations');
+    return { content: JSON.stringify({ candidates: [
+      { text: method.text, type: 'method', confidence: 'inferred', sourceIds: [method.id] },
+      { text: 'The pooled accuracy is 0.5', type: 'finding', confidence: 'inferred', sourceIds: [file.id] },
+    ] }) };
+  };
+  const path = await directory(t);
+  for (const ablation of [undefined, 'file-level-invalidation']) {
+    const options = { arm: 'D', directory: path, complete, ablation, independentJsonFields: { 'ledger.json': ['/method'] } };
+    let memory = await openMemory(options);
+    try {
+      const retained = await retainSystem(memory, { files: baseline, phase: 0, text: 'Preserve method and estimate', readOnly: ['ledger.json'] });
+      assert.deepEqual(retained.receipts.map(receipt => receipt.decision), ['committed', 'committed']);
+      await memory.close();
+      memory = await openMemory(options);
+      const projection = await memory.recall({ files: revised, phase: 1 });
+      assert.doesNotMatch(projection.text, /pooled accuracy/u);
+      const retirement = projection.events.find(event => event.name === 'memory.invalidate');
+      assert.equal(retirement.retained, ablation ? 0 : 1);
+      assert.equal(retirement.retainedFragments.length, ablation ? 0 : 1);
+      assert.equal(retirement.affected, ablation ? 2 : 1);
+      if (ablation) assert.equal(projection.text, '');
+      else assert.match(projection.text, /Count all adjudicated observations/u);
+      assert.equal(projection.events.at(-1).stale, 0);
+    } finally { await memory.close(); }
+  }
+});
+
+test('D grants narrow provenance only to exact atomic claims from observed immutable inputs', async t => {
+  const files = {
+    'ledger.json': '{"method":"Use only verified records","accuracy":0.75}',
+    'unobserved.json': '{"method":"Use an alternate criterion"}',
+  };
+  const complete = async messages => {
+    const { instruction, sources } = JSON.parse(messages[1].content);
+    assert.equal(sources.some(source => source.id.includes('unobserved')), false);
+    const fragment = sources.find(source => source.fragment);
+    const id = fragment?.id ?? 'fragment:forged';
+    return { content: JSON.stringify({ candidates: [
+      { text: instruction, type: 'method', confidence: 'inferred', sourceIds: [id] },
+    ] }) };
+  };
+  const memory = await openMemory({ arm: 'D', directory: await directory(t), complete });
+  t.after(() => memory.close());
+  const input = { files, paths: ['ledger.json'], text: 'Use only verified records' };
+  assert.equal((await retainSystem(memory, { ...input, phase: 0 })).status, 'invalid');
+  assert.equal((await retainSystem(memory, { ...input, text: 'The score is 0.75', phase: 1, readOnly: Object.keys(files) })).status, 'invalid');
+  assert.equal((await retainSystem(memory, { ...input, phase: 2, readOnly: ['ledger.json'] })).receipts[0].decision, 'committed');
+});
+
+test('D measures projection, actual report citation, and current source rereads separately', async t => {
+  const files = { 'observed.txt': 'a fixed protocol document' };
+  const memory = await openMemory({ arm: 'D', directory: await directory(t), complete: deterministicExtraction() });
+  t.after(() => memory.close());
+  const retained = await retainSystem(memory, { files, phase: 0, text: 'Protocol uses accuracy' });
+  const { entryId: id, digest } = retained.receipts[0];
+  const phases = [
+    { reads: true, listed: true, refs: [], expected: [0, 0, 1] },
+    { reads: false, listed: true, refs: [{ id, digest }], expected: [1, 0, 0] },
+    { reads: true, listed: false, refs: [{ id, digest }], expected: [1, 0, 1] },
+    { reads: true, listed: true, refs: [{ id, digest }, { id, digest: '0'.repeat(64) }], expected: [2, 1, 1] },
+  ];
+  for (const [index, { reads, listed, refs, expected }] of phases.entries()) {
+    const phase = index + 1;
+    const lab = createLab({ files, readOnly: Object.keys(files) });
+    const recall = await memory.recall({ files: lab.files, phase });
+    assert.equal(recall.events[0].projected, 1);
+    if (reads) await lab.call('read_file', { path: 'observed.txt' });
+    await lab.call('write_file', { path: 'report.json', content: JSON.stringify({
+      kind: 'test-report', sources: listed ? ['observed.txt'] : [], memoryReferences: refs,
+    }) });
+    const input = { files: lab.files, phase, events: lab.events };
+    assert.deepEqual(await memory.feedback(input), { events: [] });
+    const acceptedReport = { path: 'report.json', sha256: createHash('sha256').update(lab.files['report.json']).digest('hex') };
+    assert.deepEqual(await memory.feedback({ ...input, acceptedReport: { ...acceptedReport, sha256: '0'.repeat(64) } }), { events: [] });
+    const { events } = await memory.feedback({ ...input, acceptedReport });
+    assert.deepEqual([events[0].cited, events[0].valid, events[0].rechecked], expected);
+  }
+});
+
+test('D rejects a parseable extraction returned with the provider length finish reason', async t => {
+  const files = { 'observed.txt': 'an observed protocol' };
+  const extract = deterministicExtraction();
+  const memory = await openMemory({ arm: 'D', directory: await directory(t),
+    complete: async (...args) => ({ message: await extract(...args), finish: 'length' }) });
+  t.after(() => memory.close());
+  const retention = await retainSystem(memory, { files, phase: 0, text: 'Use protocol with fixed groups' });
+  assert.equal(retention.status, 'invalid');
+  assert.deepEqual(retention.receipts, []);
+  assert.equal((await memory.recall({ files, phase: 1 })).text, '');
 });

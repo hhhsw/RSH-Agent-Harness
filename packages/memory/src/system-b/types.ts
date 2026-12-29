@@ -1,6 +1,6 @@
 export const SYSTEM_B_TYPES = [
   'architecture', 'convention', 'decision', 'error-solution', 'pattern', 'pitfall', 'preference',
-  'hypothesis', 'method', 'experiment', 'finding', 'limitation',
+  'hypothesis', 'method', 'experiment', 'finding', 'limitation', 'observation', 'progress',
 ] as const;
 export type SystemBType = typeof SYSTEM_B_TYPES[number];
 export type SystemBScope = 'user' | 'project' | 'session';
@@ -9,6 +9,22 @@ export type SystemBConfidence = 'fact' | 'inferred' | 'experimental';
 export type SystemBState = 'active' | 'disabled' | 'superseded' | 'invalidated' | 'deleted';
 export type SystemBVerification = 'unverified' | 'supported' | 'conflicted' | 'refuted' | 'needs-review';
 
+export type SystemBLocator =
+  | { kind: 'json-pointer'; pointer: string; independent?: true }
+  | { kind: 'csv-cell'; row: string; column: string };
+
+export interface SystemBFragment {
+  locator: SystemBLocator;
+  documentId: string;
+  documentVersion: string;
+  digest: string;
+}
+
+export interface SystemBEntryRef {
+  id: string;
+  digest: string;
+}
+
 export interface SystemBSourceRef {
   id: string;
   version: string;
@@ -16,6 +32,7 @@ export interface SystemBSourceRef {
   branch?: string;
   task?: string;
   tool?: string;
+  fragment?: SystemBFragment;
 }
 export interface SystemBSource extends SystemBSourceRef {
   text: string;
@@ -28,7 +45,9 @@ export interface SystemBCandidate {
   sourceIds: readonly string[];
   tags?: readonly string[];
   evidenceIds?: readonly string[];
-  corrects?: { id: string; digest: string };
+  corrects?: SystemBEntryRef;
+  conditions?: readonly string[];
+  upstream?: readonly SystemBEntryRef[];
 }
 
 export interface SystemBOptions {
@@ -47,6 +66,8 @@ export interface SystemBEntry {
   tags: string[];
   sources: SystemBSourceRef[];
   evidenceIds: string[];
+  conditions?: string[];
+  upstream?: SystemBEntryRef[];
   confidence: SystemBConfidence;
   verification: SystemBVerification;
   state: SystemBState;
@@ -64,12 +85,15 @@ export interface SystemBReceipt {
   actor: string;
   scope: SystemBScope;
   candidateId: string;
-  decision: 'committed' | 'rejected' | 'duplicate' | 'pending' | 'transitioned';
+  decision: 'committed' | 'rejected' | 'duplicate' | 'pending' | 'transitioned' | 'observed';
   reason: string;
   sources: SystemBSourceRef[];
   entryId?: string;
   digest?: string;
   affectedIds?: string[];
+  retainedIds?: string[];
+  upstream?: SystemBEntryRef[];
+  feedback?: SystemBFeedbackItem[];
   checkId?: string;
   reviewedOperation?: string;
   at: number;
@@ -77,7 +101,7 @@ export interface SystemBReceipt {
 
 // 治理审计可以保留待审候选。常规写入回执只返回决定和相关元数据。
 export interface SystemBAuditRecord extends SystemBReceipt {
-  pending?: Pick<SystemBCandidate, 'text' | 'type' | 'confidence' | 'tags' | 'evidenceIds' | 'corrects'>;
+  pending?: Pick<SystemBCandidate, 'text' | 'type' | 'confidence' | 'tags' | 'evidenceIds' | 'corrects' | 'conditions' | 'upstream'>;
 }
 
 export interface SystemBRecord {
@@ -112,6 +136,32 @@ export interface SystemBEvidenceInvalidation {
   signal?: AbortSignal;
 }
 
+/** Trusted snapshot of a previously observed document and its current replacement, if present. */
+export interface SystemBEvidenceRefresh {
+  operation: string;
+  requestId: string;
+  actor: string;
+  scope: SystemBScope;
+  document: { id: string; version: string };
+  replacement?: string;
+  granularity?: 'fragment' | 'file';
+  signal?: AbortSignal;
+}
+
+export interface SystemBFeedbackItem extends SystemBEntryRef {
+  activity: 'projected' | 'cited' | 'rechecked';
+  outcome: 'observed' | 'current' | 'stale' | 'unverified' | 'unknown';
+}
+
+export interface SystemBFeedback {
+  operation: string;
+  requestId: string;
+  actor: string;
+  scope: SystemBScope;
+  items: readonly SystemBFeedbackItem[];
+  signal?: AbortSignal;
+}
+
 export interface SystemBProjection {
   text: string;
   entries: SystemBEntry[];
@@ -136,6 +186,10 @@ export interface SystemBExtractionRequest {
   sources: readonly SystemBSource[];
   /** Host-authorized entry and version for an explicit correction. */
   corrects?: SystemBCandidate['corrects'];
+  /** Host-authorized versions of prior claims that the extractor can cite. Same scope only. */
+  upstream?: readonly SystemBEntryRef[];
+  /** Host-observed whole documents required for candidates without an exact narrow source. */
+  requiredWholeSources?: readonly string[];
 }
 
 export interface SystemBExtractionResult {

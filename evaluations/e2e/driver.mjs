@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { createBudget, ExperimentError, limits, phaseCompleter, usd } from './provider.mjs';
 import { toolRepetition } from './summary.mjs';
+import { verdicts } from './scientific-results.mjs';
 
 export function digest(data) {
   return createHash('sha256').update(data).digest('hex');
@@ -151,7 +152,7 @@ export async function trialProcess({ directory, trace, dependencies, signal }) {
   };
 }
 
-export async function runTrial({ job, task, directory, transport, rates, budget, grade, signal, dependencies }) {
+export async function runTrial({ job, task, directory, transport, rates, budget, grade, signal, dependencies, protocol }) {
   const start = performance.now();
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const journal = makeJournal(join(directory, 'trace.jsonl'));
@@ -159,7 +160,7 @@ export async function runTrial({ job, task, directory, transport, rates, budget,
   const attempt = await open(join(directory, 'attempt'), 'wx', 0o600);
   try { await attempt.sync(); } finally { await attempt.close(); }
   await trace({ type: 'trial_start', job });
-  const trial = { ...job, phases: [] };
+  const trial = { ...job, phases: [], ...(protocol === 3 ? { protocol } : {}) };
   let project = { files: {}, readOnly: [] };
   let worker;
   try {
@@ -173,7 +174,8 @@ export async function runTrial({ job, task, directory, transport, rates, budget,
       project = phaseInputs(project, spec);
       await trace({ type: 'phase_start', phase, pid: worker.pid, restart: Boolean(spec.restart), files: project.files,
         readOnly: project.readOnly, fault: Boolean(spec.fault) });
-      const complete = phaseCompleter({ key: `${job.id}:${phase}`, transport, rates, budget, signal,
+      const context = protocol === 3 ? { model: job.model, enabled: job.arm !== 'A' && job.ablation !== 'no-context-control' } : undefined;
+      const complete = phaseCompleter({ key: `${job.id}:${phase}`, transport, rates, budget, signal, context,
         trace: row => trace({ phase, ...row }) });
       const result = await worker.phase({ spec, phase, arm: job.arm, ablation: job.ablation, ...project }, complete);
       await trace({ type: 'phase_end', result });
@@ -219,6 +221,64 @@ function publicPhase(phase) {
   };
 }
 
+function benchmarkDiagnostics(trial, rows, errors) {
+  const byStatus = statuses => Object.fromEntries(Object.entries(statuses ?? {}).filter(([key, status]) =>
+    /^[a-zA-Z][a-zA-Z0-9_.:-]{0,127}$/u.test(key) && verdicts.includes(status)));
+  const response = rows.filter(row => row.type === 'model_response');
+  const blocked = rows.filter(row => row.type === 'model_blocked');
+  const requests = rows.filter(row => row.type === 'model_request');
+  const statuses = [...Object.values(trial.score?.science ?? {}), ...Object.values(trial.score?.execution ?? {})];
+  const failedCheck = pattern => Object.entries(trial.score?.checks ?? {}).some(([key, ok]) => !ok && pattern.test(key));
+  const events = trial.phases.flatMap(phase => phase.memory);
+  const invalidations = events.filter(event => event.name === 'memory.invalidate');
+  const count = (name, field) => events.reduce((total, event) => total +
+    (event.name === name && Number.isSafeInteger(event[field]) ? event[field] : 0), 0);
+  const tags = {
+    model: response.some(row => row.error && /^(?:INVALID_|PROVIDER_|TOOL_NOT_ALLOWED)/u.test(row.error)),
+    context: errors.some(code => /^(?:CONTEXT_|INPUT_LIMIT)/u.test(code)),
+    budget: errors.some(code => /^(?:INPUT_LIMIT|REQUEST_LIMIT|SPEND_LIMIT|BUDGET_|FINALIZATION_LIMIT|USAGE_MISSING)/u.test(code)),
+    tool: rows.some(row => row.type === 'tool_receipt' && row.event.ok === false) ||
+      failedCheck(/\.(?:execution_receipt|fault_recovery|isolated_replay)$/u),
+    planning: trial.phases.some(phase => phase.harnessEvents.some(event => event.toolStopReason === 'no-progress' ||
+      event.payload?.toolStopReason === 'no-progress' || event.payload?.reason === 'no-progress')),
+    memory: count('memory.recall', 'stale') > 0 || trial.score?.metrics?.auditPropagatedOldRecommendation === 1,
+    evidence: failedCheck(/\.(?:source:|checkpoint_read|immutable_inputs)/u) || statuses.includes('unsupported'),
+    structure: Object.values(trial.score?.delivery ?? {}).some(status => status !== 'correct'),
+    termination: failedCheck(/(?:full_trial|\.completed)$/u) || errors.includes('RUN_CANCELLED'),
+    scoring: statuses.includes('scoring_error') || errors.includes('GRADER_ERROR') || failedCheck(/\.scorable_evidence$/u),
+    scientific_result: statuses.includes('incorrect') || statuses.includes('ambiguous'),
+  };
+  return {
+    protocol: 3,
+    science: byStatus(trial.score?.science),
+    delivery: byStatus(trial.score?.delivery),
+    execution: byStatus(trial.score?.execution),
+    dimensions: trial.score?.dimensions,
+    failureTags: trial.score?.passed ? [] : Object.keys(tags).filter(tag => tags[tag]),
+    normalTerminations: Object.entries(trial.score?.checks ?? {}).filter(([key, pass]) => pass && key.endsWith('.completed')).length,
+    memory: {
+      citations: count('memory.feedback', 'cited'), verifiedCitations: count('memory.feedback', 'valid'),
+      rechecked: count('memory.feedback', 'rechecked'),
+      retainedEntries: new Set(invalidations.flatMap(event => event.retainedIds ?? [])).size,
+      retainedFragments: new Set(invalidations.flatMap(event => (event.retainedFragments ?? []).map(ref =>
+        JSON.stringify([ref.id, ref.version])))).size,
+      staleProjections: count('memory.recall', 'stale'), projections: count('memory.recall', 'projected'),
+      incorrectPropagation: trial.score?.metrics?.auditPropagatedOldRecommendation ?? null,
+    },
+    context: {
+      estimatedInput: requests.reduce((sum, row) => sum + row.inputGuard, 0),
+      meteredInput: response.reduce((sum, row) => sum + (row.usage?.inputTokens ?? 0), 0),
+      comparedRequests: response.filter(row => row.usage).length,
+      underestimates: response.filter(row => row.softEstimateExceeded).length,
+      compactedReads: requests.reduce((sum, row) => sum + (row.context?.compactedReads ?? 0), 0),
+      requestsWithCompaction: requests.filter(row => row.context?.compactedReads).length,
+      proactiveClosings: requests.filter(row => row.context?.closingReason).length,
+      postCloseExtractionBlocks: blocked.filter(row => row.code === 'FINALIZATION_LIMIT' && row.purpose === 'memory-extraction').length,
+      blockedRequests: blocked.length,
+    },
+  };
+}
+
 export function publicTrial(trial, raw) {
   const rows = raw.toString('utf8').trim().split('\n').map(line => JSON.parse(line));
   const responses = rows.filter(row => row.type === 'model_response');
@@ -258,6 +318,7 @@ export function publicTrial(trial, raw) {
     toolRepetition: toolRepetition(phaseTools),
     inputTokens: responses.reduce((total, row) => total + (row.usage?.inputTokens ?? 0), 0),
     outputTokens: responses.reduce((total, row) => total + (row.usage?.outputTokens ?? 0), 0), traceSha256: digest(raw),
+    ...(trial.score?.protocol === 3 || trial.protocol === 3 ? { benchmark: benchmarkDiagnostics(trial, rows, errors) } : {}),
   };
 }
 
@@ -293,7 +354,7 @@ export async function runMatrix({ jobs, tasks, directory, rates, transports, cap
       if (snapshot.halted || snapshot.spent + snapshot.reserved + reserve > snapshot.cap) return;
       try {
         await runTrial({ job, task: indexed.get(job.task), directory: join(directory, job.id),
-          rates: modelRates, transport: transports[job.model], budget, grade, signal, dependencies });
+          rates: modelRates, transport: transports[job.model], budget, grade, signal, dependencies, protocol: manifest?.version });
       } catch (error) { fatal ??= error; }
     }
   }

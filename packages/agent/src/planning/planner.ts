@@ -6,6 +6,7 @@ import { callKey, checkTest, testInvocation, toolEvidence } from './checks';
 import { planningToolSource } from './tool-source';
 import type { CheckResult, CompletionCheck, PlanCheck, PlanningNotice, TaskPlan, TaskResult } from './types';
 import { validateChange } from './validation';
+import { ResearchTaskControl, type ResearchTaskInputs } from '../tasks/research-task-control';
 
 const MAX_REVISIONS = 2;
 const writeNames = new Set(['write', 'edit', 'apply_patch']);
@@ -36,6 +37,8 @@ interface TurnPlan {
   restored: readonly CommittedToolBatch[];
   userInputs: string[];
   completionRevised: boolean;
+  research?: ResearchTaskControl;
+  researchBatches: CommittedToolBatch[];
 }
 
 type Notify = (turnId: string, event: PlanningNotice) => void;
@@ -46,7 +49,7 @@ export class Planner {
   #latest?: TaskPlan;
   #latestResult?: TaskResult;
   #notify?: Notify;
-  constructor(private readonly completionCheck?: CompletionCheck) {}
+  constructor(private readonly completionCheck?: CompletionCheck, private readonly researchTask?: () => ResearchTaskInputs | undefined) {}
 
   setNotify(notify: Notify): void { this.#notify = notify; }
 
@@ -60,10 +63,12 @@ export class Planner {
   begin(turnId: string, restored: readonly CommittedToolBatch[] = [], userInputs: string[] = []): TaskPlan | undefined {
     this.#latest = undefined;
     this.#latestResult = undefined;
+    const research = this.researchTask?.();
     const state: TurnPlan = this.#current = {
       turnId, revision: 0, checks: [], paths: new Set(), committedWrites: new Set(),
       changedCalls: new Set(), writeAttempts: new Map(), uncertainWrite: false, restored,
-      userInputs, completionRevised: false,
+      userInputs, completionRevised: false, researchBatches: [...restored],
+      ...(research && { research: new ResearchTaskControl(research) }),
     };
     for (const { call, result, callNodeId } of toolEvidence(restored)) {
       if (!result.ok) continue;
@@ -85,6 +90,17 @@ export class Planner {
       }
     }
     return structuredClone(state.plan);
+  }
+
+  researchGuidance(): string | undefined { return this.#current?.research?.guidance(); }
+
+  committedBatch(batch: CommittedToolBatch, remaining: { rounds: number; tools: number }): void {
+    const state = this.#current;
+    if (!state?.research) return;
+    state.researchBatches.push(batch);
+    state.research.committed(toolEvidence(state.researchBatches), toolEvidence([batch]), batch.round, remaining);
+    const artifact = state.research.acceptance()?.artifact;
+    if (artifact) state.paths.add(artifact.file.path);
   }
 
   steer(text: string): void {
@@ -152,6 +168,22 @@ export class Planner {
     candidate.signal.throwIfAborted();
     const restored = toolEvidence(state.restored);
     const evidence = [...restored, ...toolEvidence(candidate.batches)];
+    if (state.research) {
+      const decision = state.research.review(evidence, candidate.round, candidate.candidate.text ?? '',
+        candidate.canRevise && !restored.length);
+      const acceptance = state.research.acceptance();
+      if (acceptance?.artifact) state.paths.add(acceptance.artifact.file.path);
+      if (decision.action === 'reject') {
+        state.result = this.#makeResult(state, decision.error.code === 'RESEARCH_TASK_PARTIAL' ? 'partial' : 'blocked',
+          decision.error.message.split('\n'));
+        return decision;
+      }
+      if (decision.action === 'revise') {
+        state.revision += 1;
+        this.#notify?.(state.turnId, { type: 'plan_revised', payload: { revision: state.revision, reason: 'Open public research task checks' } });
+        return decision;
+      }
+    }
     const completion = this.completionCheck?.({
       evidence, userInputs: state.userInputs, candidateText: candidate.candidate.text ?? '', toolStopReason: candidate.toolStopReason,
     });
@@ -186,7 +218,10 @@ export class Planner {
       const id = 'test:' + test.command + (test.cwd === '.' ? '' : ':' + test.cwd);
       inferred.set(id, { id, kind: 'shell-test', ...test, required: true });
     }
-    if (!plan && !inferred.size && !rejectedDirectories.size && !coverage && !operationBlocked) return { action: 'accept' };
+    if (!plan && !inferred.size && !rejectedDirectories.size && !coverage && !operationBlocked) {
+      if (state.research) state.result = this.#makeResult(state, 'completed', []);
+      return { action: 'accept' };
+    }
     const checks = await Promise.all([...plan?.checks ?? [], ...inferred.values()]
       .map(check => checkTest(check, evidence, state.changedCalls, restored.length, execution, candidate.signal)));
     candidate.signal.throwIfAborted();
@@ -237,6 +272,9 @@ export class Planner {
       || state.checks.some(check => check.status === 'passed');
     if (stalled) open.push('Automatic revision stopped after no new verification progress');
     state.result = this.#makeResult(state, hasProgress ? 'partial' : 'blocked', open);
+    if (state.research) return { action: 'reject', error: {
+      code: hasProgress ? 'RESEARCH_TASK_PARTIAL' : 'RESEARCH_TASK_BLOCKED', message: open.join('\n'),
+    } };
     return {
       action: 'stop',
       text: (hasProgress ? 'Task partially complete. ' : 'Task blocked. ') + open.join('\n'),
@@ -247,12 +285,14 @@ export class Planner {
     const state = this.#current;
     if (!state || !('turnId' in outcome) || state.turnId !== outcome.turnId) return;
     this.#current = undefined;
-    if (!state.plan && !state.result) return;
+    if (!state.plan && !state.result && !state.research) return;
     let result = state.result;
     if (outcome.status === 'cancelled') {
       result = this.#makeResult(state, 'cancelled', ['The user cancelled the active turn']);
     } else if (outcome.status !== 'completed') {
-      result = this.#makeResult(state, state.paths.size ? 'partial' : 'failed', [outcome.error.message]);
+      if (outcome.status !== 'incomplete' || !result) {
+        result = this.#makeResult(state, state.paths.size ? 'partial' : 'failed', [outcome.error.message]);
+      }
     } else if (!result) {
       result = this.#makeResult(state, 'blocked', ['No completion check confirmed the current task']);
     }

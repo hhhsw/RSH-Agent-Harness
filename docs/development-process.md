@@ -86,3 +86,20 @@ corepack pnpm rsh recheck --data-dir "$study" --approve
 ## R9–R16 交接
 
 已授权按[设计与验收](roadmap.md)更新文档并先发布截至第二轮先导的成果，再启动开发。R9–R12 负责公开契约与执行路径，R13–R14 负责 System B，R15 负责独立评测，R16 负责离线复核及后续真实实验。由主线维护进度，开发、测试与只读复审分派给独立子 Agent。原两轮预算均已完成指定试次。
+
+公开基线 `64402cc` 含两次先导和 R9–R16 设计，已核对公开 main，[远程 CI](https://github.com/hhhsw/RSH-Agent-Harness/actions/runs/52448896418)通过。后续开发在此基础上分别维护三个边界。
+
+| 范围 | 复用入口 | 送审要求 |
+|---|---|---|
+| R9、R11、R12 | SDK 的任务、验收与工具事件 | 过期回执、误报完成、循环和重写反例；模型只看到公开条件 |
+| R10、R15 | 计量、隔离复跑、参考计算 | 旧轨迹复核、逐请求费用保护、科研结果和严格验收分别给出分母 |
+| R13、R14 | System B 提取、事务及审计 | 片段与文件依赖、跨作用域、失效传播、重开和反馈 |
+| R16 | 独立工作区、协议摘要、冻结归档 | 限额、授权、匿名化及工作区隔离检查，分开报告离线和真实模型结果 |
+
+R16 新授权限第三轮 DeepSeek Flash 先导 24 次，共 10 美元。仅使用公开或合成输入。开发与独立预检通过后，在独立目录运行。正式、跨模型和消融不使用这笔预算。
+
+### 实现复用和边界
+
+- R9/R11/R12 复用本仓库 MIT 的 `@ah/agent` 0.2.0、`@ah/core` 0.1.0 与工具提交事件，使用 [Node.js 24.12.0 crypto](https://nodejs.org/download/release/v24.12.0/docs/api/crypto.html) 计算内容摘要。宿主公开验收只证明交付满足可见要求。
+- R13/R14 复用 MIT `@ah/memory` 0.1.0 的受限提取和事务日志。采用 [Node SQLite](https://nodejs.org/download/release/v24.12.0/docs/api/sqlite.html) 与 [SQLite 公有领域实现](https://sqlite.org/copyright.html)。结构定位参考 [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) 和 [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180.html)，只支持可明确定位的子集。
+- R10/R15 复用原本的费用账本、参考计算和 [Docker 运行隔离](https://docs.docker.com/reference/cli/docker/container/run/)。执行环境为 Node 24.12.0 和 Docker Engine 29.10.2。输入系数由第二轮记录校准，无新增分词器，不能据此保证跨模型精度。

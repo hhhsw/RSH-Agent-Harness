@@ -58,13 +58,71 @@ export function toolRepetition(phaseEvents) {
 function counts(rows, field) {
   const output = Object.create(null);
   for (const row of rows) {
-    for (const [key, count] of Object.entries(row[field] ?? {})) output[key] = (output[key] ?? 0) + count;
+    for (const [key, count] of Object.entries(row?.[field] ?? {})) output[key] = (output[key] ?? 0) + count;
   }
   return output;
 }
 
 function sum(rows, get) {
   return rows.reduce((total, row) => total + (get(row) ?? 0), 0);
+}
+
+function measured(correct, required) {
+  return { correct, required, rate: required ? correct / required : null };
+}
+
+function benchmarkSummary(eligible, recorded) {
+  const scored = recorded.filter(row => row.benchmark).map(row => row.benchmark);
+  if (!scored.length) return undefined;
+  const ratio = (dimension, numerator, denominator) => measured(
+    sum(scored, row => row.dimensions?.[dimension]?.[numerator]),
+    sum(scored, row => row.dimensions?.[dimension]?.[denominator]),
+  );
+  const replay = suffix => {
+    const verdicts = scored.flatMap(row => Object.entries(row.execution ?? {}))
+      .filter(([name]) => name.endsWith('.' + suffix)).map(([, status]) => status);
+    const attempted = verdicts.filter(status => status !== 'not_executed').length;
+    return { required: verdicts.length, attempted, ...measured(verdicts.filter(status => status === 'correct').length, verdicts.length),
+      statuses: counts(verdicts.map(status => ({ statuses: { [status]: 1 } })), 'statuses') };
+  };
+  const failures = eligible.filter(row => row.attempted && !row.passed).flatMap(row => (
+    row.benchmark?.failureTags ?? (row.status === 'interrupted' ? ['termination'] : ['scoring'])
+  ));
+  return {
+    scientific: ratio('scientific', 'correct', 'required'),
+    engineering: ratio('engineering', 'correct', 'required'),
+    strict: measured(eligible.filter(row => row.passed).length, eligible.filter(row => row.attempted).length),
+    scientificStatuses: counts(scored.map(row => row.dimensions?.scientific), 'counts'),
+    engineeringStatuses: counts(scored.map(row => row.dimensions?.engineering), 'counts'),
+    execution: {
+      scheduledFaults: sum(recorded, row => row.metrics?.scheduledFaults),
+      injectedFaults: sum(recorded, row => row.metrics?.injectedFaults),
+      successfulRetries: sum(recorded, row => row.metrics?.recoveredFaults),
+      programResults: replay('program'),
+      publicReplay: replay('public_replay'), hiddenReplay: replay('hidden_replay'),
+      normalTerminations: sum(scored, row => row.normalTerminations),
+      requiredTerminations: sum(recorded, row => row.metrics?.requiredPhases),
+    },
+    evidence: {
+      citations: ratio('evidence', 'validCitations', 'actualCitations'),
+      claims: ratio('evidence', 'supportedClaims', 'requiredClaims'),
+    },
+    memory: {
+      staleProjections: measured(sum(scored, row => row.memory.staleProjections), sum(scored, row => row.memory.projections)),
+      incorrectPropagations: measured(sum(scored, row => row.memory.incorrectPropagation),
+        scored.filter(row => typeof row.memory.incorrectPropagation === 'number').length),
+      verifiedCitations: measured(sum(scored, row => row.memory.verifiedCitations), sum(scored, row => row.memory.citations)),
+      retainedFragments: sum(scored, row => row.memory.retainedFragments),
+      retainedEntries: sum(scored, row => row.memory.retainedEntries),
+    },
+    context: counts(scored, 'context'),
+    cost: {
+      inputTokens: sum(recorded, row => row.inputTokens),
+      outputTokens: sum(recorded, row => row.outputTokens),
+      elapsedMs: sum(recorded, row => row.elapsedMs),
+    },
+    failureTags: counts(failures.map(tag => ({ tags: { [tag]: 1 } })), 'tags'),
+  };
 }
 
 function diagnostics(eligible, scored) {
@@ -85,6 +143,7 @@ function diagnostics(eligible, scored) {
   }
   const requestDetails = recorded.length > 0 && recorded.every(row => row.requestDiagnostics);
   const completeCost = recorded.length === eligible.filter(row => row.attempted).length;
+  const benchmark = benchmarkSummary(eligible, recorded);
   return {
     passed, costUsd, costPerSuccessUsd: passed && completeCost ? costUsd / passed : null, costCoverage: recorded.length,
     failed: scored.length - passed, interrupted: eligible.filter(row => row.status === 'interrupted').length,
@@ -101,6 +160,7 @@ function diagnostics(eligible, scored) {
       (row.errors?.length ? row.errors : ['CHECKS_FAILED']).map(code => [code, 1]),
     ) })), 'reasons'),
     tools,
+    ...(benchmark ? { benchmark } : {}),
   };
 }
 

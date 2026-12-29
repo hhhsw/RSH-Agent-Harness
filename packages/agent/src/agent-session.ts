@@ -623,13 +623,18 @@ export class LocalAgentSession implements AgentSession {
               this.#emit(startedId!, { type: 'steering_applied', payload: { inputId: input.id } });
             },
           })),
-          temporaryMaterials: () => [
-            ...(this.permissions.mode === 'plan' ? [{
-              id: 'permission-mode', text: 'Plan mode only permits read-only tools and previews. Inspect and propose a plan without publishing changes, running commands or contacting external tools.',
-            }] : []),
-            ...this.#assembly.skills?.materials() ?? [],
-          ],
+          temporaryMaterials: () => {
+            const guidance = this.#planner.researchGuidance();
+            return [
+              ...(this.permissions.mode === 'plan' ? [{
+                id: 'permission-mode', text: 'Plan mode only permits read-only tools and previews. Inspect and propose a plan without publishing changes, running commands or contacting external tools.',
+              }] : []),
+              ...this.#assembly.skills?.materials() ?? [],
+              ...(guidance ? [{ id: 'research-task-progress', text: guidance }] : []),
+            ];
+          },
           review: candidate => this.#planner.review(candidate, this.#assembly.execution),
+          observeCommittedBatch: (batch, remaining) => this.#planner.committedBatch(batch, remaining),
           beforeTool: (call, callNodeId) => this.#planner.beforeTool(call, callNodeId),
           draftDiscarded: reason => {
             this.#draft = undefined;

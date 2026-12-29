@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createAgent } from '../../packages/agent/dist/index.js';
+import { createAgent, inspectResearchTask, renderResearchTaskContract } from '../../packages/agent/dist/index.js';
 import { executeToolCall, ToolExecutionError } from '../../packages/core/dist/index.js';
 import { coreMessages, coreOutput, ExperimentError, limits, openAiTools } from './provider.mjs';
 
@@ -42,13 +42,16 @@ function completionCheck(spec, lab, withoutEvidence, trace) {
   };
 }
 
-function labToolDefinitions(lab, report) {
+const toolKey = (callNodeId, callId) => JSON.stringify([callNodeId, callId]);
+
+function labToolDefinitions(lab, report, receipts) {
   return lab.tools.map(({ function: schema }) => {
     const execute = async (args, context) => {
       const eventIndex = lab.events.length;
-      const result = await lab.call(schema.name, args);
-      const event = lab.events[eventIndex];
+      const { result, event } = lab.callWithEvent ? await lab.callWithEvent(schema.name, args)
+        : { result: await lab.call(schema.name, args), event: lab.events[eventIndex] };
       if (event) report({ type: 'tool_receipt', callId: context.callId, event });
+      if (event?.receipt) receipts.set(toolKey(context.callNodeId, context.callId), event.receipt);
       if (result.ok) return result.value;
       const message = typeof result.error === 'string' ? result.error : result.error?.message ?? 'Lab tool failed';
       const diagnostic = [result.value?.stderr, result.value?.stdout].filter(Boolean).join('\n').slice(0, 8192);
@@ -68,8 +71,8 @@ async function baseline({ complete, tools, definitions, prompt, history, signal 
     const { message, finish } = await complete([{ role: 'system', content: rolePrompt }, ...history],
       toolCount < limits.tools ? tools : [], 'main');
     history.push(message);
-    if (finish === 'stop') return { answer: message.content ?? '', status: 'completed' };
-    if (finish === 'length') return { answer: message.content ?? '', status: 'truncated' };
+    if (finish === 'stop') return { answer: message.content ?? '', status: 'completed', finish };
+    if (finish === 'length') return { answer: message.content ?? '', status: 'truncated', finish };
     for (const call of message.tool_calls) {
       let result;
       if (toolCount++ >= limits.tools) result = { ok: false, error: { code: 'TOOL_LIMIT', message: 'tool call limit exceeded' } };
@@ -92,9 +95,12 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
   let lastModelError;
   const history = [];
   const baselineId = randomUUID();
-  const onModel = async ({ messages, tools }) => {
+  const onModel = async ({ messages, tools, closing }) => {
     try {
-      return coreOutput(await complete(coreMessages(messages), openAiTools(tools), tools.length ? 'main' : 'context-or-final'));
+      const result = await complete(coreMessages(messages), openAiTools(tools),
+        closing && phaseState.spec.contract ? 'closing' : tools.length ? 'main' : 'context-or-final');
+      if (result.closing) phaseState.providerClosing = true;
+      return coreOutput(result);
     } catch (error) {
       lastModelError = safeCode(error, 'MODEL_ERROR');
       throw error;
@@ -110,7 +116,8 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
       if (tools.length !== toolNames.length || toolNames.some(name => !tools.some(tool => tool.function.name === name))) {
         throw new ExperimentError('INVALID_LAB_TOOLS');
       }
-      const definitions = labToolDefinitions(lab, report);
+      const receipts = new Map();
+      const definitions = labToolDefinitions(lab, report, receipts);
       const phasesMemory = [];
       const harnessEvents = [];
       const signal = AbortSignal.timeout(limits.deadlineMs);
@@ -120,21 +127,46 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
       let error;
       let sessionId;
       let context;
+      let finish;
       let stopObserving = () => {};
       lastModelError = undefined;
       phaseState = { definitions, lab, spec, trace: event => { harnessEvents.push(event); report(event); } };
+      const labReceipts = () => lab.events.flatMap(event => event.ok && event.receipt ? [event.receipt] : []);
+      const currentReview = () => spec.contract && inspectResearchTask({
+        contract: spec.contract, phaseId: lab.phaseId, startedFiles: lab.startedVersions, files: lab.snapshot(),
+        receipts: arm === 'A' || ablation === 'no-completion' || ablation === 'no-evidence' ? labReceipts() : [],
+      });
+      const researchTask = spec.contract && {
+        contract: spec.contract, phaseId: lab.phaseId, startedFiles: lab.startedVersions, files: lab.snapshot,
+        receipts: evidence => ablation === 'no-evidence' ? labReceipts() : evidence.flatMap(({ call, result, callNodeId }) => {
+          const receipt = receipts.get(toolKey(callNodeId, call.callId));
+          return receipt && result.ok ? [receipt] : [];
+        }),
+        canRepair: () => !phaseState.providerClosing,
+        candidateText: cleanAnswer,
+        notify: event => phaseState.trace(event),
+      };
+      phaseState.researchTask = researchTask;
       try {
         memory = await openMemory({ arm, directory: join(directory, 'memory'),
           ablation: memoryAblations.includes(ablation) ? ablation : undefined,
-          complete: async (messages, memoryTools) => (await complete(messages, memoryTools, 'memory-extraction')).message });
+          complete: async (messages, memoryTools) => {
+            const response = await complete(messages, memoryTools, 'memory-extraction');
+            if (response.finish !== 'stop' || response.message?.tool_calls?.length) {
+              throw new ExperimentError('MEMORY_EXTRACTION_NOT_STOPPED');
+            }
+            return { ...response.message, ...response };
+          } });
         const recall = await memory.recall({ files: lab.files, phase, query: spec.prompt, readOnly });
         phasesMemory.push(...(recall.events ?? []));
         report({ type: 'memory_recall', records: recall.events ?? [] });
-        const prompt = recall.text ? `${spec.prompt}\n\nProject memory leads. Verify against current materials before relying on them.\n${recall.text}` : spec.prompt;
+        const publicPrompt = spec.contract ? renderResearchTaskContract(spec.contract) : spec.prompt;
+        const prompt = recall.text ? `${publicPrompt}\n\nProject memory leads. Verify against current materials before relying on them.\n${recall.text}` : publicPrompt;
         report({ type: 'phase_prompt', prompt, tools, rolePrompt });
         if (arm === 'A') {
           sessionId = baselineId;
-          ({ answer, status } = await baseline({ complete, tools, definitions, prompt, history, signal }));
+          ({ answer, status, finish } = await baseline({ complete, tools, definitions, prompt, history, signal }));
+          if (spec.contract && status === 'completed' && !cleanAnswer(answer)) status = 'protocol-error';
           if (status !== 'completed') error = status;
         } else {
           const workspace = join(directory, 'empty-workspace');
@@ -152,9 +184,14 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
               }, async dispose() {},
             }],
             settledToolSources: ['e2e.lab'], timeoutMs: limits.deadlineMs, rolePrompt, model: { complete: onModel },
-            ...(ablation === 'no-completion' ? {} : { completionCheck: input => completionCheck(
-              phaseState.spec, phaseState.lab, ablation === 'no-evidence', phaseState.trace,
-            )(input) }),
+            ...(spec.contract ? { contextHistory: 'complete', contextChars: 1_000_000 } : {}),
+            ...(spec.contract && ablation !== 'no-context-control' ? { executionLimits: spec.contract.budget } : {}),
+            ...(ablation === 'no-completion' ? {} : {
+              researchTask: () => phaseState.researchTask,
+              completionCheck: input => phaseState.spec.contract ? undefined : completionCheck(
+                phaseState.spec, phaseState.lab, ablation === 'no-evidence', phaseState.trace,
+              )(input),
+            }),
           });
           sessionId = session.id;
           if (session.tools.length !== tools.length || !session.tools.every(tool => toolNames.includes(tool.name))) {
@@ -162,6 +199,7 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
           }
           stopObserving = session.subscribe(event => {
             const { type, turnId, callId, round, timestamp, seq, payload } = event;
+            if (type === 'model_end') finish = payload.finishReason;
             // 保留可追踪字段。终态答复由下方完整记录。
             const captured = { type, turnId, callId, round, timestamp, seq,
               ...(['tool_start', 'tool_end', 'model_end', 'plan_updated', 'plan_revised', 'task_end'].includes(type) ? { payload } : {}) };
@@ -171,12 +209,20 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
           const outcome = await session.prompt(prompt);
           status = outcome.status;
           answer = outcome.status === 'completed' ? outcome.output.text ?? '' : outcome.text ?? '';
+          if (spec.contract && status === 'completed' && !cleanAnswer(answer)) status = 'protocol-error';
           if (status !== 'completed') error = lastModelError ?? outcome.error?.code ?? status;
           const inspected = await session.inspectContext();
           context = { historyCharacterEstimate: inspected.historyCharacterEstimate, characterBudget: inspected.characterBudget,
             lastRequestContext: inspected.lastRequestContext, summary: inspected.summary };
         }
         if (status === 'completed') {
+          const assessment = harnessEvents.findLast(event => event.acceptance)?.acceptance ?? currentReview();
+          if (assessment?.artifact && !assessment.issues.length) {
+            const feedback = await memory.feedback?.({ files: lab.files, phase, events: lab.events,
+              kind: spec.contract.report.kind, acceptedReport: assessment.artifact.file });
+            phasesMemory.push(...(feedback?.events ?? []));
+            if (feedback) report({ type: 'memory_feedback', records: feedback.events ?? [] });
+          }
           const retained = await memory.retain({ files: lab.files, phase, answer, events: lab.events, readOnly });
           phasesMemory.push(...(retained.events ?? []));
           report({ type: 'memory_retain', records: retained.events ?? [] });
@@ -186,8 +232,12 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
         stopObserving();
         try { await memory?.close(); } catch (failure) { error ??= safeCode(failure, 'MEMORY_CLOSE_FAILED'); }
       }
+      const terminal = spec.contract ? { finish: finish ?? null, normal: status === 'completed' && finish === 'stop' && !!cleanAnswer(answer) } : undefined;
+      const contractReview = spec.contract ? harnessEvents.findLast(event => event.acceptance)?.acceptance ?? currentReview() : undefined;
       return { phase, pid: process.pid, sessionId, status, answer: cleanAnswer(answer), ...(error ? { error } : {}),
         startedFiles: initialFiles, files: { ...lab.files }, events: lab.events, memory: phasesMemory,
+        ...(spec.contract ? { contractVersion: spec.contract.version, labPhaseId: lab.phaseId, contractReview, terminal,
+          artifactVersions: lab.snapshot().map(({ path, sha256, revision }) => ({ path, sha256, revision })) } : {}),
         harnessEvents, context, elapsedMs: performance.now() - start };
     },
     async close() { await session?.dispose(); },
