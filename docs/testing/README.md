@@ -98,3 +98,11 @@ node evaluations/research-matrix.mjs --write "$out"
 node evaluations/workflow.mjs --write "$out"
 node evaluations/workflow.mjs --case WF-18
 ```
+
+## 扩展场景
+
+[分组运行指南](../../evaluations/suite/README.md) · [实验协议](../evaluation/suite.md) · [本轮结果](../evaluation/results.md)
+
+新增回归使用 `node --test tests/agent/suite-*.test.mjs`。自动化回归检查评分器和代表性路径。耗时较长的完整矩阵和独立容量实验按运行指南单独执行。
+
+[48 项框架断言与 96 项治理逐例表](suite.md)按编号关联源码、既有案例及适用边界。

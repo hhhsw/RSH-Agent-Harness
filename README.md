@@ -2,7 +2,7 @@
 
 RSH 是面向科研任务的 TypeScript Agent SDK。它将模型行动、工具回执、证据版本和任务验收关联起来，并在来源变化后重新判断哪些结论可以继续使用。
 
-[科研 Agent Harness](#科研-agent-harness) · [长期记忆治理](#长期记忆治理) · [测试与评测](#测试与评测) · [使用指南](#使用指南)
+[科研 Agent Harness](#科研-agent-harness) · [长期记忆治理](#长期记忆治理) · [测试与评测](#测试与评测) · [旗舰案例](#旗舰案例) · [使用指南](#使用指南)
 
 ## 科研 Agent Harness
 
@@ -87,7 +87,11 @@ flowchart TB
 
 | 范围 | 指标 | 判定依据 | 实测结果 |
 |---|---|---|---:|
-| [工程测试](https://github.com/hhhsw/RSH-Agent-Harness/actions/runs/52340538298) | 自动化回归 | 单元、集成与端到端测试通过数 | 486/486 |
+| [科研场景库](evaluations/suite/research-cases.mjs) | 48 题 × 3 个条件 | 正常、异常和演化任务按各自预期验收 | 144/144 |
+| [框架专项](evaluations/suite/harness-cases.mjs) | 16 类能力 | 45 项直接覆盖，3 项仅局部覆盖 | 48/48 项断言 |
+| [治理生命周期](evaluations/suite/lifecycle-cases.mjs) | 32 个环节 | 86 项直接符合，2 项局部覆盖，8 项未达预期 | 88/96 |
+| [六组治理对照](docs/evaluation/results.md) | 禁用内容进入上下文 | 原文存取模拟与真实 System B，合成输入 | 7/8 与 0/8 |
+| [工程测试](docs/testing/README.md) | 自动化回归 | 单元、集成与端到端测试通过数 | 520/520 |
 | [科研任务](evaluations/research-cases.md) | 常规场景联合成功 | 答案、引用、任务状态与工具行为均符合预期 | 252/252 |
 | [评分器](evaluations/research-results.json) | 预设错误识别 | 识别伪造答案和虚假完成 | 2/2 |
 | [跨任务工作流](evaluations/workflow-cases.md) | 合成任务通过 | 文献、引用、统计、复现与交付等场景达标 | 24/24 |
@@ -100,9 +104,42 @@ flowchart TB
 | [真实模型对照](evaluations/pilot-v2-sample.json) | 旧结论进入初答输入 | 普通 Markdown 记忆与 System B 分别统计 | 3/3 与 0/3 |
 | 真实模型对照 | 核验后答对 | 无记忆、普通 Markdown、System B 三组分别统计 | 均为 4/4 |
 
-**结果边界**　治理的三例失败均由无关附录变更触发，文件版本变化使有效结论暂时不可用。记忆策略对照只覆盖一个模型的四个场景，观察到旧结论暴露减少，未观察到终答正确率提升。
+### 三模型跨会话实验
+
+36 个合成短答题 × 6 种记忆策略 × 3 个模型 × 5 次重复，共 3,240 次真实请求。每格 180 次。固定程序完成提取和治理，真实模型从当前可见的记忆中回答，按预先登记的短值判分。
+
+| 模型 | 无记忆 G0 | 直接存取 G1 | 加入版本失效 G4 | 完整 System B G5 |
+|---|---:|---:|---:|---:|
+| DeepSeek Flash | 30 | 114 | 175 | 180 |
+| DeepSeek V4 Pro | 30 | 97 | 162 | 165 |
+| Xiaomi MiMo V2.6 Flash | 30 | 115 | 175 | 180 |
+
+三个模型在 G5 相对 G1 的命中率提高了 36.11–37.78 个百分点，G5 相对 G4 的增量较小。这里测量字段回忆和应拒答行为。早期四项报告比较实验中，工具核验后的终答正确率没有改善。两组结果均不能外推为自主完成开放科研任务的成功率。
+
+[逐项断言](docs/testing/suite.md) · [六组完整结果与十项消融](docs/evaluation/results.md) · [脱敏归档](evaluations/suite/results.json)
 
 [测试覆盖](docs/testing/README.md) · [指标定义与分阶段耗时](docs/evaluation/README.md) · [复现实验](evaluations/README.md) · [持续集成](https://github.com/hhhsw/RSH-Agent-Harness/actions/workflows/ci.yml)
+
+## 旗舰案例
+
+以下流程在本机通过 SDK 运行，使用固定模型、临时工作区和真实工具回执。F01 和 F06 使用[三篇论文的可核查摘录](evaluations/suite/papers.json)。其余为合成实验，F03 复算已有指标，F06 由宿主时钟触发两次本机 MCP 调用。
+
+| 编号 | 研究任务 | 验收重点 |
+|---|---|---|
+| F01 | 多篇论文综述与证据核查 | 区分原报告和复现实验的读数，回溯页码和表号 |
+| F02 | 从对照设计到统计分析 | 基于已登记的终点与分组计算差异 |
+| F03 | 多模型消融复算 | 中断后只补跑未完成模型，核对两组消融差值 |
+| F04 | 跨会话项目交接 | 新会话找回样本量上限，阻止超出协议的方案 |
+| F05 | 新实验推翻历史结论 | 撤下旧排名，审核更正并验证新结论可见 |
+| F06 | 分期追踪论文与更新综述 | 通过 Schedule 和 MCP 检出新增文献，保留两期证据 |
+
+按下方步骤构建后，在仓库根目录运行单个案例。省略 `--case F01` 可执行全部六项。
+
+```sh
+node evaluations/suite/flagship.mjs --case F01
+```
+
+输出依次可查研究目标、输入、计划、工具回执、审批、证据、记忆变化、交付物和验收结果。完整场景见[运行指南](evaluations/suite/README.md)、[评测协议](docs/evaluation/suite.md)和[分项结果](docs/evaluation/results.md)。
 
 ## 使用指南
 

@@ -60,3 +60,9 @@ corepack pnpm rsh recheck --data-dir "$study" --approve
 ## 技术调研与复用
 
 使用外部组件前核对维护来源、版本、许可、数据边界和验证方式。优先复用仓库里的公开接口。评测采用单独的预期与证据规则，不能让模型直接看到答案。新增依赖时更新锁文件。有关数据存储、故障恢复和迁移，见[长期记忆设计](memory.md)。
+
+## 扩展评测验收
+
+本轮在 Node.js 24.12.0 上完成构建、12 个工作区包边界检查和 520 项自动化回归。评测目录另跑 `corepack pnpm exec eslint evaluations/suite`。科研评分器经过重复结束事件、缺失审批、错误产物路径和无效审批字段的反例复核。新增测试和评分器的入口见[场景库与实验协议](evaluation/suite.md)。
+
+修改评测时先运行对应的 `tests/agent/suite-*.test.mjs`，再在独立目录复跑需要更新的组。更改评分前后保留原记录并逐项解释差异。生成归档后运行 `node evaluations/suite/report.mjs --verify evaluations/suite/results.json`，检查[分组结果](evaluation/results.md)是否一致。线上请求只在模型与预算已确定时执行，日常回归不产生外部推理费用。

@@ -54,3 +54,5 @@ node evaluations/paired.mjs --live > "$out/paired-live.json"
 ```
 
 保留模型名称、日期、失败记录和预算。发布前复核脱敏情况，勿上传本地配置。服务端版本和采样可能变化，重新采集不保证逐字复现。
+
+[扩展场景库](suite/README.md)提供科研任务、架构契约、记忆治理、消融与跨会话实验的独立入口。

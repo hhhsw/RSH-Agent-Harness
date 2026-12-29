@@ -1,0 +1,25 @@
+[
+  {
+    "id": "P1", "title": "Matching Networks for One Shot Learning", "year": 2016,
+    "url": "https://arxiv.org/abs/1606.04080v2", "method": "Matching Nets",
+    "dataset": "miniImageNet", "metric": "Accuracy", "unit": "%", "value": 46.6,
+    "setting": "5-way 1-shot, cosine FCE, fine-tuning", "page": 7, "table": 2,
+    "sha256": "b7de55ec0d5ba731f1646e6734167551b98253c2de7a7e8f26944de5c3095844"
+  },
+  {
+    "id": "P2", "title": "Prototypical Networks for Few-shot Learning", "year": 2017,
+    "url": "https://arxiv.org/abs/1703.05175v2", "method": "ProtoNet",
+    "dataset": "miniImageNet", "metric": "Accuracy", "unit": "%", "value": 49.42,
+    "setting": "5-way 1-shot, Euclidean, 30-way training, no fine-tuning", "page": 6, "table": 2,
+    "ci95HalfWidth": 0.78, "episodes": 600,
+    "sha256": "c666e006cb450602a1b71d100766c21c970061ed6b3c2c7b2a7a6cdb85b32acc"
+  },
+  {
+    "id": "P3", "title": "A Closer Look at Few-shot Classification", "year": 2019,
+    "url": "https://arxiv.org/abs/1904.04232v2", "method": "ProtoNet reimplementation",
+    "dataset": "miniImageNet", "metric": "Accuracy", "unit": "%", "value": 47.74,
+    "setting": "5-way 1-shot, Conv-4, 30-way training, ProtoNet# Ours", "page": 7, "table": 1,
+    "ci95HalfWidth": 0.84, "episodes": 600, "reportedValue": 49.42,
+    "sha256": "a6dfc4183619a91a5e19e4f3da6d63d5386455f3ade0f6ed5a049812ed73c85b"
+  }
+]

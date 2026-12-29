@@ -89,3 +89,5 @@
 [驱动层记录](../../evaluations/paired-sample.json)比较相同模型、输入和工具下的两种运行方式。八对任务全部双方通过。每组四次完整作答，四次正确报告缺口，每组调用模型 16 次，各消耗 9,272 token。比较工具已经提供完整的比较结果，这组实验用于检查 SDK 接入是否改变交付行为。它没有测出正确率优势，也无法隔离网络波动与框架开销。
 
 要验证多步骤自主决策的收益，后续对照需要让模型自行选择材料和工具，预先固定每题的验收条件与预算，并按独立任务统计配对差异。可参考 [ScienceAgentBench](https://github.com/OSU-NLP-Group/ScienceAgentBench) 的执行结果核验与 [Agent 评测方法](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) 的轨迹分析。
+
+[扩展场景库与实验协议](suite.md)记录科研任务、架构能力、记忆治理和跨会话对照。
