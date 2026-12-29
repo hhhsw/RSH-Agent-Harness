@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createAgent, inspectResearchTask, renderResearchTaskContract } from '../../packages/agent/dist/index.js';
+import { createAgent, inspectResearchTask, renderResearchTaskContract, researchTaskPromptVersion } from '../../packages/agent/dist/index.js';
 import { executeToolCall, ToolExecutionError } from '../../packages/core/dist/index.js';
 import { coreMessages, coreOutput, ExperimentError, limits, openAiTools } from './provider.mjs';
 
@@ -50,7 +50,7 @@ function labToolDefinitions(lab, report, receipts) {
       const eventIndex = lab.events.length;
       const { result, event } = lab.callWithEvent ? await lab.callWithEvent(schema.name, args)
         : { result: await lab.call(schema.name, args), event: lab.events[eventIndex] };
-      if (event) report({ type: 'tool_receipt', callId: context.callId, event });
+      if (event) report({ type: 'tool_receipt', callId: context.callId, callNodeId: context.callNodeId, event });
       if (event?.receipt) receipts.set(toolKey(context.callNodeId, context.callId), event.receipt);
       if (result.ok) return result.value;
       const message = typeof result.error === 'string' ? result.error : result.error?.message ?? 'Lab tool failed';
@@ -162,7 +162,8 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
         report({ type: 'memory_recall', records: recall.events ?? [] });
         const publicPrompt = spec.contract ? renderResearchTaskContract(spec.contract) : spec.prompt;
         const prompt = recall.text ? `${publicPrompt}\n\nProject memory leads. Verify against current materials before relying on them.\n${recall.text}` : publicPrompt;
-        report({ type: 'phase_prompt', prompt, tools, rolePrompt });
+        report({ type: 'phase_prompt', prompt, tools, rolePrompt,
+          ...(spec.contract ? { contractPromptVersion: researchTaskPromptVersion } : {}) });
         if (arm === 'A') {
           sessionId = baselineId;
           ({ answer, status, finish } = await baseline({ complete, tools, definitions, prompt, history, signal }));
@@ -236,7 +237,8 @@ export function makeWorker({ createLab, openMemory, memoryAblations = [], comple
       const contractReview = spec.contract ? harnessEvents.findLast(event => event.acceptance)?.acceptance ?? currentReview() : undefined;
       return { phase, pid: process.pid, sessionId, status, answer: cleanAnswer(answer), ...(error ? { error } : {}),
         startedFiles: initialFiles, files: { ...lab.files }, events: lab.events, memory: phasesMemory,
-        ...(spec.contract ? { contractVersion: spec.contract.version, labPhaseId: lab.phaseId, contractReview, terminal,
+        ...(spec.contract ? { contractVersion: spec.contract.version, contractPromptVersion: researchTaskPromptVersion,
+          labPhaseId: lab.phaseId, contractReview, terminal,
           artifactVersions: lab.snapshot().map(({ path, sha256, revision }) => ({ path, sha256, revision })) } : {}),
         harnessEvents, context, elapsedMs: performance.now() - start };
     },

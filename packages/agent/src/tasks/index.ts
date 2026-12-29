@@ -2,7 +2,7 @@
 export { TaskStore } from './store';
 export { ResearchTaskWorkflow, researchTaskValidator } from './research-workflow';
 export type { ResearchTaskEvaluation, ResearchWorkflowRefresh } from './research-workflow';
-export { inspectResearchTask, renderResearchTaskContract } from './research-contract';
+export { inspectResearchTask, renderResearchTaskContract, researchTaskPromptVersion } from './research-contract';
 export { ResearchTaskControl, type ResearchTaskInputs, type ResearchTaskNotice } from './research-task-control';
 export type {
   ResearchAcceptance, ResearchAcceptanceIssue, ResearchDeclaration, ResearchField, ResearchFileSnapshot,

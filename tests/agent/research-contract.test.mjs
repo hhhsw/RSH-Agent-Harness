@@ -3,11 +3,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { inspectResearchTask, renderResearchTaskContract } from '../../packages/agent/dist/index.js';
+import { inspectResearchTask, renderResearchTaskContract, researchTaskPromptVersion } from '../../packages/agent/dist/index.js';
+import { gradeV3 } from '../../evaluations/e2e/grader.mjs';
 import { loadTasks } from '../../evaluations/e2e/tasks.mjs';
 import { openMemory as openBenchmarkMemory } from '../../evaluations/e2e/memory.mjs';
 import { createLab, runIsolated } from '../../evaluations/e2e/tools.mjs';
 import { makeWorker } from '../../evaluations/e2e/worker.mjs';
+import { apiResult, makeOpenAiTransport } from '../../evaluations/e2e/provider.mjs';
 
 const tasks = await loadTasks();
 const task = id => tasks.find(item => item.id === id);
@@ -52,7 +54,7 @@ test('T01 requires an actual current source read, typed fields and source-bound 
     && claim.sources[0].receiptId === accepted.sources[0].receiptId));
   assert.doesNotMatch(renderResearchTaskContract(spec.contract), /https:\/\/|[0-9]{2}\.[0-9]{2}/u);
   await write(lab, 'extra.json', report);
-  assert.match(inspect(spec, lab).issues[0].message, /exactly one/u);
+  assert.match(inspect(spec, lab).issues[0].message, /仅保留一份/u);
 });
 
 test('T08 binds successful current execution, script revision, input snapshots and actual stdout', async () => {
@@ -187,18 +189,106 @@ const toolsReply = (...tools) => ({ finish: 'tool_calls', message: { role: 'assi
 } });
 const openMemory = async () => ({ recall: async () => ({}), retain: async () => ({}), async close() {} });
 
-async function workerCase(t, complete, phaseSpec, arm = 'B', memory = openMemory) {
+async function workerCase(t, complete, phaseSpec, arm = 'B', memory = openMemory, record = () => {}) {
   const directory = await mkdtemp(join(tmpdir(), 'research-contract-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const previous = process.cwd();
   process.chdir(directory);
-  const worker = makeWorker({ createLab, openMemory: memory, complete, report() {} });
+  const worker = makeWorker({ createLab, openMemory: memory, complete, report: record });
   try { return await worker.phase({ spec: phaseSpec, phase: 0, arm, files: phaseSpec.files, readOnly: Object.keys(phaseSpec.files) }); }
   finally {
     await worker.close();
     process.chdir(previous);
   }
 }
+
+test('all 31 phase renders define the actual fields on the JSON root', () => {
+  const phases = tasks.flatMap(task => task.phases);
+  assert.equal(phases.length, 31);
+  for (const { contract } of phases) {
+    const prompt = renderResearchTaskContract(contract);
+    assert.ok(prompt.startsWith(contract.goal));
+    assert.ok(prompt.includes('顶层 "kind" 的固定值为 ' + JSON.stringify(contract.report.kind)));
+    assert.match(prompt, /顶层 "sources" 是本阶段实际读取并用于核对的文件原名数组/u);
+    assert.match(prompt, /业务字段直接放在 JSON 根对象/u);
+    assert.match(prompt, /报告无需填写回执 ID/u);
+    const schema = JSON.parse(prompt.split('\n\n').at(-1));
+    assert.equal(schema.report, undefined);
+    assert.deepEqual(schema.reportSchema.fields, { ...contract.report.fields,
+      kind: { type: 'string', enum: [contract.report.kind] },
+      sources: { type: 'array', items: { type: 'string' }, requiredValues: contract.requiredSources } });
+  }
+});
+
+function mockWire(respond, captured) {
+  const transport = makeOpenAiTransport({ endpoint: 'https://research-contract.invalid', apiKey: 'mock-key', model: 'mock',
+    async fetchImpl(_url, options) {
+      const body = JSON.parse(options.body);
+      captured.push(body);
+      const { message, finish } = respond(body);
+      return new Response(JSON.stringify({ choices: [{ message, finish_reason: finish }],
+        usage: { prompt_tokens: 120, completion_tokens: 24 } }));
+    } });
+  return async (messages, tools) => apiResult(await transport({ messages, tools, maxTokens: 4096 }), tools);
+}
+
+test('mock provider receives the same serialized public contract and tools from A through D', async t => {
+  for (const task of tasks) {
+    for (const spec of task.phases) {
+      const requests = [];
+      for (const arm of ['A', 'B', 'C', 'D']) {
+        const traces = [];
+        const result = await workerCase(t, mockWire(() => reply('', 'length'), requests), spec, arm, openMemory,
+          event => traces.push(event));
+        assert.equal(result.status, 'truncated');
+        assert.equal(result.contractPromptVersion, researchTaskPromptVersion);
+        assert.equal(traces.find(event => event.type === 'phase_prompt').contractPromptVersion, researchTaskPromptVersion);
+      }
+      const inputs = requests.map(body => body.messages.find(message => message.role === 'user').content);
+      assert.deepEqual(inputs, Array(4).fill(renderResearchTaskContract(spec.contract)));
+      assert.deepEqual(requests.map(body => body.tools), Array(4).fill(requests[0].tools));
+    }
+  }
+});
+
+test('a T01 draft missing both root fields gets an in-place repair with committed batch receipts', async t => {
+  const spec = task('T01').phases[0];
+  const draft = routes(spec);
+  delete draft.kind;
+  delete draft.sources;
+  const requests = [];
+  const events = [];
+  const complete = mockWire(() => {
+    switch (requests.length) {
+      case 1: return toolsReply(
+        ['read-source', 'read_file', { path: 'papers.json' }],
+        ['write-report', 'write_file', { path: 'paper-draft.json', content: JSON.stringify(draft) }]);
+      case 2: return reply('The report has been written.');
+      case 3: return toolsReply(
+        ['write-report', 'write_file', { path: 'paper-draft.json', content: JSON.stringify(routes(spec)) }]);
+      default: return reply('The corrected report is paper-draft.json.');
+    }
+  }, requests);
+  const result = await workerCase(t, complete, spec, 'B', openMemory, event => events.push(event));
+  assert.equal(result.status, 'completed');
+  const corrections = requests[2].messages.map(message => message.content).join('\n');
+  assert.match(corrections, /修正现有文件 paper-draft\.json 的顶层 "kind"，固定值为 "routes"/u);
+  assert.match(corrections, /文件 paper-draft\.json 的顶层 "sources" 填为实际读取的文件原名数组/u);
+  assert.match(corrections, /业务字段直接放在 JSON 根对象/u);
+  assert.match(corrections, /报告无需填写回执 ID/u);
+  const beforeCandidate = requests[1].messages;
+  assert.deepEqual(beforeCandidate.find(message => message.tool_calls).tool_calls.map(call => call.id), ['read-source', 'write-report']);
+  assert.deepEqual(beforeCandidate.filter(message => message.role === 'tool').map(message => message.tool_call_id),
+    ['read-source', 'write-report']);
+  const receipts = events.filter(event => event.type === 'tool_receipt');
+  assert.equal(receipts[0].callNodeId, receipts[1].callNodeId);
+  assert.notEqual(receipts[1].callNodeId, receipts[2].callNodeId);
+  assert.equal(receipts[1].callId, receipts[2].callId);
+  assert.equal(result.contractReview.artifact.receiptId, receipts[2].event.receipt.id);
+  assert.equal(result.contractReview.sources[0].receiptId, receipts[0].event.receipt.id);
+  const score = await gradeV3(task('T01'), { phases: [result] });
+  assert.equal(score.passed, true, JSON.stringify(score.checks));
+});
 
 test('memory retains a normally stopped candidate and rejects the same JSON when truncated', async t => {
   const spec = task('T01').phases[0];

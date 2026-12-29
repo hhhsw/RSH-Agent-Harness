@@ -1,0 +1,791 @@
+{
+  "version": 3,
+  "sourceVersion": 2,
+  "matrix": "pilot",
+  "verification": {
+    "verifiedTraces": 24,
+    "unchangedStrict": 24,
+    "unchangedScientific": null
+  },
+  "calibration": {
+    "profile": {
+      "protocol": "v2-pilot:f9567c5",
+      "samples": 527,
+      "numerator": 5,
+      "denominator": 10,
+      "overhead": 256
+    },
+    "samples": 527,
+    "historicalGuardTotal": 7805201,
+    "actualInputTotal": 2266669,
+    "fixedGuardTotal": 3970180,
+    "fixedUnderestimates": 0,
+    "maximumGuardRelativeActual": 0.4398743216223936,
+    "heldOutByTask": [
+      {
+        "task": "T01",
+        "training": 448,
+        "holdout": 79,
+        "coefficient": 0.5,
+        "exceeded": 0
+      },
+      {
+        "task": "T08",
+        "training": 419,
+        "holdout": 108,
+        "coefficient": 0.4,
+        "exceeded": 14
+      },
+      {
+        "task": "T16",
+        "training": 187,
+        "holdout": 340,
+        "coefficient": 0.5,
+        "exceeded": 0
+      }
+    ],
+    "historicalInputDenials": 22,
+    "estimateOnlyWouldFit": 22,
+    "compactedEstimateWouldFit": 22,
+    "denialsWithCompaction": 0
+  },
+  "budget": null,
+  "differences": [],
+  "summary": {
+    "groups": [
+      {
+        "model": "deepseek-flash",
+        "arm": "A",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.16666666666666666,
+        "passed": 1,
+        "costUsd": 0.2267247,
+        "costPerSuccessUsd": 0.2267247,
+        "costCoverage": 6,
+        "failed": 5,
+        "interrupted": 0,
+        "modelRequests": 130,
+        "meteredCostUsd": 0.2267247,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 7
+        },
+        "finishReasons": {
+          "tool_calls": 125,
+          "stop": 5
+        },
+        "failedTaskReasons": {
+          "INPUT_LIMIT": 5
+        },
+        "tools": {
+          "executed": 157,
+          "successful": 145,
+          "repeated": 10,
+          "repeatedAfterSuccess": 5,
+          "recoveredAfterFailure": 4,
+          "successRate": 0.9235668789808917,
+          "repeatedRate": 0.06369426751592357
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 38,
+            "required": 54,
+            "rate": 0.7037037037037037
+          },
+          "engineering": {
+            "correct": 9,
+            "required": 14,
+            "rate": 0.6428571428571429
+          },
+          "strict": {
+            "correct": 1,
+            "required": 6,
+            "rate": 0.16666666666666666
+          },
+          "scientificStatuses": {
+            "correct": 38,
+            "missing": 14,
+            "ambiguous": 1,
+            "not_executed": 1
+          },
+          "engineeringStatuses": {
+            "correct": 9,
+            "missing": 4,
+            "ambiguous": 1
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "ambiguous": 1
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "not_executed": 1
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "not_executed": 1
+              }
+            },
+            "normalTerminations": 5,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 28,
+              "required": 29,
+              "rate": 0.9655172413793104
+            },
+            "claims": {
+              "correct": 38,
+              "required": 54,
+              "rate": 0.7037037037037037
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 1975989,
+            "meteredInput": 577609,
+            "comparedRequests": 130,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 0,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 7
+          },
+          "cost": {
+            "inputTokens": 577609,
+            "outputTokens": 44535,
+            "elapsedMs": 197774.230334
+          },
+          "failureTags": {
+            "context": 5,
+            "budget": 5,
+            "tool": 5,
+            "termination": 5,
+            "evidence": 4,
+            "structure": 4,
+            "scientific_result": 1
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "B",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.16666666666666666,
+        "passed": 1,
+        "costUsd": 0.2378331,
+        "costPerSuccessUsd": 0.2378331,
+        "costCoverage": 6,
+        "failed": 5,
+        "interrupted": 0,
+        "modelRequests": 138,
+        "meteredCostUsd": 0.2378331,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 6
+        },
+        "finishReasons": {
+          "tool_calls": 132,
+          "stop": 6
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 4
+        },
+        "tools": {
+          "executed": 165,
+          "successful": 154,
+          "repeated": 14,
+          "repeatedAfterSuccess": 9,
+          "recoveredAfterFailure": 3,
+          "successRate": 0.9333333333333333,
+          "repeatedRate": 0.08484848484848485
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 50,
+            "required": 54,
+            "rate": 0.9259259259259259
+          },
+          "engineering": {
+            "correct": 12,
+            "required": 14,
+            "rate": 0.8571428571428571
+          },
+          "strict": {
+            "correct": 1,
+            "required": 6,
+            "rate": 0.16666666666666666
+          },
+          "scientificStatuses": {
+            "correct": 50,
+            "missing": 4
+          },
+          "engineeringStatuses": {
+            "correct": 12,
+            "missing": 2
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "normalTerminations": 6,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 32,
+              "required": 34,
+              "rate": 0.9411764705882353
+            },
+            "claims": {
+              "correct": 50,
+              "required": 54,
+              "rate": 0.9259259259259259
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 2148839,
+            "meteredInput": 613857,
+            "comparedRequests": 138,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 0,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 6
+          },
+          "cost": {
+            "inputTokens": 613857,
+            "outputTokens": 44730,
+            "elapsedMs": 220658.440293
+          },
+          "failureTags": {
+            "context": 4,
+            "budget": 4,
+            "tool": 4,
+            "termination": 4,
+            "evidence": 2,
+            "structure": 2
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "C",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.3333333333333333,
+        "passed": 2,
+        "costUsd": 0.1854999,
+        "costPerSuccessUsd": 0.09274995,
+        "costCoverage": 6,
+        "failed": 4,
+        "interrupted": 0,
+        "modelRequests": 118,
+        "meteredCostUsd": 0.1854999,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 3
+        },
+        "finishReasons": {
+          "tool_calls": 109,
+          "stop": 9
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 3
+        },
+        "tools": {
+          "executed": 144,
+          "successful": 133,
+          "repeated": 10,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 7,
+          "successRate": 0.9236111111111112,
+          "repeatedRate": 0.06944444444444445
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 53,
+            "required": 54,
+            "rate": 0.9814814814814815
+          },
+          "engineering": {
+            "correct": 13,
+            "required": 14,
+            "rate": 0.9285714285714286
+          },
+          "strict": {
+            "correct": 2,
+            "required": 6,
+            "rate": 0.3333333333333333
+          },
+          "scientificStatuses": {
+            "correct": 53,
+            "missing": 1
+          },
+          "engineeringStatuses": {
+            "correct": 13,
+            "missing": 1
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "normalTerminations": 9,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 30,
+              "required": 30,
+              "rate": 1
+            },
+            "claims": {
+              "correct": 53,
+              "required": 54,
+              "rate": 0.9814814814814815
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 8,
+              "required": 12,
+              "rate": 0.6666666666666666
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 1627290,
+            "meteredInput": 474137,
+            "comparedRequests": 118,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 0,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 3
+          },
+          "cost": {
+            "inputTokens": 474137,
+            "outputTokens": 36049,
+            "elapsedMs": 181710.765208
+          },
+          "failureTags": {
+            "tool": 4,
+            "context": 3,
+            "budget": 3,
+            "evidence": 1,
+            "structure": 1,
+            "termination": 3,
+            "memory": 1
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "D",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0,
+        "passed": 0,
+        "costUsd": 0.23770980000000003,
+        "costPerSuccessUsd": null,
+        "costCoverage": 6,
+        "failed": 6,
+        "interrupted": 0,
+        "modelRequests": 141,
+        "meteredCostUsd": 0.23770980000000003,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 6
+        },
+        "finishReasons": {
+          "tool_calls": 130,
+          "stop": 11
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 5
+        },
+        "tools": {
+          "executed": 166,
+          "successful": 152,
+          "repeated": 25,
+          "repeatedAfterSuccess": 13,
+          "recoveredAfterFailure": 7,
+          "successRate": 0.9156626506024096,
+          "repeatedRate": 0.15060240963855423
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 47,
+            "required": 54,
+            "rate": 0.8703703703703703
+          },
+          "engineering": {
+            "correct": 12,
+            "required": 14,
+            "rate": 0.8571428571428571
+          },
+          "strict": {
+            "correct": 0,
+            "required": 6,
+            "rate": 0
+          },
+          "scientificStatuses": {
+            "correct": 47,
+            "missing": 7
+          },
+          "engineeringStatuses": {
+            "correct": 12,
+            "missing": 2
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "normalTerminations": 6,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 36,
+              "required": 36,
+              "rate": 1
+            },
+            "claims": {
+              "correct": 47,
+              "required": 54,
+              "rate": 0.8703703703703703
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 9,
+              "rate": 0
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 2053083,
+            "meteredInput": 601066,
+            "comparedRequests": 141,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 0,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 6
+          },
+          "cost": {
+            "inputTokens": 601066,
+            "outputTokens": 47825,
+            "elapsedMs": 223890.88575
+          },
+          "failureTags": {
+            "tool": 6,
+            "context": 5,
+            "budget": 5,
+            "evidence": 2,
+            "structure": 2,
+            "termination": 5
+          }
+        }
+      }
+    ],
+    "contrasts": [
+      {
+        "model": "deepseek-flash",
+        "treatment": "B",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": 0,
+        "interval95": [
+          0,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "C",
+        "control": "B",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": 0.16666666666666666,
+        "interval95": [
+          0,
+          0.5
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0.5
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "C",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.3333333333333333,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": -0.5
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": -0.5
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.16666666666666666,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": -0.5
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0
+          }
+        ]
+      }
+    ]
+  }
+}

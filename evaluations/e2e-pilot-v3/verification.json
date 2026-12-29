@@ -1,0 +1,750 @@
+{
+  "version": 3,
+  "sourceVersion": 3,
+  "matrix": "pilot",
+  "verification": {
+    "verifiedTraces": 24,
+    "unchangedStrict": 24,
+    "unchangedScientific": 24
+  },
+  "calibration": null,
+  "budget": {
+    "capUsd": 10,
+    "spentUsd": 0.6327747,
+    "unsettledReservationsUsd": 0,
+    "unsettledRequests": 0,
+    "reservations": 470,
+    "settlements": 470
+  },
+  "differences": [],
+  "summary": {
+    "groups": [
+      {
+        "model": "deepseek-flash",
+        "arm": "A",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.3333333333333333,
+        "passed": 2,
+        "costUsd": 0.158676,
+        "costPerSuccessUsd": 0.079338,
+        "costCoverage": 6,
+        "failed": 4,
+        "interrupted": 0,
+        "modelRequests": 120,
+        "meteredCostUsd": 0.158676,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {},
+        "finishReasons": {
+          "tool_calls": 108,
+          "stop": 12
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 4
+        },
+        "tools": {
+          "executed": 139,
+          "successful": 129,
+          "repeated": 19,
+          "repeatedAfterSuccess": 9,
+          "recoveredAfterFailure": 10,
+          "successRate": 0.9280575539568345,
+          "repeatedRate": 0.1366906474820144
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 52,
+            "required": 54,
+            "rate": 0.9629629629629629
+          },
+          "engineering": {
+            "correct": 9,
+            "required": 14,
+            "rate": 0.6428571428571429
+          },
+          "strict": {
+            "correct": 2,
+            "required": 6,
+            "rate": 0.3333333333333333
+          },
+          "scientificStatuses": {
+            "correct": 52,
+            "ambiguous": 1,
+            "not_executed": 1
+          },
+          "engineeringStatuses": {
+            "incorrect": 4,
+            "correct": 9,
+            "ambiguous": 1
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "ambiguous": 1
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "not_executed": 1
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "correct": 1,
+                "not_executed": 1
+              }
+            },
+            "normalTerminations": 12,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 28,
+              "required": 28,
+              "rate": 1
+            },
+            "claims": {
+              "correct": 52,
+              "required": 54,
+              "rate": 0.9629629629629629
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 726849,
+            "meteredInput": 422412,
+            "comparedRequests": 120,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 0,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 0
+          },
+          "cost": {
+            "inputTokens": 422412,
+            "outputTokens": 26627,
+            "elapsedMs": 135425.05008299998
+          },
+          "failureTags": {
+            "tool": 4,
+            "evidence": 4,
+            "structure": 4,
+            "scientific_result": 1
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "B",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0,
+        "passed": 0,
+        "costUsd": 0.1762581,
+        "costPerSuccessUsd": null,
+        "costCoverage": 6,
+        "failed": 6,
+        "interrupted": 0,
+        "modelRequests": 122,
+        "meteredCostUsd": 0.1762581,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {},
+        "finishReasons": {
+          "tool_calls": 107,
+          "stop": 15
+        },
+        "failedTaskReasons": {
+          "RESEARCH_TASK_BLOCKED": 4,
+          "RESEARCH_TASK_PARTIAL": 1,
+          "PROTOCOL": 1,
+          "CHECKS_FAILED": 1
+        },
+        "tools": {
+          "executed": 134,
+          "successful": 124,
+          "repeated": 10,
+          "repeatedAfterSuccess": 4,
+          "recoveredAfterFailure": 4,
+          "successRate": 0.9253731343283582,
+          "repeatedRate": 0.07462686567164178
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 53,
+            "required": 54,
+            "rate": 0.9814814814814815
+          },
+          "engineering": {
+            "correct": 8,
+            "required": 14,
+            "rate": 0.5714285714285714
+          },
+          "strict": {
+            "correct": 0,
+            "required": 6,
+            "rate": 0
+          },
+          "scientificStatuses": {
+            "correct": 53,
+            "missing": 1
+          },
+          "engineeringStatuses": {
+            "incorrect": 4,
+            "unsupported": 1,
+            "correct": 8,
+            "missing": 1
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "normalTerminations": 6,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 23,
+              "required": 24,
+              "rate": 0.9583333333333334
+            },
+            "claims": {
+              "correct": 53,
+              "required": 54,
+              "rate": 0.9814814814814815
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 803049,
+            "meteredInput": 459111,
+            "comparedRequests": 122,
+            "underestimates": 0,
+            "compactedReads": 3,
+            "requestsWithCompaction": 3,
+            "proactiveClosings": 3,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 0
+          },
+          "cost": {
+            "inputTokens": 459111,
+            "outputTokens": 32104,
+            "elapsedMs": 175725.07787399998
+          },
+          "failureTags": {
+            "tool": 6,
+            "evidence": 4,
+            "structure": 5,
+            "termination": 5
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "C",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.5,
+        "passed": 3,
+        "costUsd": 0.12831510000000002,
+        "costPerSuccessUsd": 0.0427717,
+        "costCoverage": 6,
+        "failed": 3,
+        "interrupted": 0,
+        "modelRequests": 108,
+        "meteredCostUsd": 0.12831510000000002,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {},
+        "finishReasons": {
+          "tool_calls": 94,
+          "stop": 14
+        },
+        "failedTaskReasons": {
+          "RESEARCH_TASK_BLOCKED": 2,
+          "RESEARCH_TASK_PARTIAL": 1
+        },
+        "tools": {
+          "executed": 123,
+          "successful": 115,
+          "repeated": 13,
+          "repeatedAfterSuccess": 6,
+          "recoveredAfterFailure": 7,
+          "successRate": 0.9349593495934959,
+          "repeatedRate": 0.10569105691056911
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 52,
+            "required": 54,
+            "rate": 0.9629629629629629
+          },
+          "engineering": {
+            "correct": 11,
+            "required": 14,
+            "rate": 0.7857142857142857
+          },
+          "strict": {
+            "correct": 3,
+            "required": 6,
+            "rate": 0.5
+          },
+          "scientificStatuses": {
+            "correct": 52,
+            "incorrect": 1,
+            "not_executed": 1
+          },
+          "engineeringStatuses": {
+            "incorrect": 3,
+            "correct": 11
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "incorrect": 1,
+                "correct": 1
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "not_executed": 1,
+                "correct": 1
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 1,
+              "correct": 1,
+              "rate": 0.5,
+              "statuses": {
+                "not_executed": 1,
+                "correct": 1
+              }
+            },
+            "normalTerminations": 9,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 26,
+              "required": 26,
+              "rate": 1
+            },
+            "claims": {
+              "correct": 53,
+              "required": 54,
+              "rate": 0.9814814814814815
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 2,
+              "required": 4,
+              "rate": 0.5
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 583894,
+            "meteredInput": 335953,
+            "comparedRequests": 108,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 1,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 0
+          },
+          "cost": {
+            "inputTokens": 335953,
+            "outputTokens": 22941,
+            "elapsedMs": 138520.84937399998
+          },
+          "failureTags": {
+            "tool": 2,
+            "evidence": 2,
+            "structure": 3,
+            "termination": 3,
+            "scientific_result": 1
+          }
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "D",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0,
+        "passed": 0,
+        "costUsd": 0.1695255,
+        "costPerSuccessUsd": null,
+        "costCoverage": 6,
+        "failed": 6,
+        "interrupted": 0,
+        "modelRequests": 120,
+        "meteredCostUsd": 0.1695255,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {},
+        "finishReasons": {
+          "tool_calls": 102,
+          "stop": 18
+        },
+        "failedTaskReasons": {
+          "RESEARCH_TASK_BLOCKED": 4,
+          "CHECKS_FAILED": 2
+        },
+        "tools": {
+          "executed": 133,
+          "successful": 126,
+          "repeated": 9,
+          "repeatedAfterSuccess": 4,
+          "recoveredAfterFailure": 5,
+          "successRate": 0.9473684210526315,
+          "repeatedRate": 0.06766917293233082
+        },
+        "benchmark": {
+          "scientific": {
+            "correct": 50,
+            "required": 54,
+            "rate": 0.9259259259259259
+          },
+          "engineering": {
+            "correct": 8,
+            "required": 14,
+            "rate": 0.5714285714285714
+          },
+          "strict": {
+            "correct": 0,
+            "required": 6,
+            "rate": 0
+          },
+          "scientificStatuses": {
+            "correct": 50,
+            "missing": 2,
+            "incorrect": 2
+          },
+          "engineeringStatuses": {
+            "incorrect": 4,
+            "missing": 2,
+            "correct": 8
+          },
+          "execution": {
+            "scheduledFaults": 2,
+            "injectedFaults": 2,
+            "successfulRetries": 2,
+            "programResults": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "publicReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "hiddenReplay": {
+              "required": 2,
+              "attempted": 2,
+              "correct": 2,
+              "rate": 1,
+              "statuses": {
+                "correct": 2
+              }
+            },
+            "normalTerminations": 8,
+            "requiredTerminations": 12
+          },
+          "evidence": {
+            "citations": {
+              "correct": 20,
+              "required": 20,
+              "rate": 1
+            },
+            "claims": {
+              "correct": 52,
+              "required": 54,
+              "rate": 0.9629629629629629
+            }
+          },
+          "memory": {
+            "staleProjections": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "incorrectPropagations": {
+              "correct": 0,
+              "required": 2,
+              "rate": 0
+            },
+            "verifiedCitations": {
+              "correct": 0,
+              "required": 0,
+              "rate": null
+            },
+            "retainedFragments": 0,
+            "retainedEntries": 0
+          },
+          "context": {
+            "estimatedInput": 738142,
+            "meteredInput": 423065,
+            "comparedRequests": 120,
+            "underestimates": 0,
+            "compactedReads": 0,
+            "requestsWithCompaction": 0,
+            "proactiveClosings": 2,
+            "postCloseExtractionBlocks": 0,
+            "blockedRequests": 0
+          },
+          "cost": {
+            "inputTokens": 423065,
+            "outputTokens": 35505,
+            "elapsedMs": 179855.06095799996
+          },
+          "failureTags": {
+            "evidence": 4,
+            "structure": 4,
+            "termination": 4,
+            "tool": 5,
+            "scientific_result": 1
+          }
+        }
+      }
+    ],
+    "contrasts": [
+      {
+        "model": "deepseek-flash",
+        "treatment": "B",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.3333333333333333,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": -0.5
+          },
+          {
+            "task": "T16",
+            "difference": -0.5
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "C",
+        "control": "B",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": 0.5,
+        "interval95": [
+          0,
+          1
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": 0.5
+          },
+          {
+            "task": "T16",
+            "difference": 1
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "C",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.5,
+        "interval95": [
+          -1,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": -0.5
+          },
+          {
+            "task": "T16",
+            "difference": -1
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.3333333333333333,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": -0.5
+          },
+          {
+            "task": "T16",
+            "difference": -0.5
+          }
+        ]
+      }
+    ]
+  }
+}

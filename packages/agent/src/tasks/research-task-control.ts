@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { CompletionDecision } from '@ah/core';
 import type { ToolEvidence } from '../planning/types';
 import type { ResearchAcceptance, ResearchFileSnapshot, ResearchFileVersion, ResearchTaskContract, ResearchTaskReceipt } from './research-contract-types';
-import { inspectResearchTask } from './research-contract';
+import { inspectResearchTask, reportInstructions } from './research-contract';
 
 export type ResearchTaskNotice =
   | { type: 'research_progress'; acceptance: ResearchAcceptance; round: number; unchangedBatches: number;
@@ -95,7 +95,8 @@ export class ResearchTaskControl {
     ].join('\n').slice(0, 2800);
     if (repair) {
       this.#repaired = true;
-      return { action: 'revise', feedback: 'Resolve the open public task checks before your final answer.\n' + feedback };
+      return { action: 'revise', feedback: '请在终答前修正以下公开验收问题。\n' + feedback
+        + '\n\n' + reportInstructions(this.inputs.contract) };
     }
     return { action: 'reject', error: { code: partial ? 'RESEARCH_TASK_PARTIAL' : 'RESEARCH_TASK_BLOCKED', message: feedback } };
   }

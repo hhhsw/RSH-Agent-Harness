@@ -134,3 +134,52 @@ test('extractor cannot authorize its own dependencies and feedback cannot promot
   const transitioned = store.transition({ ...operation('delete-hypothesis'), id: hypothesis.entryId, expectedDigest: hypothesis.digest, state: 'deleted' });
   assert.deepEqual(new Set(transitioned.affectedIds), new Set([approved.entryId, accepted.receipts[0].entryId]));
 });
+
+test('extraction request describes valid shapes and rejects malformed conditions and ineligible fragments', async t => {
+  const { open } = await fixture(t);
+  const store = open();
+  t.after(() => store.close());
+  const ledger = source('protocol.json', '{"method":"Group by cohort before computing means","setting":"holdout"}');
+  const fragment = makeSystemBFragmentSource(ledger, { kind: 'json-pointer', pointer: '/method' });
+  const whole = claim('observation', 'The grouping was applied to holdout records', [ledger], { conditions: ['holdout records'] });
+  const quote = claim('method', fragment.text, [fragment]);
+  const cases = [
+    { name: 'empty', candidates: [], status: 'empty' },
+    { name: 'string-condition', candidates: [{ ...whole, conditions: 'holdout records' }, quote], status: 'invalid' },
+    { name: 'wrong-fragment-text', candidates: [{ ...quote, text: 'Group before calculating means' }], status: 'invalid' },
+    { name: 'wrong-fragment-type', candidates: [{ ...quote, type: 'finding' }], status: 'invalid' },
+    { name: 'conditioned-fragment', candidates: [{ ...quote, conditions: ['holdout records'] }], status: 'invalid' },
+    { name: 'fragment-evidence', candidates: [{ ...whole, evidenceIds: [fragment.id] }], status: 'invalid' },
+    { name: 'supported-forms', candidates: [whole, quote], status: 'completed' },
+  ];
+  for (const { name, candidates, status } of cases) {
+    const request = { id: name, purpose: 'retain', scope: 'project', instruction: 'Retain supported information',
+      sources: [ledger, fragment], deadline: Date.now() + 3000 };
+    const model = {
+      async complete({ messages, tools }) {
+        assert.deepEqual(tools, []);
+        const prompt = messages[0].content[0].text;
+        assert.match(prompt, /"conditions" is an array of at most eight nonempty strings.*even if there is only one/u);
+        assert.match(prompt, /"tags" and "evidenceIds" are arrays of strings/u);
+        assert.match(prompt, /"upstream" is an array of objects.*"id" and "digest"/u);
+        assert.match(prompt, /"corrects" is one object.*"id" and "digest"/u);
+        assert.match(prompt, /Prefer a whole-document source.*when unsure/u);
+        assert.match(prompt, /quotes its entire supplied text exactly/u);
+        for (const label of ['Empty', 'Whole document', 'Fragment quotation']) {
+          const line = prompt.split('\n').find(line => line.startsWith(label + ': '));
+          assert.ok(Array.isArray(JSON.parse(line.slice(label.length + 2)).candidates));
+        }
+        const input = JSON.parse(messages[1].content[0].text);
+        assert.equal(input.sources.find(item => item.id === fragment.id).fragment.documentId, ledger.id);
+        return { text: JSON.stringify({ candidates }), finishReason: 'stop' };
+      },
+    };
+    const result = await extractSystemBMemory({ store, model, request });
+    assert.equal(result.status, status, name);
+    assert.deepEqual(result.receipts.map(receipt => receipt.decision), status === 'completed' ? ['committed', 'committed'] : [], name);
+  }
+  const active = store.project({ scopes: ['project'] }).entries;
+  assert.equal(active.length, 2);
+  assert.deepEqual(active.find(entry => entry.type === 'observation').conditions, ['holdout records']);
+  assert.equal(active.find(entry => entry.type === 'method').sources[0].id, fragment.id);
+});

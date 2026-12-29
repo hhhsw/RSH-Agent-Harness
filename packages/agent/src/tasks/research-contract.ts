@@ -148,10 +148,29 @@ function sourceMatches(check: NonNullable<ResearchTaskContract['sourceChecks']>[
   return true;
 }
 
+export const researchTaskPromptVersion = 2;
+
+export function reportInstructions(contract: ResearchTaskContract): string {
+  const kind = JSON.stringify(contract.report.kind);
+  const fields = Object.keys(contract.report.fields);
+  return [
+    '将本阶段的交付写为一个可解析的 JSON 对象，文件名自选。',
+    'JSON 根对象必须直接包含 "kind" 和 "sources"。',
+    '顶层 "kind" 的固定值为 ' + kind + '。',
+    '顶层 "sources" 是本阶段实际读取并用于核对的文件原名数组。'
+      + (contract.requiredSources.length ? '必需文件为 ' + JSON.stringify(contract.requiredSources) + '。' : ''),
+    ...(fields.length ? ['将这些业务字段直接放在 JSON 根对象，与 "kind" 和 "sources" 并列：' + fields.join('、') + '。'] : []),
+    '报告只需填写交付数据。宿主自动根据实际工具调用记录写入、读取与执行回执，报告无需填写回执 ID。',
+  ].join('\n');
+}
+
 export function renderResearchTaskContract(contract: ResearchTaskContract): string {
   if (contract.version !== 1) throw new Error('Unsupported public research task contract version');
-  const { goal, ...publicContract } = contract;
-  return [goal, 'Public research task contract', JSON.stringify(publicContract)].join('\n');
+  const { goal, report, requiredSources, ...publicContract } = contract;
+  const reportSchema = { type: 'object', fields: { ...report.fields, kind: { type: 'string', enum: [report.kind] },
+    sources: { type: 'array', items: { type: 'string' }, requiredValues: requiredSources } } };
+  return [goal, reportInstructions(contract), '公开字段约定（以下是类型说明，报告应填写实际值）',
+    JSON.stringify({ ...publicContract, reportSchema })].join('\n\n');
 }
 
 export function inspectResearchTask({ contract, phaseId, startedFiles, files, receipts }: {
@@ -169,26 +188,39 @@ export function inspectResearchTask({ contract, phaseId, startedFiles, files, re
   const add = (stage: ResearchAcceptanceIssue['stage'], field: string, message: string) => {
     if (issues.length < 24) issues.push({ stage, field, message });
   };
-  const candidates = files.filter(file => !file.input && get(object(decode(file.content)), 'kind') === contract.report.kind);
-  const written = candidates.filter(file => trusted.some(receipt => receipt.operation === 'write' && current(receipt.file, file)));
-  const file = written.length === 1 ? written[0] : undefined;
-  const committedWrite = file && trusted.find(receipt => receipt.operation === 'write' && current(receipt.file, file));
-  const artifact = committedWrite && { file: fileVersion(committedWrite.file), receiptId: committedWrite.id };
+  const documents = files.flatMap(file => {
+    if (file.input) return [];
+    const write = trusted.find(receipt => receipt.operation === 'write' && current(receipt.file, file));
+    const document = write && object(decode(file.content));
+    return write && document ? [{ file, write, document }] : [];
+  });
+  const written = documents.filter(({ document }) => get(document, 'kind') === contract.report.kind);
+  const accepted = written.length === 1 ? written[0] : undefined;
+  const artifact = accepted && { file: fileVersion(accepted.file), receiptId: accepted.write.id };
+  const fields = Object.keys(contract.report.fields);
+  const drafts = written.length === 0 && fields.length ? documents.filter(({ document }) =>
+    fields.every(field => Object.hasOwn(document, field))) : [];
+  // A unique near match can guide a fix, but acceptance still requires the exact kind.
+  const candidate = accepted ?? (drafts.length === 1 ? drafts[0] : undefined);
   if (!artifact) {
-    add('report', 'kind', written.length > 1 ? 'submit exactly one current JSON report with kind=' + contract.report.kind
-      : 'write a current JSON report with kind=' + contract.report.kind + ' and keep its successful write receipt');
+    const kind = JSON.stringify(contract.report.kind);
+    add('report', 'kind', candidate ? '请修正现有文件 ' + fieldLabel(candidate.file.path) + ' 的顶层 "kind"，固定值为 ' + kind + '。'
+      : written.length > 1 ? '请仅保留一份顶层 "kind" 为 ' + kind + ' 的当前 JSON 报告。'
+        : '请写入 JSON 报告并将顶层 "kind" 设为 ' + kind + '。');
   }
-  const report = file && object(decode(file.content));
+  const report = candidate?.document;
   for (const [key, shape] of Object.entries(contract.report.fields)) {
     if (report) validate(shape, get(report, key), key, (path, detail) => add('report', path, detail));
   }
   const sourceValues = get(report, 'sources');
   if (report && (!Array.isArray(sourceValues) || !sourceValues.length || sourceValues.some(name => typeof name !== 'string' || !name)
-    || new Set(sourceValues).size !== sourceValues.length)) add('sources', 'sources', 'must be a nonempty array of distinct filenames');
+    || new Set(sourceValues).size !== sourceValues.length)) {
+    add('sources', 'sources', '请将文件 ' + fieldLabel(candidate!.file.path) + ' 的顶层 "sources" 填为实际读取的文件原名数组，确保非空且无重复。');
+  }
   const cited = new Set(Array.isArray(sourceValues) ? sourceValues.filter((source): source is string => typeof source === 'string') : []);
   const verifiedSources: ResearchAcceptance['sources'][number][] = [];
   for (const path of new Set([...contract.requiredSources, ...cited])) {
-    if (path === file?.path) {
+    if (path === candidate?.file.path) {
       add('sources', 'sources', 'the report cannot cite itself as research evidence');
       continue;
     }

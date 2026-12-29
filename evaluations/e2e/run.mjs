@@ -106,6 +106,7 @@ async function treeDigest(path, filter = () => true) {
 }
 
 async function provenance(tasks) {
+  const { researchTaskPromptVersion } = await import('../../packages/agent/dist/index.js');
   const systemNames = ['agent', 'core', 'workspace', 'tools', 'memory', 'mcp', 'ai', 'skills', 'extensions'];
   const systems = await Promise.all(systemNames.map(async name => {
     const location = join(root, 'packages', name);
@@ -113,7 +114,8 @@ async function provenance(tasks) {
     return [name, { version, license, distSha256: await treeDigest(join(location, 'dist'), filename => filename.endsWith('.js')) }];
   }));
   const modulesSha256 = await treeDigest(fileURLToPath(new URL('.', import.meta.url)), name => !name.endsWith('.md'));
-  const protocol = { modulesSha256, tasksSha256: digest(JSON.stringify(tasks)), systems: Object.fromEntries(systems), node: process.version };
+  const protocol = { modulesSha256, tasksSha256: digest(JSON.stringify(tasks)), systems: Object.fromEntries(systems), node: process.version,
+    contractPromptVersion: researchTaskPromptVersion };
   return { ...protocol, protocolSha256: digest(JSON.stringify(protocol)) };
 }
 

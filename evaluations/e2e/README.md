@@ -14,18 +14,19 @@ node evaluations/e2e/run.mjs --plan --matrix ablation
 ## 输入、执行与复核
 
 1. [任务定义](tasks.mjs)给出公开交付要求和变更时点。[实验材料](fixtures/)包括原始 [Iris 数据及署名](fixtures/iris-source.txt)、待修复程序和合成材料。论文来自[三条表格记录](../suite/papers.json)。评测不扫描本机论文目录。
-2. [调度器](driver.mjs)按任务、策略、模型和重复编号隔离目录。[会话](worker.mjs)负责基础循环或 SDK，[实验工具](tools.mjs)提供文件操作与容器执行，[记忆接口](memory.mjs)处理策略差异。冻结先导每阶段最多 12 次请求、累计输入预算 96,000 token、单次输出最多 1,200 token。修订版按各组相同的 20 次请求、96,000 输入、单次 4,096 输出运行。输入预检使用字节数加余量，可能提前停止。提取请求也占额度。
+2. [调度器](driver.mjs)按任务、策略、模型和重复编号隔离目录。[会话](worker.mjs)负责基础循环或 SDK，[实验工具](tools.mjs)提供文件操作与容器执行，[记忆接口](memory.mjs)处理策略差异。冻结先导每阶段最多 12 次请求、累计输入预算 96,000 token、单次输出最多 1,200 token。修订版按各组相同的 20 次请求、96,000 输入、单次 4,096 输出运行。第三版的 Flash 输入预检使用半数字节向上取整加余量，低估后回退至完整字节加余量，可能提前停止。提取请求也占额度。
 3. [独立评分器](grader.mjs)在任务结束后核验交付物；[参考计算](grader-reference.mjs)不进入模型工作区。检查失败时按单元编号查看本地记录，切勿直接在宿主运行生成的脚本。
 4. [统计程序](summary.mjs)按独立题聚合，输出配对差与 4,000 次任务簇重采样的百分位区间。重新统计只计算归档中的已有判定，不能代替从原始交付物重新评分。
 
 ## 离线复核
 
 ```sh
+node evaluations/e2e/summary.mjs evaluations/e2e-pilot-v3/public.json
 node evaluations/e2e/summary.mjs evaluations/e2e-pilot-v2/public.json
 node evaluations/e2e/summary.mjs evaluations/e2e-pilot/public.json
 ```
 
-[修订版先导](../../docs/evaluation/e2e-pilot-v2.md)来自提交 `f9567c5`。[历史结果](../../docs/evaluation/e2e-pilot.md)来自提交 `cb58948`。要按原协议重跑，须使用该提交和独立干净的工作区。新版本的任务说明、计量与限额均有改动，不应覆盖旧实验目录或合并统计。工作区中的协议摘要或上限改变时，原账本拒绝续跑。
+[第三轮](../../docs/evaluation/e2e-pilot-v3.md)来自提交 `1695126`。[修订版先导](../../docs/evaluation/e2e-pilot-v2.md)来自提交 `f9567c5`。[历史结果](../../docs/evaluation/e2e-pilot.md)来自提交 `cb58948`。要按原协议重跑，须使用该提交和独立干净的工作区。新版本的任务说明、计量与限额均有改动，不应覆盖旧实验目录或合并统计。工作区中的协议摘要或上限改变时，原账本拒绝续跑。
 
 ## 付费运行先导
 

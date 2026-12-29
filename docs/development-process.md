@@ -103,3 +103,13 @@ R16 新授权限第三轮 DeepSeek Flash 先导 24 次，共 10 美元。仅使�
 - R9/R11/R12 复用本仓库 MIT 的 `@ah/agent` 0.2.0、`@ah/core` 0.1.0 与工具提交事件，使用 [Node.js 24.12.0 crypto](https://nodejs.org/download/release/v24.12.0/docs/api/crypto.html) 计算内容摘要。宿主公开验收只证明交付满足可见要求。
 - R13/R14 复用 MIT `@ah/memory` 0.1.0 的受限提取和事务日志。采用 [Node SQLite](https://nodejs.org/download/release/v24.12.0/docs/api/sqlite.html) 与 [SQLite 公有领域实现](https://sqlite.org/copyright.html)。结构定位参考 [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) 和 [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180.html)，只支持可明确定位的子集。
 - R10/R15 复用原本的费用账本、参考计算和 [Docker 运行隔离](https://docs.docker.com/reference/cli/docker/container/run/)。执行环境为 Node 24.12.0 和 Docker Engine 29.10.2。输入系数由第二轮记录校准，无新增分词器，不能据此保证跨模型精度。
+
+### 第三轮交接
+
+R9–R15 的首批实现与独立审核已完成。R12 的旧辅助文件、阶段回执和报告自引反例已修复。R14 已验证同级限定条件变化、截断提取和反馈准入。R15 分开评价科研结果、工程交付与严格终态，复评按请求核对费用。历史 `probes.json` 通过原离线程序重新生成，只有存储模块源码摘要变化。
+
+R16 以 `1695126` 完成第三轮 24 次，严格通过 5 次。470 次请求按峰值估算 0.6327747 美元，已完整对账。独立复评 24 条轨迹无差异。冻结工作区的容器回归 573/573。原始文件保存在本地 `.data/e2e/v3-workspace/.data/e2e/v3/pilot/`，公开观察及局限见[第三轮报告](evaluation/e2e-pilot-v3.md)。
+
+交付提示已另升至版本 2，覆盖 31 阶段 × 4 组的离线消息结构检查。此版本未重新采集真实模型数据。D 的三批候选未通过批次校验，唯一有提交的批次已在最后阶段，无法比较投影效果。正式、跨模型、第三方框架和付费消融保持未启动。下一步先用合成材料独立测量提取批次的拒绝原因和下游投影机会，保持来源校验及权限边界。
+
+第三轮后，交付与记忆提取提示均经独立复审。提取提示明确了条件数组与片段逐字引用规则，未放宽整批校验。最终版本使用 `RSH_E2E_DOCKER_TEST=1 corepack pnpm check` 回归，577/577 通过，零跳过，覆盖真实 Docker 执行。两处调整均未新增模型请求，第三轮成绩仍对应冻结提交。
