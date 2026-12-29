@@ -1,5 +1,7 @@
 # 评价协议与判定规则
 
+[自主科研任务对照](e2e.md)独立比较基础循环、RSH、直接记忆与 System B。其分母为完整任务，单独报告，不计入既有工程场景和跨会话短答。
+
 [复现命令与原始数据](../../evaluations/README.md) · [测试方案](../testing/README.md)
 
 使用 [Harness-Bench](https://arxiv.org/abs/2605.27922) 的同预算比较、[τ-Bench](https://arxiv.org/abs/2406.12045) 的环境终态核验和 [LongMemEval](https://arxiv.org/abs/2410.10813) 的更新与拒答维度。本项目按真实模块契约细化，未使用官方榜单分数。

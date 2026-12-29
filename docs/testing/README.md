@@ -1,5 +1,7 @@
 # 测试计划与追踪入口
 
+[自主科研任务对照](../evaluation/e2e.md)独立比较基础循环、RSH、直接记忆与 System B。其分母为完整任务，单独报告，不计入既有工程场景和跨会话短答。
+
 [设计边界](../architecture.md) · [评价协议](../evaluation/README.md)
 
 ## 按源码组织验证

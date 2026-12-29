@@ -9,6 +9,7 @@
 | 了解产品和限制 | [快速开始](../README.md) → [架构](architecture.md) → [评价结果](evaluation/README.md) |
 | 将 Agent 嵌入自己的程序 | [开发指南](development-process.md) → [公共接口](../packages/agent/src/index.ts) → [宿主装配](../packages/research-host/src/host.mjs) |
 | 研究长期记忆 | [治理设计](memory.md) → [存储实现](../packages/memory/src/system-b/store.ts) → [治理用例与计时](../evaluations/govern-cases.md) |
+| 对比自主执行能力 | [端到端实验](evaluation/e2e.md) → [任务与评分](../evaluations/e2e/) |
 | 复核研究结论 | [评分方法](evaluation/README.md) → [场景矩阵](testing/README.md) → [实验命令](../evaluations/README.md) |
 
 首页负责运行示例。这里解释模块之间如何配合。设计文档说明状态归属与失败行为。测试文档从需求定位到可执行的正反例。评测文档记录统计口径和适用范围，原始观测与评分代码放在一起，便于重新计算。

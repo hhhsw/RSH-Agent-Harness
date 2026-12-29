@@ -1,0 +1,12 @@
+Fisher, R. (1936). Iris [Dataset]. UCI Machine Learning Repository.
+Dataset and license: https://archive.ics.uci.edu/dataset/53/iris
+DOI: https://doi.org/10.24432/C56C76
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Archive: https://archive.ics.uci.edu/static/public/53/iris.zip
+Archive SHA-256: d11fe30213d36434a0879aab7cb00ce3c812eb7ba2495874438abff7b7b762e9
+Member: iris.data (original bytes, 150 nonempty records)
+Member SHA-256: 6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0
+Columns: sepal length, sepal width, petal length, petal width (cm), species.
+Some published versions differ in records 35 and 38. These evaluations treat
+the pinned archive member as the input and do not apply UCI's note about
+alternate values. Staged synthetic labels are supplied separately.

@@ -1,0 +1,2 @@
+# Preserve the UCI archive member verbatim, including its final empty record.
+evaluations/e2e/fixtures/iris.data -text whitespace=-blank-at-eof

@@ -1,5 +1,7 @@
 # 复现实验
 
+[自主科研任务对照](../docs/evaluation/e2e.md)独立比较基础循环、RSH、直接记忆与 System B。其分母为完整任务，单独报告，不计入既有工程场景和跨会话短答。
+
 先按[首页](../README.md)安装依赖并构建。所有命令都在仓库根目录运行。[评价协议](../docs/evaluation/README.md)解释判分与局限，[测试清单](../docs/testing/README.md)说明各组覆盖的模块。
 
 ## 只复核已有记录

@@ -66,3 +66,9 @@ corepack pnpm rsh recheck --data-dir "$study" --approve
 本轮在 Node.js 24.12.0 上完成构建、12 个工作区包边界检查和 520 项自动化回归。评测目录另跑 `corepack pnpm exec eslint evaluations/suite`。科研评分器经过重复结束事件、缺失审批、错误产物路径和无效审批字段的反例复核。新增测试和评分器的入口见[场景库与实验协议](evaluation/suite.md)。
 
 修改评测时先运行对应的 `tests/agent/suite-*.test.mjs`，再在独立目录复跑需要更新的组。更改评分前后保留原记录并逐项解释差异。生成归档后运行 `node evaluations/suite/report.mjs --verify evaluations/suite/results.json`，检查[分组结果](evaluation/results.md)是否一致。线上请求只在模型与预算已确定时执行，日常回归不产生外部推理费用。
+
+## 自主科研任务对照
+
+[实验设计与进度](evaluation/e2e.md)单独维护。主线负责冻结任务矩阵、预算、结果和交接。开发分为任务及独立评分、隔离工具及记忆、执行及统计三部分，独立复审通过后才开放先导推理。仅先导 24 次获授权，累计最高 10 美元。正式对照、跨模型和消融等待成本复核。
+
+复用本仓库 MIT 许可下的 SDK 与 System B。脚本运行使用 [Docker Engine 容器隔离](https://docs.docker.com/engine/containers/run/) 和单独的 [Node.js 24.12.0 镜像](https://github.com/nodejs/docker-node)，本仓库不分发镜像。模型通过 [DeepSeek 对话接口](https://api-docs.deepseek.com/api/create-chat-completion/) 接入，无额外推理 SDK。材料许可及峰值计费口径见实验设计。
