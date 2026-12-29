@@ -1,5 +1,7 @@
 # RSH · Research Agent Harness
 
+[R9–R16 设计与验收](docs/roadmap.md)
+
 RSH 是面向科研任务的 TypeScript Agent SDK。它将模型行动、工具回执、证据版本和任务验收关联起来，并在来源变化后重新判断哪些结论可以继续使用。
 
 [科研 Agent Harness](#科研-agent-harness) · [长期记忆治理](#长期记忆治理) · [测试与评测](#测试与评测) · [旗舰案例](#旗舰案例) · [使用指南](#使用指南)

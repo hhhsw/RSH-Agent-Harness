@@ -1,5 +1,7 @@
 # 框架架构与演示流程
 
+[R9–R16 设计与验收](roadmap.md)
+
 [模块地图](README.md) · [开发指南](development-process.md) · [端到端测试](testing/README.md)
 
 **本地模块化单体。** 一个用户、一个可信本地项目，由主 Agent 执行科研任务。需要新增长期记忆或修正内容时，主 Agent 按需派发提取子 Agent。轻量 CLI 调用本地科研宿主，宿主装配 SDK，分别管理会话、任务、科研证据和长期记忆。

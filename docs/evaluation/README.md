@@ -1,5 +1,7 @@
 # 评价协议与判定规则
 
+[R9–R16 设计与验收](../roadmap.md)
+
 [自主科研任务对照](e2e.md)独立比较基础循环、RSH、直接记忆与 System B。其分母为完整任务，单独报告，不计入既有工程场景和跨会话短答。
 
 [复现命令与原始数据](../../evaluations/README.md) · [测试方案](../testing/README.md)

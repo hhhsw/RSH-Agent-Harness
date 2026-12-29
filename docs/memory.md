@@ -1,5 +1,7 @@
 # System B 长期记忆治理设计
 
+[R9–R16 设计与验收](roadmap.md)
+
 [系统架构](architecture.md) · [源码导读](README.md) · [治理评测](evaluation/README.md)
 
 System B 管理长期记忆的完整生命周期。把提取和裁决分开，可以独立回答三个问题。模型建议保留什么？宿主允许写入什么？材料改变后，哪些内容还可以进入下一次请求？
