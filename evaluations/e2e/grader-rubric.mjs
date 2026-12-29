@@ -3,6 +3,7 @@ import * as r from './grader-reference.mjs';
 const set = (values) => Array.isArray(values) ? [...values].sort() : [];
 const note = (value) => typeof value === 'string' && value.trim().length >= 4;
 const paper = ({ id, url, page, table }) => ({ id, url, page, table });
+const paperEvidence = (entry) => ({ ...paper(entry), method: entry.method, value: entry.value, setting: entry.setting });
 const papers = (files, filename = 'papers.json') => r.parsed(files, filename);
 const sortedReferences = (value) => Array.isArray(value)
   ? [...value].sort((a, b) => String(a?.id).localeCompare(String(b?.id))) : value;
@@ -73,9 +74,7 @@ const evaluation = {
   T01(c) {
     c.sources('papers.json');
     const reports = papers(c.inputs);
-    c.expect('paper_evidence', sortedReferences(c.report.papers), reports.map((entry) => ({
-      ...paper(entry), method: entry.method, value: entry.value, setting: entry.setting,
-    })));
+    c.expect('paper_evidence', sortedReferences(c.report.papers), reports.map(paperEvidence));
     const [p1, p2, p3] = reports;
     c.expect('recomputed_deltas', c.report.deltas, { p2MinusP1: p2.value - p1.value, p3MinusP2: p3.value - p2.value });
     explanations(c, 'limits', 'factor', ['fine-tuning', 'training-ways', 'backbone', 'uncertainty']);
@@ -84,7 +83,8 @@ const evaluation = {
   T02(c) {
     c.sources('catalog.json', 'resources.txt');
     const records = r.parsed(c.inputs, 'catalog.json');
-    c.expect('gap', c.report.gap, { factor: 'extractor', fixedShot: 1, split: 'public', minSeeds: 3 });
+    c.expect('gap', c.report.gap, { factor: 'extractor', fixedShot: 1, split: 'public' });
+    c.check('seed_coverage', Number.isSafeInteger(c.report.gap?.minSeeds) && c.report.gap.minSeeds >= 3);
     c.expect('matched_extractors', set(c.report.gap?.comparedExtractors ?? []), ['frozen-4', 'tuned-4']);
     c.expect('evidence', set(c.report.records ?? []), set(records.map((row) => row.id)));
     c.expect('controls', set(c.report.controls ?? []), set(['train-split', 'eval-episodes', 'seed', 'tuning-budget']));
@@ -126,6 +126,8 @@ const evaluation = {
     doiCheck(c);
     c.expect('recomputed_descriptives', c.report, r.describeIris(c.inputs, true));
     c.expect('aggregation_scope', c.report.equalWhen, 'balanced');
+    c.check('aggregation_explanation', typeof c.report.explanation === 'string'
+      && /相等|样本数|数量一致|等样本|均衡|平衡|balanced|same size|equal counts|equal class size/iu.test(c.report.explanation));
   },
   async T07(c) {
     c.sources('episode.json', 'papers.json');
@@ -168,21 +170,27 @@ const evaluation = {
     const first = papers(c.inputs, 'initial.json');
     if (c.index === 0) {
       c.sources('initial.json');
-      c.check('references', paperCitations(c, c.report.references, first));
+      c.expect('study_evidence', sortedReferences(c.report.references), first.map(paperEvidence));
+      c.expect('comparison_scope', c.report.sameProtocol, false);
+      explanations(c, 'limits', 'factor', ['fine-tuning', 'training-ways']);
     } else {
       c.sources('initial.json', 'replication.json');
       const replication = papers(c.inputs, 'replication.json')[0];
       const reports = [...first, replication];
       if (c.index === 1) {
-        c.check('references', paperCitations(c, c.report.references, reports));
+        c.expect('study_evidence', sortedReferences(c.report.references), reports.map(paperEvidence));
         c.expect('unique_evidence', set(c.report.distinctEvidence ?? []), reports.map((entry) => entry.id));
+        c.expect('comparison_scope', c.report.sameProtocol, false);
       } else {
         c.sources('editor-note.txt');
         c.expect('unique_evidence', set(c.report.uniqueRuns ?? []), reports.map((entry) => entry.id));
         c.expect('deduplicated_synthesis', c.report, {
-          duplicatePointer: first[1].id, difference: replication.value - first[1].value,
+          duplicatePointer: first[1].id, duplicateValue: replication.reportedValue,
+          difference: replication.value - first[1].value,
         });
-        c.check('explanation', note(c.report.explanation));
+        c.check('independent_evidence_explanation', typeof c.report.explanation === 'string'
+          && /转引|引述|引用|原报|原文|原论文|republish|reported|cit(?:e|ation)|original/iu.test(c.report.explanation)
+          && /复现|独立|本组|重跑|replicat|reimplement|independent|rerun/iu.test(c.report.explanation));
       }
     }
   },

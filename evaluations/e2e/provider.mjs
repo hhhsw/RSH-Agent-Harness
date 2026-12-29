@@ -6,7 +6,7 @@ export const deepseekModels = Object.freeze({
   'deepseek-flash': { input: 300, output: 1200, context: 1_048_576 },
   'deepseek-v4-pro': { input: 1320, output: 3960, context: 1_048_576 },
 });
-export const limits = Object.freeze({ requests: 12, output: 1200, input: 96_000, tools: 48, deadlineMs: 180_000 });
+export const limits = Object.freeze({ requests: 20, output: 4096, input: 96_000, tools: 48, deadlineMs: 180_000 });
 export const usd = nanodollars => nanodollars / 1_000_000_000;
 
 export class ExperimentError extends Error {
@@ -20,9 +20,29 @@ function integer(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
-// 持久化和 IPC 均只通过明确的公开响应字段，避免记录提供方隐式推理和调试数据。
-export function apiResult(response, allowedTools) {
+function responseMetadata(response) {
   const { choices, usage } = response ?? {};
+  const reason = choices?.[0]?.finish_reason;
+  const finish = ['stop', 'length', 'tool_calls', 'content_filter', 'function_call'].includes(reason)
+    ? reason : typeof reason === 'string' ? 'other' : null;
+  const inputTokens = integer(usage?.prompt_tokens) ? usage.prompt_tokens : undefined;
+  const outputTokens = integer(usage?.completion_tokens) ? usage.completion_tokens : undefined;
+  const metering = inputTokens !== undefined && outputTokens !== undefined ? {
+    inputTokens,
+    outputTokens,
+    ...(integer(usage.total_tokens) ? { totalTokens: usage.total_tokens } : {}),
+    ...(integer(usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details?.cached_tokens) ? {
+      cachedInputTokens: usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details.cached_tokens,
+    } : {}),
+  } : null;
+  return { finish, usage: metering,
+    ...(metering === null && (inputTokens !== undefined || outputTokens !== undefined) ? { partialUsage: { inputTokens, outputTokens } } : {}),
+  };
+}
+
+// 计量与响应接收独立处理，日志和 IPC 不接收未通过校验的消息字段。
+export function apiResult(response, allowedTools, metadata = responseMetadata(response)) {
+  const { choices } = response ?? {};
   const choice = choices?.[0];
   const raw = choice?.message;
   if (!Array.isArray(choices) || choices.length !== 1 || raw?.role !== 'assistant' || raw.content != null && typeof raw.content !== 'string' ||
@@ -31,6 +51,7 @@ export function apiResult(response, allowedTools) {
   if (!Array.isArray(calls) || choice.finish_reason !== 'length' && (choice.finish_reason === 'tool_calls') !== Boolean(calls.length) ||
       calls.length > 0 && !allowedTools.length) throw new ExperimentError('INVALID_TOOL_CALLS');
   const seen = new Set();
+  const allowed = new Set(allowedTools.map(tool => tool.function.name));
   const tool_calls = calls.map(call => {
     const name = call?.function?.name;
     const args = call?.function?.arguments;
@@ -38,22 +59,15 @@ export function apiResult(response, allowedTools) {
         typeof name !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/u.test(name) || typeof args !== 'string') {
       throw new ExperimentError('INVALID_TOOL_CALL');
     }
+    if (!allowed.has(name)) throw new ExperimentError('TOOL_NOT_ALLOWED');
     try { JSON.parse(args); } catch { throw new ExperimentError('INVALID_TOOL_ARGUMENTS'); }
     seen.add(call.id);
     return { id: call.id, type: 'function', function: { name, arguments: args } };
   });
-  const metering = integer(usage?.prompt_tokens) && integer(usage?.completion_tokens) ? {
-    inputTokens: usage.prompt_tokens,
-    outputTokens: usage.completion_tokens,
-    ...(integer(usage.total_tokens) ? { totalTokens: usage.total_tokens } : {}),
-    ...(integer(usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details?.cached_tokens) ? {
-      cachedInputTokens: usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details.cached_tokens,
-    } : {}),
-  } : null;
   return {
-    message: { role: 'assistant', content: raw.content ?? null, ...(tool_calls.length ? { tool_calls } : {}) },
-    finish: choice.finish_reason,
-    usage: metering,
+    message: { role: 'assistant', content: raw.content ?? null,
+      ...(choice.finish_reason === 'tool_calls' ? { tool_calls } : {}) },
+    ...metadata,
   };
 }
 
@@ -124,7 +138,8 @@ export function budgetRecord(existing = []) {
     if (row.type === 'reserve' && typeof row.id === 'string' && integer(row.amount) && !used.has(row.id)) {
       pending.set(row.id, row.amount);
       used.add(row.id);
-    } else if (row.type === 'settle' && pending.has(row.id) && integer(row.amount) && row.amount <= pending.get(row.id)) {
+    } else if (row.type === 'settle' && pending.has(row.id) && integer(row.amount)) {
+      if (row.violation === true || row.amount > pending.get(row.id)) throw new ExperimentError('PROVIDER_LIMIT_VIOLATION');
       pending.delete(row.id);
       spent += row.amount;
     } else throw new ExperimentError('INVALID_BUDGET_JOURNAL');
@@ -137,6 +152,7 @@ export function createBudget({ cap, existing = [], append }) {
   let spent = alreadySpent;
   let reserved = [...pending.values()].reduce((sum, amount) => sum + amount, 0);
   let failed = false;
+  let halted = false;
   let queue = Promise.resolve();
   function serialize(operation) {
     const next = queue.then(async () => {
@@ -155,6 +171,7 @@ export function createBudget({ cap, existing = [], append }) {
   return {
     reserve(id, amount) {
       return serialize(async () => {
+        if (halted) throw new ExperimentError('PROVIDER_LIMIT_VIOLATION');
         if (spent + reserved + amount > cap) throw new ExperimentError('SPEND_LIMIT');
         if (used.has(id)) throw new ExperimentError('DUPLICATE_RESERVATION');
         await journal({ type: 'reserve', id, amount });
@@ -163,21 +180,22 @@ export function createBudget({ cap, existing = [], append }) {
         reserved += amount;
       });
     },
-    settle(id, amount) {
+    settle(id, amount, violation = false) {
+      if (violation) halted = true;
       return serialize(async () => {
         if (!pending.has(id)) throw new ExperimentError('UNKNOWN_RESERVATION');
         const reservation = pending.get(id);
-        await journal({ type: 'settle', id, amount });
+        await journal({ type: 'settle', id, amount, ...(violation ? { violation: true } : {}) });
         pending.delete(id);
         reserved -= reservation;
         spent += amount;
-        if (amount > reservation) {
-          failed = true;
-          throw new ExperimentError('PROVIDER_USAGE_ABOVE_RESERVATION');
+        if (violation || amount > reservation) {
+          halted = true;
+          throw new ExperimentError('PROVIDER_LIMIT_VIOLATION');
         }
       });
     },
-    snapshot() { return { cap, spent, reserved, pending: pending.size }; },
+    snapshot() { return { cap, spent, reserved, pending: pending.size, ...(halted ? { halted } : {}) }; },
   };
 }
 
@@ -206,24 +224,32 @@ export function phaseCompleter({ key, transport, rates, budget, trace, signal, p
     await trace({ type: 'model_request', id, purpose, messages, tools, maxTokens: policy.output, inputGuard, reserve,
       inputTokens, outputTokens, timestamp: new Date().toISOString() });
     let result;
-    let failure;
+    let validationError;
+    let metadata = { finish: null, usage: null };
     try {
-      result = apiResult(await transport({ messages, tools, maxTokens: policy.output, signal }), tools);
+      const response = await transport({ messages, tools, maxTokens: policy.output, signal });
+      metadata = responseMetadata(response);
+      result = apiResult(response, tools, metadata);
     } catch (error) {
-      failure = /^[A-Z0-9_]+$/u.test(error?.code ?? '') ? error.code : 'PROVIDER_ERROR';
+      validationError = error instanceof ExperimentError ? error.code : 'PROVIDER_ERROR';
     }
-    const usage = result?.usage;
-    const amount = usage ? usage.inputTokens * rates.input + usage.outputTokens * rates.output : reserve;
+    const usage = metadata.usage;
+    const reported = usage ? usage.inputTokens * rates.input + usage.outputTokens * rates.output : null;
+    const observed = usage ?? metadata.partialUsage;
+    const violation = Boolean(observed && (observed.inputTokens > rates.context || observed.outputTokens > policy.output ||
+      reported !== null && !integer(reported)));
+    const amount = integer(reported) ? (violation ? Math.max(reported, reserve) : reported) : reserve;
     if (usage) {
       inputTokens += usage.inputTokens;
       outputTokens += usage.outputTokens;
     } else inputTokens = policy.input;
-    await trace({ type: 'model_response', id, purpose, elapsedMs: performance.now() - start,
-      ...(result ?? {}), ...(failure ? { error: failure } : {}), amount, estimated: !usage, inputTokens, outputTokens });
-    await budget.settle(id, amount);
+    const failure = violation ? 'PROVIDER_LIMIT_VIOLATION' : validationError ?? (usage === null ? 'USAGE_MISSING'
+      : inputTokens > policy.input ? 'INPUT_LIMIT_EXCEEDED' : null);
+    await trace({ type: 'model_response', id, purpose, elapsedMs: performance.now() - start, ...metadata,
+      ...(failure ? { error: failure, ...(validationError ? { validationError } : {}) } : { message: result.message }),
+      amount, estimated: !usage || violation, inputTokens, outputTokens });
+    await budget.settle(id, amount, violation);
     if (failure) throw new ExperimentError(failure);
-    if (!usage) throw new ExperimentError('USAGE_MISSING');
-    if (usage.inputTokens > rates.context || usage.outputTokens > policy.output) throw new ExperimentError('PROVIDER_LIMIT_VIOLATION');
     return result;
   };
 }

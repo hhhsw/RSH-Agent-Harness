@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { createBudget, ExperimentError, limits, phaseCompleter, usd } from './provider.mjs';
+import { toolRepetition } from './summary.mjs';
 
 export function digest(data) {
   return createHash('sha256').update(data).digest('hex');
@@ -224,6 +225,19 @@ export function publicTrial(trial, raw) {
   const charges = responses.reduce((total, row) => total + row.amount, 0);
   const errors = [trial.error, ...trial.phases.map(phase => phase.error),
     ...rows.filter(row => row.type === 'model_blocked').map(row => row.code)].filter(Boolean);
+  const frequency = (entries, get) => {
+    const result = Object.create(null);
+    for (const entry of entries) {
+      const key = get(entry);
+      if (key) result[key] = (result[key] ?? 0) + 1;
+    }
+    return result;
+  };
+  const phaseTools = trial.phases.map(phase => phase.events);
+  for (const row of rows) {
+    if (row.type !== 'tool_receipt' || row.phase < trial.phases.length) continue;
+    (phaseTools[row.phase] ??= []).push(row.event);
+  }
   return {
     id: trial.id, task: trial.task, arm: trial.arm, repeat: trial.repeat, model: trial.model, ablation: trial.ablation,
     passed: typeof trial.score?.passed === 'boolean' ? trial.score.passed : null,
@@ -232,6 +246,16 @@ export function publicTrial(trial, raw) {
     phases: trial.phases.map(publicPhase),
     elapsedMs: trial.elapsedMs, modelRequests: rows.filter(row => row.type === 'model_request').length,
     estimatedRequests: responses.filter(row => row.estimated).length, costUsd: usd(charges),
+    requestDiagnostics: {
+      missingUsage: responses.filter(row => !row.usage).length,
+      meteredCostUsd: usd(responses.reduce((sum, row) => sum + (row.estimated ? 0 : row.amount), 0)),
+      estimatedCostUsd: usd(responses.reduce((sum, row) => sum + (row.estimated ? row.amount : 0), 0)),
+      errors: frequency(responses, row => row.error),
+      validationErrors: frequency(responses, row => row.validationError),
+      blocked: frequency(rows.filter(row => row.type === 'model_blocked'), row => row.code),
+      finishReasons: frequency(responses, row => row.finish ?? 'unavailable'),
+    },
+    toolRepetition: toolRepetition(phaseTools),
     inputTokens: responses.reduce((total, row) => total + (row.usage?.inputTokens ?? 0), 0),
     outputTokens: responses.reduce((total, row) => total + (row.usage?.outputTokens ?? 0), 0), traceSha256: digest(raw),
   };
@@ -266,7 +290,7 @@ export async function runMatrix({ jobs, tasks, directory, rates, transports, cap
       const modelRates = rates[job.model];
       const reserve = modelRates.context * modelRates.input + limits.output * modelRates.output;
       const snapshot = budget.snapshot();
-      if (snapshot.spent + snapshot.reserved + reserve > snapshot.cap) return;
+      if (snapshot.halted || snapshot.spent + snapshot.reserved + reserve > snapshot.cap) return;
       try {
         await runTrial({ job, task: indexed.get(job.task), directory: join(directory, job.id),
           rates: modelRates, transport: transports[job.model], budget, grade, signal, dependencies });

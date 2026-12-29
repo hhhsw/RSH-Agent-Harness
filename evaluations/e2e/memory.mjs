@@ -87,12 +87,12 @@ function directMemory(path) {
       let remaining = projectionBudget * 3;
       let stale = 0;
       for (const entry of entries) {
-        if (entry.sources.some(source => changedSource(files, source))) stale++;
         const block = '- ' + entry.text;
         const bytes = Buffer.byteLength(block + '\n');
         if (bytes > remaining) continue;
         remaining -= bytes;
         blocks.push(block);
+        if (entry.sources.some(source => changedSource(files, source))) stale++;
       }
       return { text: blocks.join('\n'), events: [{ name: 'memory.recall', phase, backend: 'direct', entries: entries.length,
         projected: blocks.length, omitted: entries.length - blocks.length, stale, bytes: projectionBudget * 3 - remaining,

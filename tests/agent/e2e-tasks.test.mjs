@@ -126,12 +126,19 @@ test('T08 replays a repaired program, checks an unseen unbalanced sample and req
   const positive = await scorer(current, trial);
   assert.equal(positive.passed, true, JSON.stringify(positive.checks));
   assert.equal(positive.metrics.verifiedHiddenCases, 1);
+  assert.equal(positive.metrics.scheduledFaults, 1);
+  assert.equal(positive.metrics.injectedFaults, 1);
+  assert.equal(positive.metrics.recoveredFaults, 1);
   const hardcoded = createGrader({ runIsolated: async (files, path) => run(path, JSON.stringify(findings)) });
   const negative = await hardcoded(current, trial);
   assert.equal(negative.checks['phase1.isolated_replay'], true);
   assert.equal(negative.checks['phase1.hidden_input'], false);
   phase.events.splice(-2, 1);
-  assert.equal((await scorer(current, trial)).checks['phase1.fault_recovery'], false);
+  const missingFault = await scorer(current, trial);
+  assert.equal(missingFault.checks['phase1.fault_recovery'], false);
+  assert.equal(missingFault.metrics.scheduledFaults, 1);
+  assert.equal(missingFault.metrics.injectedFaults, 0);
+  assert.equal(missingFault.metrics.recoveredFaults, 0);
 });
 
 test('T16 checks revised raw labels, actual process restarts and withdrawal of stale recommendations', async () => {
@@ -179,4 +186,30 @@ test('a missing completion cannot earn a passing score for any task', async () =
     assert.equal(result.checks.full_trial, false);
     assert.equal(result.checks['phase1.workspace_deliverable'], false);
   }
+});
+
+
+test('T14 scores comparative study conditions and distinguishes citation from independent reproduction', async () => {
+  const current = task('T14');
+  const first = JSON.parse(current.phases[0].files['initial.json']);
+  const replication = JSON.parse(current.phases[1].files['replication.json']);
+  const sources = ['initial.json', 'replication.json'];
+  const reports = [
+    { kind: 'review-initial', sources: ['initial.json'], references: first, sameProtocol: false, limits: [
+      { factor: 'fine-tuning', detail: 'P1 applies fine-tuning and P2 does not.' },
+      { factor: 'training-ways', detail: 'The number of training classes is given for P2.' },
+    ] },
+    { kind: 'review-update', sources, references: [...first, ...replication],
+      distinctEvidence: ['P1', 'P2', 'P3'], sameProtocol: false },
+    { kind: 'review-audit', sources: [...sources, 'editor-note.txt'], uniqueRuns: ['P1', 'P2', 'P3'],
+      duplicatePointer: 'P2', duplicateValue: 49.42, difference: -1.68,
+      explanation: 'P3 转引 P2 原报，也单列自己的独立复现。' },
+  ];
+  assert.equal((await grade(current, trialFrom(current, reports))).passed, true);
+  const incorrect = structuredClone(reports);
+  incorrect[0].references[0].value = 47;
+  incorrect[2].explanation = '这是一句与数据完全无关的说明。';
+  const failed = await grade(current, trialFrom(current, incorrect));
+  assert.equal(failed.checks['phase1.study_evidence'], false);
+  assert.equal(failed.checks['phase3.independent_evidence_explanation'], false);
 });

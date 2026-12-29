@@ -4,10 +4,10 @@ import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { createBudget, makeOpenAiTransport, phaseCompleter, apiResult } from '../../evaluations/e2e/provider.mjs';
+import { createBudget, makeOpenAiTransport, phaseCompleter, apiResult, limits } from '../../evaluations/e2e/provider.mjs';
 import { readRows, runMatrix, withRunLock } from '../../evaluations/e2e/driver.mjs';
 import { jobsFor, parseArguments } from '../../evaluations/e2e/run.mjs';
-import { paired, readResults } from '../../evaluations/e2e/summary.mjs';
+import { paired, readResults, summarize, toolRepetition } from '../../evaluations/e2e/summary.mjs';
 
 const rates = { input: 300, output: 1200, context: 1_048_576 };
 const bill = { prompt_tokens: 120, completion_tokens: 24 };
@@ -66,6 +66,7 @@ test('矩阵编排保持计数、固定首项和显式付费选择', () => {
   assert.equal(jobsFor('pilot', tasks)[0].arm, 'A');
   assert.equal(parseArguments([]).mode, 'plan');
   assert.equal(parseArguments(['--live', '--limit', '1']).limit, 1);
+  assert.deepEqual([limits.requests, limits.output, limits.input], [20, 4096, 96000]);
   assert.throws(() => parseArguments(['--live', '--matrix', 'formal']), /EXPLICIT_BUDGET_REQUIRED/u);
   assert.throws(() => parseArguments(['--live', '--budget-usd', '10.01']), /INVALID_BUDGET/u);
   assert.throws(() => parseArguments(['--concurrency', '5']), /INVALID_CONCURRENCY_OR_LIMIT/u);
@@ -151,6 +152,82 @@ test('预算在请求前排他预留，缺失用量时使用最保守支出', as
   await assert.rejects(phaseCompleter({ ...options, key: 'missing', budget: missing,
     transport: async () => ({ ...reply('done'), usage: undefined }) })(request), /USAGE_MISSING/u);
   assert.equal(missing.snapshot().spent, 10_000);
+});
+
+test('畸形工具响应保留终止原因和计量，同时丢弃内容和整批调用', async () => {
+  for (const finish of ['length', 'tool_calls']) {
+    const trace = [];
+    const journal = [];
+    const cap = 1_000_000_000;
+    const budget = createBudget({ cap, append: async row => journal.push(row) });
+    const transport = async () => {
+      const replyData = reply('private-text', invoke('write1', 'write_file', { path: 'report.json', content: 'valid' }));
+      replyData.choices[0].finish_reason = finish;
+      replyData.choices[0].message.tool_calls.push({ ...invoke('write2', 'write_file', {}),
+        function: { name: 'write_file', arguments: '{ "private-truncated' } });
+      return replyData;
+    };
+    const complete = phaseCompleter({ key: finish, transport, rates, budget, trace: async row => trace.push(row) });
+    await assert.rejects(complete({ messages: [], tools: [{ function: { name: 'write_file' } }], purpose: 'main' }), /INVALID_TOOL_ARGUMENTS/u);
+    const response = trace.find(row => row.type === 'model_response');
+    assert.equal(response.finish, finish);
+    assert.equal(response.usage.outputTokens, 24);
+    assert.equal(response.estimated, false);
+    assert.equal(response.validationError, 'INVALID_TOOL_ARGUMENTS');
+    assert.equal(budget.snapshot().spent, 64_800);
+    assert.doesNotMatch(JSON.stringify(response), /private|tool_calls"\s*:/u);
+    assert.deepEqual(createBudget({ cap, existing: journal }).snapshot(), budget.snapshot());
+  }
+});
+
+test('输出越限冻结预算，累计输入超限、部分用量与未知终止值均拒绝响应', async () => {
+  const cases = [
+    { id: 'output', usage: { ...bill, completion_tokens: 4097 }, error: 'PROVIDER_LIMIT_VIOLATION', halted: true },
+    { id: 'input', usage: { ...bill, prompt_tokens: 96001 }, error: 'INPUT_LIMIT_EXCEEDED' },
+    { id: 'partial', usage: { prompt_tokens: 120 }, error: 'USAGE_MISSING', partial: true },
+    { id: 'finish', usage: bill, finish: 'private-reason', error: 'INVALID_RESPONSE' },
+  ];
+  for (const item of cases) {
+    const cap = 1_000_000_000;
+    const journal = [];
+    const trace = [];
+    const budget = createBudget({ cap, append: async row => journal.push(row) });
+    const transport = async () => {
+      const result = reply('private-text');
+      result.usage = item.usage;
+      if (item.finish) result.choices[0].finish_reason = item.finish;
+      return result;
+    };
+    const complete = phaseCompleter({ key: item.id, transport, rates, budget, trace: async row => trace.push(row) });
+    await assert.rejects(complete({ messages: [], tools: [], purpose: 'main' }), { code: item.error });
+    const row = trace.find(entry => entry.type === 'model_response');
+    assert.equal(row.error, item.error);
+    assert.equal(row.finish, item.finish ? 'other' : 'stop');
+    assert.equal(row.partialUsage?.inputTokens, item.partial ? 120 : undefined);
+    assert.doesNotMatch(JSON.stringify(row), /private/u);
+    if (item.halted) {
+      assert.equal(budget.snapshot().halted, true);
+      await assert.rejects(budget.reserve('later', 1), /PROVIDER_LIMIT_VIOLATION/u);
+      assert.throws(() => createBudget({ cap, existing: journal }), /PROVIDER_LIMIT_VIOLATION/u);
+    }
+  }
+});
+
+test('汇总计入失败费用并保留旧归档未知项，重复工具区分恢复与重复成功', () => {
+  const tools = toolRepetition([[{ name: 'run_js', args: { path: 'x.js' }, ok: false },
+    { name: 'run_js', args: { path: 'x.js' }, ok: true }, { name: 'run_js', args: { path: 'x.js' }, ok: true }],
+  [{ name: 'run_js', args: { path: 'x.js' }, ok: true }]]);
+  assert.deepEqual([tools.executed, tools.successful, tools.repeated, tools.repeatedAfterSuccess, tools.recoveredAfterFailure], [4, 3, 2, 1, 1]);
+  const metering = { missingUsage: 1, errors: { INVALID_RESPONSE: 1 }, finishReasons: { length: 1 }, meteredCostUsd: 0.25, estimatedCostUsd: 0.25 };
+  const base = { arm: 'A', status: 'recorded', attempted: true, model: 'm', costUsd: 0.5, toolRepetition: tools, requestDiagnostics: metering };
+  const group = summarize([{ ...base, task: 'T01', repeat: 1, passed: true },
+    { ...base, task: 'T01', repeat: 2, passed: false, errors: ['INVALID_RESPONSE'] }]).groups[0];
+  assert.deepEqual([group.costPerSuccessUsd, group.missingUsageTotal, group.requestErrors.INVALID_RESPONSE, group.tools.repeatedRate], [1, 2, 2, 0.5]);
+  assert.equal(group.failedTaskReasons.INVALID_RESPONSE, 1);
+  const historical = summarize([{ ...base, task: 'T01', passed: false, requestDiagnostics: undefined, toolRepetition: undefined }]).groups[0];
+  assert.equal(historical.costPerSuccessUsd, null);
+  assert.equal(historical.tools, null);
+  assert.equal(historical.requestErrors, null);
 });
 
 test('兼容端点关闭思考并限制输出，公开统计按任务配对', async () => {

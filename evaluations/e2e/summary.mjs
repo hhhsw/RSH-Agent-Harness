@@ -25,6 +25,85 @@ function mean(values) {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
 }
 
+function normalizeArgs(value) {
+  if (Array.isArray(value)) return value.map(normalizeArgs);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.keys(value).sort().map(key => [key, normalizeArgs(value[key])]));
+}
+
+export function toolRepetition(phaseEvents) {
+  const blank = () => ({ executed: 0, successful: 0, repeated: 0, repeatedAfterSuccess: 0, recoveredAfterFailure: 0 });
+  const totals = blank();
+  const byTool = Object.create(null);
+  for (const events of phaseEvents) {
+    const seen = new Map();
+    for (const event of Array.isArray(events) ? events : []) {
+      if (!['list_files', 'read_file', 'write_file', 'run_js'].includes(event?.name) || typeof event.ok !== 'boolean') continue;
+      const key = JSON.stringify([event.name, normalizeArgs(event.args)]);
+      const previous = seen.get(key);
+      for (const target of [totals, byTool[event.name] ??= blank()]) {
+        target.executed++;
+        if (event.ok) target.successful++;
+        if (!previous) continue;
+        target.repeated++;
+        if (previous.ok && event.ok) target.repeatedAfterSuccess++;
+        if (!previous.ok && event.ok) target.recoveredAfterFailure++;
+      }
+      seen.set(key, event);
+    }
+  }
+  return { ...totals, repeatedRate: totals.executed ? totals.repeated / totals.executed : null, byTool };
+}
+
+function counts(rows, field) {
+  const output = Object.create(null);
+  for (const row of rows) {
+    for (const [key, count] of Object.entries(row[field] ?? {})) output[key] = (output[key] ?? 0) + count;
+  }
+  return output;
+}
+
+function sum(rows, get) {
+  return rows.reduce((total, row) => total + (get(row) ?? 0), 0);
+}
+
+function diagnostics(eligible, scored) {
+  const recorded = eligible.filter(row => row.status === 'recorded');
+  const passed = scored.filter(row => row.passed).length;
+  const costUsd = sum(recorded, row => row.costUsd);
+  const toolRows = recorded.filter(row => row.toolRepetition);
+  const tools = toolRows.length === recorded.length && recorded.length ? {
+    executed: sum(toolRows, row => row.toolRepetition.executed),
+    successful: sum(toolRows, row => row.toolRepetition.successful),
+    repeated: sum(toolRows, row => row.toolRepetition.repeated),
+    repeatedAfterSuccess: sum(toolRows, row => row.toolRepetition.repeatedAfterSuccess),
+    recoveredAfterFailure: sum(toolRows, row => row.toolRepetition.recoveredAfterFailure),
+  } : null;
+  if (tools) {
+    tools.successRate = tools.executed ? tools.successful / tools.executed : null;
+    tools.repeatedRate = tools.executed ? tools.repeated / tools.executed : null;
+  }
+  const requestDetails = recorded.length > 0 && recorded.every(row => row.requestDiagnostics);
+  const completeCost = recorded.length === eligible.filter(row => row.attempted).length;
+  return {
+    passed, costUsd, costPerSuccessUsd: passed && completeCost ? costUsd / passed : null, costCoverage: recorded.length,
+    failed: scored.length - passed, interrupted: eligible.filter(row => row.status === 'interrupted').length,
+    modelRequests: sum(recorded, row => row.modelRequests),
+    meteredCostUsd: requestDetails ? sum(recorded, row => row.requestDiagnostics.meteredCostUsd) : null,
+    estimatedCostUsd: requestDetails ? sum(recorded, row => row.requestDiagnostics.estimatedCostUsd) : null,
+    missingUsageTotal: requestDetails ? sum(recorded, row => row.requestDiagnostics.missingUsage) : null,
+    unmeteredOrEstimatedResponses: sum(recorded, row => row.estimatedRequests),
+    requestErrors: requestDetails ? counts(recorded.map(row => row.requestDiagnostics), 'errors') : null,
+    responseValidationErrors: requestDetails ? counts(recorded.map(row => row.requestDiagnostics), 'validationErrors') : null,
+    blockedRequestReasons: requestDetails ? counts(recorded.map(row => row.requestDiagnostics), 'blocked') : null,
+    finishReasons: requestDetails ? counts(recorded.map(row => row.requestDiagnostics), 'finishReasons') : null,
+    failedTaskReasons: counts(scored.filter(row => !row.passed).map(row => ({ reasons: Object.fromEntries(
+      (row.errors?.length ? row.errors : ['CHECKS_FAILED']).map(code => [code, 1]),
+    ) })), 'reasons'),
+    tools,
+  };
+}
+
 function bootstrap(values, iterations = 4000) {
   if (values.length < 2) return null;
   let state = 0x821b7234;
@@ -64,8 +143,7 @@ export function summarize(rows, references = []) {
         const eligible = rows.filter(row => row.model === model && row.arm === arm && row.ablation === ablation);
         const scored = eligible.filter(row => typeof row.passed === 'boolean');
         groups.push({ model, arm, ablation, planned: eligible.length, attempted: eligible.filter(row => row.attempted).length,
-          scored: scored.length, passed: scored.filter(row => row.passed).length, passRate: mean(scored.map(row => Number(row.passed))),
-          costUsd: eligible.reduce((sum, row) => sum + (row.costUsd ?? 0), 0) });
+          scored: scored.length, passRate: mean(scored.map(row => Number(row.passed))), ...diagnostics(eligible, scored) });
       }
     }
   }

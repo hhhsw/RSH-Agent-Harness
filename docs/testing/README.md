@@ -108,3 +108,14 @@ node evaluations/workflow.mjs --case WF-18
 新增回归使用 `node --test tests/agent/suite-*.test.mjs`。自动化回归检查评分器和代表性路径。耗时较长的完整矩阵和独立容量实验按运行指南单独执行。
 
 [48 项框架断言与 96 项治理逐例表](suite.md)按编号关联源码、既有案例及适用边界。
+
+## 自主科研任务
+
+| 回归入口 | 验证边界 |
+|---|---|
+| [实验工具与记忆](../../tests/agent/e2e-lab.test.mjs) | 文件越界、来源不可变、错误回执、Docker 隔离与终止、C/D 重开与失效、五项治理干预 |
+| [运行与计量](../../tests/agent/e2e-runtime.test.mjs) | 真实 SDK 与最小循环共用工具、阶段切换、模型消息、预算预留与续跑、公开字段 |
+| [离线复评](../../tests/agent/e2e-regrade.test.mjs) | 轨迹与历史判定一致性、独立编号、工具重复及交付诊断 |
+| [任务评分](../../tests/agent/e2e-tasks.test.mjs) | 真实材料摘要、18 题缺交付负例、三道先导题的正确交付与篡改反例、重启和回执 |
+
+默认回归不请求真实模型。预装[固定 Docker 镜像](../../evaluations/e2e/README.md)后运行 `RSH_E2E_DOCKER_TEST=1 node --test tests/agent/e2e-*.test.mjs`，可同时检查实际容器隔离。省略开关会跳过容器专测。付费结果见[先导复盘](../evaluation/e2e-pilot.md)，不计入自动化测试分母。

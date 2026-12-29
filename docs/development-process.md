@@ -63,12 +63,16 @@ corepack pnpm rsh recheck --data-dir "$study" --approve
 
 ## 扩展评测验收
 
-本轮在 Node.js 24.12.0 上完成构建、12 个工作区包边界检查和 520 项自动化回归。评测目录另跑 `corepack pnpm exec eslint evaluations/suite`。科研评分器经过重复结束事件、缺失审批、错误产物路径和无效审批字段的反例复核。新增测试和评分器的入口见[场景库与实验协议](evaluation/suite.md)。
+场景库版本在 Node.js 24.12.0 上完成构建、12 个工作区包边界检查和 520 项自动化回归。评测目录另跑 `corepack pnpm exec eslint evaluations/suite`。科研评分器经过重复结束事件、缺失审批、错误产物路径和无效审批字段的反例复核。新增测试和评分器的入口见[场景库与实验协议](evaluation/suite.md)。
 
 修改评测时先运行对应的 `tests/agent/suite-*.test.mjs`，再在独立目录复跑需要更新的组。更改评分前后保留原记录并逐项解释差异。生成归档后运行 `node evaluations/suite/report.mjs --verify evaluations/suite/results.json`，检查[分组结果](evaluation/results.md)是否一致。线上请求只在模型与预算已确定时执行，日常回归不产生外部推理费用。
 
 ## 自主科研任务对照
 
-[实验设计与进度](evaluation/e2e.md)单独维护。主线负责冻结任务矩阵、预算、结果和交接。开发分为任务及独立评分、隔离工具及记忆、执行及统计三部分，独立复审通过后才开放先导推理。仅先导 24 次获授权，累计最高 10 美元。正式对照、跨模型和消融等待成本复核。
+[实验设计](evaluation/e2e.md)与[实测记录](evaluation/e2e-pilot.md)分开维护。任务评分、实验工具和执行统计分别开发，经独立审核后运行冻结版本 `cb58948`。第一阶段已执行 24/24、通过 0/24，账本按最高费率和缺失预留计入 6.7598931 美元。原始轨迹和盲评包留在运行机。正式、跨模型和消融未启动。
+
+修订协议保留历史评分，单独更新公开任务结构、预算、错误计量、实际故障计数和投影统计。运行前检查 `--plan`、任务摘要及构建版本。旧协议目录不能用新协议续跑。下一步应先在独立预算下复验三道先导题，并区分未交付、字段不符与数值错误。未完成受控进程中断及相同工具下的计划对照前，不启用对应消融。
 
 复用本仓库 MIT 许可下的 SDK 与 System B。脚本运行使用 [Docker Engine 容器隔离](https://docs.docker.com/engine/containers/run/) 和单独的 [Node.js 24.12.0 镜像](https://github.com/nodejs/docker-node)，本仓库不分发镜像。模型通过 [DeepSeek 对话接口](https://api-docs.deepseek.com/api/create-chat-completion/) 接入，无额外推理 SDK。材料许可及峰值计费口径见实验设计。
+
+修订版验收已完成。执行 `RSH_E2E_DOCKER_TEST=1 corepack pnpm check`，548 项通过、无失败或跳过，其中 28 项覆盖自主任务评测。另对评测目录和复评脚本运行 ESLint。独立审核复算了 24 项原始判定、检查与指标，核对公开结果与 135 个文档链接。新版只做离线和容器验证，未重发推理。

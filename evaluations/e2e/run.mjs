@@ -48,7 +48,7 @@ export function jobsFor(matrix, tasks, selectedModel = 'deepseek-flash') {
 
 const help = `用法：node evaluations/e2e/run.mjs [--plan|--live] [--matrix pilot|formal|cross|ablation]
   [--model MODEL] [--budget-usd USD] [--concurrency 1-4] [--limit N] [--run-id ID]
-默认只规划 pilot；使用 --live --limit 1 运行第一项，以相同参数（可调整并发及本次项数）继续。
+默认展示 pilot 矩阵。可用 --live --limit 1 运行第一项，再以相同参数（可调整并发及本次项数）继续。
 结果目录固定为 .data/e2e/MATRIX，--run-id 设置该矩阵的归档标签。`;
 
 export function parseArguments(args) {
@@ -135,21 +135,26 @@ export async function main(config) {
   const taskById = new Map(tasks.map(task => [task.id, task]));
   const allowedModels = [...new Set(jobs.map(job => job.model))];
   const rates = Object.fromEntries(allowedModels.map(id => [id, models[id]]));
-  const manifest = { version: 1, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
+  const manifest = { version: 2, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
     rates: Object.fromEntries(allowedModels.map(model => {
       const { input, output, context, source } = rates[model];
       return [model, { input, output, context, source }];
     })), thinking: 'disabled' };
-  const plan = { ...manifest, planned: jobs.length, runnable: jobs.filter(job => !job.blocked).length, limits,
+  const plan = { ...manifest, planned: jobs.length, runnable: jobs.filter(job => !job.blocked).length,
+    limits,
     budgetUsd: config.cap === null ? null : usd(config.cap),
     phases: jobs.reduce((sum, job) => sum + taskById.get(job.task).phases.length, 0), jobs };
   if (config.mode === 'plan') return plan;
   const { grade } = await import('./grader.mjs');
   const { runIsolated } = await import('./tools.mjs');
   return withRunLock(async () => {
+    const directory = join(data, config.matrix);
+    try {
+      const previous = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
+      if (previous.version !== manifest.version) throw new ExperimentError('RUN_MANIFEST_CHANGED');
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
     const preflight = await runIsolated({ 'preflight.js': 'console.log("e2e-preflight")' }, 'preflight.js');
     if (!preflight.ok || preflight.value.stdout.trim() !== 'e2e-preflight') throw new ExperimentError('SANDBOX_PREFLIGHT_FAILED');
-    const directory = join(data, config.matrix);
     const transports = providerTransports(rates);
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -162,8 +167,8 @@ export async function main(config) {
         manifest: { ...manifest, protocol } });
       const references = config.matrix === 'ablation' ? await formalReferences(tasks, config.model, protocol.protocolSha256) : [];
       const publicBudget = { capUsd: usd(budget.cap), spentUsd: usd(budget.spent), unsettledReservationsUsd: usd(budget.reserved),
-        unsettledRequests: budget.pending };
-      const archive = { ...manifest, protocol, budget: publicBudget, rows, references, summary: summarize(rows, references) };
+        unsettledRequests: budget.pending, ...(budget.halted ? { halted: true } : {}) };
+      const archive = { ...manifest, protocol, limits, budget: publicBudget, rows, references, summary: summarize(rows, references) };
       await writeJson(join(directory, 'public.json'), archive);
       if (controller.signal.aborted) process.exitCode = 130;
       return { matrix: config.matrix, planned: jobs.length, attempted: rows.filter(row => row.attempted).length,

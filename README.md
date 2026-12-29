@@ -91,7 +91,7 @@ flowchart TB
 | [框架专项](evaluations/suite/harness-cases.mjs) | 16 类能力 | 45 项直接覆盖，3 项仅局部覆盖 | 48/48 项断言 |
 | [治理生命周期](evaluations/suite/lifecycle-cases.mjs) | 32 个环节 | 86 项直接符合，2 项局部覆盖，8 项未达预期 | 88/96 |
 | [六组治理对照](docs/evaluation/results.md) | 禁用内容进入上下文 | 原文存取模拟与真实 System B，合成输入 | 7/8 与 0/8 |
-| [工程测试](docs/testing/README.md) | 自动化回归 | 单元、集成与端到端测试通过数 | 520/520 |
+| [工程测试](docs/testing/README.md) | 自动化回归 | 单元、集成与端到端测试通过数 | 548/548 |
 | [科研任务](evaluations/research-cases.md) | 常规场景联合成功 | 答案、引用、任务状态与工具行为均符合预期 | 252/252 |
 | [评分器](evaluations/research-results.json) | 预设错误识别 | 识别伪造答案和虚假完成 | 2/2 |
 | [跨任务工作流](evaluations/workflow-cases.md) | 合成任务通过 | 文献、引用、统计、复现与交付等场景达标 | 24/24 |
@@ -103,6 +103,20 @@ flowchart TB
 | [SDK 配对对照](evaluations/paired-sample.json) | 同预算任务通过 | 最小工具循环与 SDK 使用相同模型、材料和工具 | 均为 8/8 |
 | [真实模型对照](evaluations/pilot-v2-sample.json) | 旧结论进入初答输入 | 普通 Markdown 记忆与 System B 分别统计 | 3/3 与 0/3 |
 | 真实模型对照 | 核验后答对 | 无记忆、普通 Markdown、System B 三组分别统计 | 均为 4/4 |
+
+### 真实模型自主执行
+
+[端到端对照](docs/evaluation/e2e.md)包含 18 个任务。先导用 DeepSeek Flash 自主尝试论文比较、Iris 程序修复和跨进程证据修订，每题每组各两次。四组共享文件与隔离运行工具，不限定调用顺序。
+
+| 先导指标 | 最小循环 | RSH | RSH + 直接记忆 | RSH + System B |
+|---|---:|---:|---:|---:|
+| 完整任务通过 | 0/6 | 0/6 | 0/6 | 0/6 |
+| 故障后得到正确程序输出 | 1/2 | 1/2 | 1/2 | 1/2 |
+| 过期记忆注入条次 / 全部注入条次 | — | — | 8/10 | 0/2 |
+| 模型调用 | 90 | 100 | 109 | 97 |
+| 平均任务耗时（秒） | 20.1 | 24.0 | 28.2 | 25.3 |
+
+15 次任务遇到工具参数无法解析，部分交付还因字段类型或轮次上限未通过。数据不足以证明任一组的完整任务成功率更高。每成功任务成本暂无定义。[失败分析与费用](docs/evaluation/e2e-pilot.md) · [逐次记录](evaluations/e2e-pilot/public.json) · [运行指南](evaluations/e2e/README.md)
 
 ### 三模型跨会话实验
 

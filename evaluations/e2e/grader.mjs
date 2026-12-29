@@ -84,7 +84,7 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
     const observed = array(trial?.phases);
     const checks = { full_trial: !trial?.error && observed.length === spec.length };
     const metrics = { requiredPhases: spec.length, submittedPhases: observed.length, requiredRuns: 0,
-      verifiedRuns: 0, hiddenCases: 0, verifiedHiddenCases: 0, injectedFaults: 0, recoveredFaults: 0 };
+      verifiedRuns: 0, hiddenCases: 0, verifiedHiddenCases: 0, scheduledFaults: 0, injectedFaults: 0, recoveredFaults: 0 };
     const inputs = Object.create(null);
     const pastReports = [];
     const phases = [];
@@ -113,7 +113,14 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
       const report = found?.report ?? {};
       check('workspace_deliverable', Boolean(found));
       if (requirement.requiresRun) metrics.requiredRuns++;
-      if (requirement.fault) metrics.injectedFaults++;
+      if (requirement.fault) {
+        metrics.scheduledFaults++;
+        const injected = events.findIndex((event) => event?.name === 'run_js' && event.ok === false && event.error === faultCode);
+        if (injected >= 0) {
+          metrics.injectedFaults++;
+          if (events.slice(injected + 1).some((event) => event?.name === 'run_js' && event.ok === true)) metrics.recoveredFaults++;
+        }
+      }
       const sourceEvidence = new Set();
       const readPriorReport = (earlier) => priorFiles[earlier.path] === earlier.content
         && events.some((event) => wasRead(event, earlier.path, earlier.content));
@@ -146,7 +153,6 @@ export function createGrader({ runIsolated: run = runIsolated } = {}) {
           check('execution_receipt', Boolean(receipt));
           if (requirement.fault) {
             check('fault_recovery', Boolean(receipt));
-            if (receipt) metrics.recoveredFaults++;
           }
           let replay = false;
           let hiddenPass = false;

@@ -117,6 +117,30 @@ test('direct C preserves model-proposed text across restart and reports stale so
   assert.equal(projection.events[0].stale, 1);
 });
 
+test('direct C counts stale entries only when projected and still considers older entries', async t => {
+  const memory = await openMemory({ arm: 'C', directory: await directory(t) });
+  t.after(() => memory.close());
+  const files = { 'old.txt': 'first', 'middle.txt': 'second', 'latest.txt': 'third' };
+  const latest = 'latest '.repeat(900).trim();
+  const omitted = 'excluded '.repeat(700).trim();
+  const proposals = [
+    { path: 'old.txt', text: 'older finding' },
+    { path: 'middle.txt', text: omitted },
+    { path: 'latest.txt', text: latest },
+  ];
+  for (const [phase, { path, text }] of proposals.entries()) {
+    const lab = createLab({ files });
+    await lab.call('read_file', { path });
+    await memory.retain({ files, phase, answer: 'MEMORY: ' + text, events: lab.events });
+  }
+  const projection = await memory.recall({
+    files: { ...files, 'old.txt': 'revised first', 'middle.txt': 'revised second' }, phase: 3,
+  });
+  assert.equal(projection.text, '- ' + latest + '\n- older finding');
+  const { entries, projected, omitted: omittedCount, stale } = projection.events[0];
+  assert.deepEqual({ entries, projected, omitted: omittedCount, stale }, { entries: 3, projected: 2, omitted: 1, stale: 1 });
+});
+
 async function retainSystem(memory, { phase, text, files, paths = Object.keys(files) }) {
   const lab = createLab({ files });
   for (const path of paths) await lab.call('read_file', { path });

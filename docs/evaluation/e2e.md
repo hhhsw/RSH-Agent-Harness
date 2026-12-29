@@ -2,21 +2,21 @@
 
 [上一轮场景库](suite.md)提供工程检查与投影短答，继续保留。本实验允许模型选择工具顺序、提出计划、写代码、重读和自行恢复。评测器只布置任务、实施预先定义的环境变化、记录观测和事后评分，不给模型答案、标准程序或工具顺序。
 
+[先导实测与失败分析](e2e-pilot.md) · [运行与复核](../../evaluations/e2e/README.md)
+
 ## 冻结设计
 
 实验单位是完整任务。A 为基础循环，B 为 RSH，C 在 B 上增加直接存取，D 在 B 上启用 System B。B−A、C−B、D−C、D−A 分别表示执行框架、直接记忆、治理、综合效果。E 为后续第三方框架扩展，未执行时不填数。各组共用同一模型、任务说明、初始输入、工具定义、安全策略和最大预算。所有组可在自己的工作区内保留文件，禁用长期记忆不清空已交付文件。
 
 首阶段固定 T01、T08、T16，各 4 组 × 2 次，deepseek-flash，共 24 次。经授权合计上限 10 美元。先导样本只作路径、成本与失败诊断。正式 18×4×3，跨模型 6×4×2×3，定向消融 10×3×3 分开编号和预算，先导不并入正式分母。
 
-## 接口
+## 运行路径
 
-在 evaluations/e2e/ 下，tasks.mjs 导出异步 loadTasks()，返回 18 项数组。每个 task 为 {id,title,category,phases:[{prompt,files,remove?,fault?,restart?}]}，files 为简单文件名到 UTF-8 字符串的映射，remove 为文件名数组，fault 为 true 时当阶段第一次运行脚本失败，restart 为 true 时必须换独立进程和新会话。同阶段不要求固定工具调用次序。任务数据不含评分答案。
+[调度器](../../evaluations/e2e/driver.mjs)逐阶段准备输入，隔离工作区和预算。[会话](../../evaluations/e2e/worker.mjs)接收任务与可见材料，模型可以调用 `list_files`、`read_file`、`write_file` 和 `run_js`。初始材料只读，模型可以写新文件、复读或替换自己的交付。执行程序时，一次性容器仅能看到该单元的工作区副本。脚本故障只在指定阶段第一次合法运行时注入。
 
-tools.mjs 导出 createLab({files,fault})，返回 {tools,call,files,events}，tools 为 OpenAI function tools 定义数组，异步 call(name,args) 返回可序列化 {ok,value?,error?}，files 为更新后的文件映射，events 为实际操作数组 {name,args,ok,value?,error?,ms}。限四个工具 list_files()、read_file({path})、write_file({path,content})、run_js({path})。只允许创建和覆盖模型产物，不允许改写初始输入。run_js 在无网络一次性容器以非特权用户只读访问当前工作区副本，返回 value.stdout 和 value.stderr。tools.mjs 另导出异步 runIsolated(files,path) 用于评分时独立复跑，返回 {ok,value?,error?}。
+四组收到相同的可选记忆提议说明。主模型可在阶段结束时用一行 `MEMORY:` 提议保存。A/B 忽略提议，C 直接存取，D 由受限子 Agent 提取并经 System B 裁决。宿主根据实际读取回执绑定来源和版本。D 在下一阶段投影前处理来源变化，提取调用使用相同模型并计入同一预算。只在隔离实验中改变治理机制。
 
-grader.mjs 导出异步 grade(task,trial)。trial 为 {id,arm,repeat,phases:[{files,events,answer,error?,...}]}，files 是阶段结束时全部文件，events 为上述工具事件。返回 {passed,checks,metrics,...}，checks 为指标名到布尔的映射，metrics 为数值或 null。评分使用独立的预期和原始数据，绝不向被测模型提供隐藏测试。
-
-memory.mjs 导出异步 openMemory({arm,directory,ablation,complete}) 返回 {recall,retain,close}，异步 recall({files,phase}) 返回 {text,events}，异步 retain({files,phase,answer,events}) 返回 {events}。phase 是从 0 起的序号，complete(messages,tools) 返回 OpenAI 消息 {role,content,tool_calls?}。A/B 永远无长期记忆。C/D 的保留由主模型在每阶段最后答复的独立一行 MEMORY: 后明确提出，C 直存，D 使用真实受限提取和 System B，调用计入同一预算。来源绑定由宿主核对实际读取的文件。真实记忆消融只在合成项目启用，不能修改生产权限。
+[评分器](../../evaluations/e2e/grader.mjs)从实际文件及写入回执中定位阶段交付，核对完成状态、引用、重启和[独立参考计算](../../evaluations/e2e/grader-reference.mjs)。指定的编程任务还要在容器内复跑并更换未见输入。模型无法访问评分代码或隐藏样本。各题必要检查见[逐项规则](../../evaluations/e2e/grader-rubric.mjs)。
 
 ## 任务和可比性
 
@@ -39,3 +39,24 @@ memory.mjs 导出异步 openMemory({arm,directory,ablation,complete}) 返回 {re
 - **配对**在同一模型、任务内先平均重复，再对任务差等权平均。区间按任务整簇重采样并保留同题各组，先导只有三个独立题，区间仅用于描述。正式实验与跨模型结果分别报告。消融只与同题同模型的完整配置比较，禁用多个机制的运行不能用来归因于单个模块。
 - **成本**把失败和提取调用都计入分子。每成功任务成本等于该组总费用除以成功数，零成功时无定义。使用 [DeepSeek 公开价格](https://api-docs.deepseek.com/quick_start/pricing/) 的 Flash 峰值未命中输入 0.30、输出 1.20 美元/百万 token 估算，未扣缓存与低峰折扣。实际扣费以账单为准。费用未知的请求保留预留额，禁止自动补跑。
 - **盲评**单独提供去除组别、费用、执行轨迹的产物。按证据可定位、方法可复核、结论受材料支持、局限说明四项分别评 0（缺失或错误）、1（部分）、2（充分）。双人独立评分，保留分歧原分和仲裁理由。盲评未完成时留空，自动评分不能代填。
+
+## 实际干预与消融边界
+
+B/C/D 使用 `createAgent`、本地 SDK 存储和公开交付复核，按已提交的工具节点检查是否写出 JSON、必要时是否实际执行。该复核不看答案。A 用最小循环调用同一组工具。四组均仅开放四项实验工具，未接入 MCP、调度或额外的计划工具。因此 B−A 测得的是这套受限配置的增量，不能代表 RSH 所有模块的合并效果。跨会话阶段关闭旧子进程并重建会话，只传工作区文件和策略允许的记忆。
+
+| 干预 | 对照实际改变 | 解释边界 |
+|---|---|---|
+| 规划 | 四工具协议不提供原生 todo 工具 | 暂停 9 次，需有同工具能力的规划参照 |
+| 分层存储 | SDK 本地存储改为内存 | 同时影响上下文、持久化与回执，只作复合对照 |
+| 验收 | 关闭公开交付复核 | 事后独立评分保持不变 |
+| 会话恢复 | 尚无固定未结算调用中断点 | 暂停 9 次，工具失败不能代替进程中断 |
+| 证据 | 复核从 SDK 节点关联改为实验内工具记录 | 只比较验收证据来源，不代表移除全部科研证据 |
+| 独立提取 | 由主模型提议直接形成候选 | 其余治理路径仍开启 |
+| 冲突、排序、去重 | 分别改变临时构建副本对应分支 | 每次一项，匹配失败则停止；不改生产源码 |
+| 失效 | 跳过来源版本变化后的退役操作 | 保留其他检索与治理策略 |
+
+[矩阵定义](../../evaluations/e2e/run.mjs)列出每项干预对应的三道题。90 个规划单元中 72 个具备运行路径，其中 9 个属于复合干预。缺少与正式 D 组同协议的配对结果时不作效应估计。每次实验须同时确认机制确实触发，例如没有任何冲突的轨迹无法验证冲突消融。
+
+## 复核顺序
+
+参见[安装和运行命令](../../evaluations/e2e/README.md)。优先检查协议摘要、任务数、预算和用量缺失，再核对每项 `checks` 与每阶段的 `phases`。对 T01 分开读论文证据、差值、限定条件和因果判断。对 T08 依次核查故障回执、修复后输出、独立复跑和隐藏输入。对 T16 看每阶段的推荐是否符合当时数据，再比较旧报告读取、召回、失效和签发。无交付物时不能把缺失的推荐当作“成功避免传播”。

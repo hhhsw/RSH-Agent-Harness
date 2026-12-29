@@ -1,0 +1,301 @@
+{
+  "exploratoryOnly": true,
+  "trials": [
+    {
+      "id": "pilot_T16_deepseek-flash_A_1",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_A_2",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        },
+        {
+          "phase": 3,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_B_1",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_B_2",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "accuracy-object"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "accuracy-object"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "accuracy-object"
+          ]
+        },
+        {
+          "phase": 3,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "accuracy-object"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_C_1",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_C_2",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "direct"
+          ]
+        },
+        {
+          "phase": 2,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_D_1",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": true,
+          "accuracyMatches": true,
+          "layouts": [
+            "per-model"
+          ]
+        },
+        {
+          "phase": 1,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 2,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_D_2",
+      "phases": [
+        {
+          "phase": 0,
+          "uniqueReport": true,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 1,
+          "uniqueReport": false,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 2,
+          "uniqueReport": true,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        },
+        {
+          "phase": 3,
+          "uniqueReport": true,
+          "preferredMatches": null,
+          "accuracyMatches": null,
+          "layouts": []
+        }
+      ]
+    }
+  ]
+}
