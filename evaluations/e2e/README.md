@@ -21,10 +21,11 @@ node evaluations/e2e/run.mjs --plan --matrix ablation
 ## 离线复核
 
 ```sh
+node evaluations/e2e/summary.mjs evaluations/e2e-pilot-v2/public.json
 node evaluations/e2e/summary.mjs evaluations/e2e-pilot/public.json
 ```
 
-[历史结果](../../docs/evaluation/e2e-pilot.md)来自提交 `cb58948`。要按原协议重跑，须使用该提交和独立干净的工作区。新版本的任务说明、计量与限额均有改动，不应覆盖旧实验目录或合并统计。工作区中的协议摘要或上限改变时，原账本拒绝续跑。
+[修订版先导](../../docs/evaluation/e2e-pilot-v2.md)来自提交 `f9567c5`。[历史结果](../../docs/evaluation/e2e-pilot.md)来自提交 `cb58948`。要按原协议重跑，须使用该提交和独立干净的工作区。新版本的任务说明、计量与限额均有改动，不应覆盖旧实验目录或合并统计。工作区中的协议摘要或上限改变时，原账本拒绝续跑。
 
 ## 付费运行先导
 

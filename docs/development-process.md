@@ -76,3 +76,9 @@ corepack pnpm rsh recheck --data-dir "$study" --approve
 复用本仓库 MIT 许可下的 SDK 与 System B。脚本运行使用 [Docker Engine 容器隔离](https://docs.docker.com/engine/containers/run/) 和单独的 [Node.js 24.12.0 镜像](https://github.com/nodejs/docker-node)，本仓库不分发镜像。模型通过 [DeepSeek 对话接口](https://api-docs.deepseek.com/api/create-chat-completion/) 接入，无额外推理 SDK。材料许可及峰值计费口径见实验设计。
 
 修订版验收已完成。执行 `RSH_E2E_DOCKER_TEST=1 corepack pnpm check`，548 项通过、无失败或跳过，其中 28 项覆盖自主任务评测。另对评测目录和复评脚本运行 ESLint。独立审核复算了 24 项原始判定、检查与指标，核对公开结果与 135 个文档链接。新版只做离线和容器验证，未重发推理。
+
+### 第二次先导
+
+本轮单独授权 10 美元，限 `f9567c5` 的 DeepSeek Flash 先导。固定 T01、T08、T16 各四组两次，按三道独立题做配对。保留第一轮原目录，使用独立工作区、独立账本与相同的四组工具。执行与复审分开。观察指标包括完整任务通过数、无效工具参数、轮次耗尽、隐藏输入复跑、过期来源暴露及终审撤回。两轮同时改变了输出预算、请求额度和字段约定，不能将两轮差异归因于某一项改动。
+
+第二轮已完成 24 项，整题通过 4 项。独立复评逐项重算后，判定、检查项和指标全数相符。原目录 235 个文件的整体摘要与实验前一致。独立工作区启用 Docker 的全量回归为 548/548。527 次请求均有计量，按峰值费率估算 0.8877675 美元。新原始记录保留在 `.data/e2e/v2-workspace/.data/e2e/pilot/`，可分享的统计见[第二轮报告](evaluation/e2e-pilot-v2.md)。正式与跨模型实验保持未启动。

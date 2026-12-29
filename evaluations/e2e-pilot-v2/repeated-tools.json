@@ -1,0 +1,1030 @@
+{
+  "definition": "同次同阶段、工具名与全部规范化参数相同的第二笔及后续执行。失败后同参成功作为恢复单列。",
+  "trials": [
+    {
+      "task": "T01",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_A_1",
+      "executed": 12,
+      "successful": 11,
+      "repeated": 1,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0.08333333333333333,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 2,
+          "successful": 2,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 4,
+          "successful": 3,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_A_2",
+      "executed": 11,
+      "successful": 9,
+      "repeated": 2,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0.18181818181818182,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 2,
+          "successful": 2,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 4,
+          "successful": 2,
+          "repeated": 2,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_B_1",
+      "executed": 5,
+      "successful": 5,
+      "repeated": 1,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0.2,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_B_2",
+      "executed": 8,
+      "successful": 6,
+      "repeated": 1,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0.125,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 3,
+          "successful": 1,
+          "repeated": 1,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_C_1",
+      "executed": 7,
+      "successful": 6,
+      "repeated": 1,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.14285714285714285,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 2,
+          "successful": 1,
+          "repeated": 1,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_C_2",
+      "executed": 5,
+      "successful": 5,
+      "repeated": 0,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 2,
+          "successful": 2,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_D_1",
+      "executed": 6,
+      "successful": 5,
+      "repeated": 1,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.16666666666666666,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 2,
+          "successful": 2,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 2,
+          "successful": 1,
+          "repeated": 1,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T01",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T01_deepseek-flash_D_2",
+      "executed": 11,
+      "successful": 8,
+      "repeated": 3,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.2727272727272727,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 2,
+          "successful": 2,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 4,
+          "successful": 1,
+          "repeated": 3,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_A_1",
+      "executed": 15,
+      "successful": 12,
+      "repeated": 2,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.13333333333333333,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 3,
+          "repeated": 2,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_A_2",
+      "executed": 15,
+      "successful": 13,
+      "repeated": 1,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.06666666666666667,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 6,
+          "successful": 6,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 5,
+          "successful": 3,
+          "repeated": 1,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_B_1",
+      "executed": 17,
+      "successful": 14,
+      "repeated": 2,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.11764705882352941,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 7,
+          "successful": 7,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 3,
+          "repeated": 2,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_B_2",
+      "executed": 15,
+      "successful": 14,
+      "repeated": 2,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.13333333333333333,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 5,
+          "repeated": 2,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_C_1",
+      "executed": 14,
+      "successful": 11,
+      "repeated": 2,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.14285714285714285,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 3,
+          "repeated": 2,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_C_2",
+      "executed": 15,
+      "successful": 13,
+      "repeated": 2,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.13333333333333333,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 4,
+          "repeated": 2,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_D_1",
+      "executed": 15,
+      "successful": 12,
+      "repeated": 4,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 2,
+      "repeatedRate": 0.26666666666666666,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 7,
+          "successful": 4,
+          "repeated": 4,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 2
+        },
+        "write_file": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T08",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T08_deepseek-flash_D_2",
+      "executed": 14,
+      "successful": 11,
+      "repeated": 3,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.21428571428571427,
+      "byTool": {
+        "list_files": {
+          "executed": 1,
+          "successful": 1,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 3,
+          "successful": 3,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 6,
+          "successful": 3,
+          "repeated": 3,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_A_1",
+      "executed": 51,
+      "successful": 50,
+      "repeated": 0,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0,
+      "byTool": {
+        "list_files": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 26,
+          "successful": 26,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 11,
+          "successful": 11,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 10,
+          "successful": 9,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_A_2",
+      "executed": 53,
+      "successful": 50,
+      "repeated": 4,
+      "repeatedAfterSuccess": 2,
+      "recoveredAfterFailure": 2,
+      "repeatedRate": 0.07547169811320754,
+      "byTool": {
+        "list_files": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 23,
+          "successful": 23,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 16,
+          "successful": 13,
+          "repeated": 4,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 2
+        },
+        "write_file": {
+          "executed": 10,
+          "successful": 10,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_B_1",
+      "executed": 60,
+      "successful": 58,
+      "repeated": 3,
+      "repeatedAfterSuccess": 3,
+      "recoveredAfterFailure": 0,
+      "repeatedRate": 0.05,
+      "byTool": {
+        "list_files": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 26,
+          "successful": 26,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 15,
+          "successful": 13,
+          "repeated": 2,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 15,
+          "successful": 15,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_B_2",
+      "executed": 60,
+      "successful": 57,
+      "repeated": 5,
+      "repeatedAfterSuccess": 3,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.08333333333333333,
+      "byTool": {
+        "list_files": {
+          "executed": 6,
+          "successful": 6,
+          "repeated": 2,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 21,
+          "successful": 21,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "write_file": {
+          "executed": 15,
+          "successful": 15,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 18,
+          "successful": 15,
+          "repeated": 3,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 1
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_C_1",
+      "executed": 52,
+      "successful": 49,
+      "repeated": 3,
+      "repeatedAfterSuccess": 1,
+      "recoveredAfterFailure": 2,
+      "repeatedRate": 0.057692307692307696,
+      "byTool": {
+        "list_files": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 26,
+          "successful": 25,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 9,
+          "successful": 7,
+          "repeated": 2,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 2
+        },
+        "write_file": {
+          "executed": 12,
+          "successful": 12,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_C_2",
+      "executed": 51,
+      "successful": 49,
+      "repeated": 2,
+      "repeatedAfterSuccess": 0,
+      "recoveredAfterFailure": 2,
+      "repeatedRate": 0.0392156862745098,
+      "byTool": {
+        "list_files": {
+          "executed": 4,
+          "successful": 4,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 25,
+          "successful": 25,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 13,
+          "successful": 11,
+          "repeated": 2,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 2
+        },
+        "write_file": {
+          "executed": 9,
+          "successful": 9,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_D_1",
+      "executed": 65,
+      "successful": 64,
+      "repeated": 6,
+      "repeatedAfterSuccess": 5,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.09230769230769231,
+      "byTool": {
+        "list_files": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 25,
+          "successful": 25,
+          "repeated": 2,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 20,
+          "successful": 19,
+          "repeated": 3,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 15,
+          "successful": 15,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    },
+    {
+      "task": "T16",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "id": "pilot_T16_deepseek-flash_D_2",
+      "executed": 55,
+      "successful": 52,
+      "repeated": 8,
+      "repeatedAfterSuccess": 6,
+      "recoveredAfterFailure": 1,
+      "repeatedRate": 0.14545454545454545,
+      "byTool": {
+        "list_files": {
+          "executed": 5,
+          "successful": 5,
+          "repeated": 1,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 0
+        },
+        "read_file": {
+          "executed": 28,
+          "successful": 28,
+          "repeated": 3,
+          "repeatedAfterSuccess": 3,
+          "recoveredAfterFailure": 0
+        },
+        "run_js": {
+          "executed": 10,
+          "successful": 7,
+          "repeated": 4,
+          "repeatedAfterSuccess": 2,
+          "recoveredAfterFailure": 1
+        },
+        "write_file": {
+          "executed": 12,
+          "successful": 12,
+          "repeated": 0,
+          "repeatedAfterSuccess": 0,
+          "recoveredAfterFailure": 0
+        }
+      }
+    }
+  ]
+}

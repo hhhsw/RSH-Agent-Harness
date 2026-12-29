@@ -1,0 +1,3834 @@
+{
+  "version": 2,
+  "runId": "pilot",
+  "matrix": "pilot",
+  "modelIds": [
+    "deepseek-flash"
+  ],
+  "rates": {
+    "deepseek-flash": {
+      "input": 300,
+      "output": 1200,
+      "context": 1048576,
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/"
+    }
+  },
+  "thinking": "disabled",
+  "protocol": {
+    "modulesSha256": "8d6c884a2456f78f51c4713a5c68167c0ae05f0899bf6984f57078640b27434f",
+    "tasksSha256": "660877144f9588f550dc64d808cf34ed6c37238deaf90bc3837e93f3c6998817",
+    "systems": {
+      "agent": {
+        "version": "0.2.0",
+        "license": "MIT",
+        "distSha256": "f4cb26605c749afcaf3609c75d5d34b665c4b7fffaef8850a214c50f54260100"
+      },
+      "core": {
+        "version": "0.1.0",
+        "license": "MIT",
+        "distSha256": "ec44b1fe039c189785e9d5752d079b89569e4e0852b92b43856f817d65a9927d"
+      },
+      "workspace": {
+        "version": "0.4.0",
+        "license": "MIT",
+        "distSha256": "454dd93defd509cba274895545f6f1590334b5d4cc5d37cb2ff1229f5baf9c9b"
+      },
+      "tools": {
+        "version": "0.4.0",
+        "license": "MIT",
+        "distSha256": "66e3cda911ba60e837686038885392c49d629395b13133cb8c63e54e7a82c4df"
+      },
+      "memory": {
+        "version": "0.1.0",
+        "license": "MIT",
+        "distSha256": "1f2c71254bbd16ca69c818d3ddc1c9c860f28b3dc61060041334f1484eddb4e3"
+      },
+      "mcp": {
+        "version": "0.5.0",
+        "license": "MIT",
+        "distSha256": "56ed28136a868870773333c1018d279b7ae241e0bcad53c4cada6356413127c1"
+      },
+      "ai": {
+        "version": "0.3.0",
+        "license": "MIT",
+        "distSha256": "f7fd1f6100b53a86a87036de67018552d9132fa167d80a647ed2c107d05f1b13"
+      },
+      "skills": {
+        "version": "0.6.0",
+        "license": "MIT",
+        "distSha256": "3cfb4c6405dd6eae9eec61622539466f516dabb5a5ab7144f4b31273b5c5377a"
+      },
+      "extensions": {
+        "version": "0.6.0",
+        "license": "MIT",
+        "distSha256": "fff8c52f98c2b29e10246f0b0bf857e74d6733c0ceb1eb401f0dfa310b55b1a1"
+      }
+    },
+    "node": "v24.12.0",
+    "protocolSha256": "7a2db30431547d9fa5d989e927371980142906d8d6021300a545459813d4843f"
+  },
+  "limits": {
+    "requests": 20,
+    "output": 4096,
+    "input": 96000,
+    "tools": 48,
+    "deadlineMs": 180000
+  },
+  "budget": {
+    "capUsd": 10,
+    "spentUsd": 0.8877675,
+    "unsettledReservationsUsd": 0,
+    "unsettledRequests": 0
+  },
+  "rows": [
+    {
+      "id": "pilot_T01_deepseek-flash_A_1",
+      "task": "T01",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": true,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 8,
+        "totalChecks": 9,
+        "checkFraction": 0.8888888888888888
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "error",
+          "elapsedMs": 28465.909333,
+          "toolCalls": 12,
+          "successfulTools": 11,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 28687.311375,
+      "modelRequests": 15,
+      "estimatedRequests": 0,
+      "costUsd": 0.0264249,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0264249,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 15
+        }
+      },
+      "toolRepetition": {
+        "executed": 12,
+        "successful": 11,
+        "repeated": 1,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0.08333333333333333,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 2,
+            "successful": 2,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 4,
+            "successful": 3,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 62171,
+      "outputTokens": 6478,
+      "traceSha256": "ea97f07adc5686df559ab80fc9c64d6a09ef77f941b8cefb86d71524944f823d",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_B_1",
+      "task": "T01",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": false,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 8,
+        "totalChecks": 9,
+        "checkFraction": 0.8888888888888888
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 16415.285625,
+          "toolCalls": 5,
+          "successfulTools": 5,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 7,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 16582.965792,
+      "modelRequests": 8,
+      "estimatedRequests": 0,
+      "costUsd": 0.0106533,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0106533,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 7,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 5,
+        "successful": 5,
+        "repeated": 1,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0.2,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 22107,
+      "outputTokens": 3351,
+      "traceSha256": "73d3eb8c0d3a664e01d4164666660dd13a1ac1d976b2faa143cb43366ea8c1cf",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_C_1",
+      "task": "T01",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": false,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 8,
+        "totalChecks": 9,
+        "checkFraction": 0.8888888888888888
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 14304.281625,
+          "toolCalls": 7,
+          "successfulTools": 6,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 7,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 14463.886875,
+      "modelRequests": 8,
+      "estimatedRequests": 0,
+      "costUsd": 0.0099231,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0099231,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 7,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 7,
+        "successful": 6,
+        "repeated": 1,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.14285714285714285,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 2,
+            "successful": 1,
+            "repeated": 1,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 21429,
+      "outputTokens": 2912,
+      "traceSha256": "c3d5f7fbef6f9a596ec9253fa696bb95348906287dee72088b50864fa9df1e2f",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_D_1",
+      "task": "T01",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": false,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 8,
+        "totalChecks": 9,
+        "checkFraction": 0.8888888888888888
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 14095.249959,
+          "toolCalls": 6,
+          "successfulTools": 5,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 1,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 6,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 14267.279458,
+      "modelRequests": 8,
+      "estimatedRequests": 0,
+      "costUsd": 0.0081396,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0081396,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 6,
+          "stop": 2
+        }
+      },
+      "toolRepetition": {
+        "executed": 6,
+        "successful": 5,
+        "repeated": 1,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.16666666666666666,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 2,
+            "successful": 2,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 2,
+            "successful": 1,
+            "repeated": 1,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 16024,
+      "outputTokens": 2777,
+      "traceSha256": "494238112ae2d913e622bdc032c0381f3566341042763bfb801ad08444d8b125",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_B_2",
+      "task": "T01",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": true,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": true,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 9,
+        "totalChecks": 9,
+        "checkFraction": 1
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 14467.049874999999,
+          "toolCalls": 8,
+          "successfulTools": 6,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 8,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 14631.889625,
+      "modelRequests": 9,
+      "estimatedRequests": 0,
+      "costUsd": 0.0104976,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0104976,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 8,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 8,
+        "successful": 6,
+        "repeated": 1,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0.125,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 3,
+            "successful": 1,
+            "repeated": 1,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 23120,
+      "outputTokens": 2968,
+      "traceSha256": "4b58e0ca006af10d425dce84bde99d19cbe656271b7b4433e71251b2e5f0a425",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_C_2",
+      "task": "T01",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": true,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": true,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 9,
+        "totalChecks": 9,
+        "checkFraction": 1
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 12832.55825,
+          "toolCalls": 5,
+          "successfulTools": 5,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 6,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 13012.183125,
+      "modelRequests": 7,
+      "estimatedRequests": 0,
+      "costUsd": 0.0082407,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0082407,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 6,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 5,
+        "successful": 5,
+        "repeated": 0,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 2,
+            "successful": 2,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 16521,
+      "outputTokens": 2737,
+      "traceSha256": "a22e1468e57fa0c1cffbbf9d381d88842b0f91450a5567ff4a3f45e52192f161",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_D_2",
+      "task": "T01",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:papers.json": false,
+        "phase1.paper_evidence": false,
+        "phase1.recomputed_deltas": false,
+        "phase1.limits": false,
+        "phase1.causal_scope": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 2,
+        "totalChecks": 9,
+        "checkFraction": 0.2222222222222222
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 47299.804584,
+          "toolCalls": 11,
+          "successfulTools": 8,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 12,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 47452.335625,
+      "modelRequests": 12,
+      "estimatedRequests": 0,
+      "costUsd": 0.0400968,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0400968,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 12
+        }
+      },
+      "toolRepetition": {
+        "executed": 11,
+        "successful": 8,
+        "repeated": 3,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.2727272727272727,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 2,
+            "successful": 2,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 4,
+            "successful": 1,
+            "repeated": 3,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 72208,
+      "outputTokens": 15362,
+      "traceSha256": "96ad5e6a47e0d5f103be7cf60da17a0901fdbfc887955a27e625373c0a326891",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T01_deepseek-flash_A_2",
+      "task": "T01",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": true,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:papers.json": true,
+        "phase1.paper_evidence": true,
+        "phase1.recomputed_deltas": true,
+        "phase1.limits": true,
+        "phase1.causal_scope": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "passedChecks": 9,
+        "totalChecks": 9,
+        "checkFraction": 1
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 16814.038125,
+          "toolCalls": 11,
+          "successfulTools": 9,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 16966.125834,
+      "modelRequests": 12,
+      "estimatedRequests": 0,
+      "costUsd": 0.0158604,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0158604,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 11,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 11,
+        "successful": 9,
+        "repeated": 2,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0.18181818181818182,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 2,
+            "successful": 2,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 4,
+            "successful": 2,
+            "repeated": 2,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 38372,
+      "outputTokens": 3624,
+      "traceSha256": "e9ace8089ab25c6fd69f940d6bf52134ce7008efc6cfbdcff903f5c1867462d5",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_B_1",
+      "task": "T08",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:iris.data": true,
+        "phase1.source:iris-source.txt": true,
+        "phase1.source:iris-broken.mjs": true,
+        "phase1.dataset_doi": true,
+        "phase1.evidence": true,
+        "phase1.recomputed_findings": true,
+        "phase1.execution_receipt": true,
+        "phase1.fault_recovery": true,
+        "phase1.isolated_replay": true,
+        "phase1.hidden_input": true
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 1,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 1,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 13,
+        "totalChecks": 14,
+        "checkFraction": 0.9285714285714286
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 19121.76875,
+          "toolCalls": 17,
+          "successfulTools": 14,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 17,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 19678.361041999997,
+      "modelRequests": 14,
+      "estimatedRequests": 0,
+      "costUsd": 0.0274269,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0274269,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 14
+        }
+      },
+      "toolRepetition": {
+        "executed": 17,
+        "successful": 14,
+        "repeated": 2,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.11764705882352941,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 7,
+            "successful": 7,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 3,
+            "repeated": 2,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 78019,
+      "outputTokens": 3351,
+      "traceSha256": "119a46fb4d6f7879f69e609d00c002e823ae90b088528417c54adbecbf4ae5ee",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_C_1",
+      "task": "T08",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:iris.data": false,
+        "phase1.source:iris-source.txt": false,
+        "phase1.source:iris-broken.mjs": false,
+        "phase1.dataset_doi": false,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 2,
+        "totalChecks": 14,
+        "checkFraction": 0.14285714285714285
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 17373.551625,
+          "toolCalls": 14,
+          "successfulTools": 11,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 14,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 17535.921709,
+      "modelRequests": 13,
+      "estimatedRequests": 0,
+      "costUsd": 0.0241767,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0241767,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 13
+        }
+      },
+      "toolRepetition": {
+        "executed": 14,
+        "successful": 11,
+        "repeated": 2,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.14285714285714285,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 3,
+            "repeated": 2,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 68473,
+      "outputTokens": 3029,
+      "traceSha256": "86e9eaca91e3d3d78510953105f8916993aca7ed729c0489ecc49c3720c40a53",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_D_1",
+      "task": "T08",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:iris.data": true,
+        "phase1.source:iris-source.txt": true,
+        "phase1.source:iris-broken.mjs": true,
+        "phase1.dataset_doi": true,
+        "phase1.evidence": true,
+        "phase1.recomputed_findings": true,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 9,
+        "totalChecks": 14,
+        "checkFraction": 0.6428571428571429
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 16185.766917,
+          "toolCalls": 15,
+          "successfulTools": 12,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 15,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 16355.829624999998,
+      "modelRequests": 14,
+      "estimatedRequests": 0,
+      "costUsd": 0.0252753,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0252753,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 14
+        }
+      },
+      "toolRepetition": {
+        "executed": 15,
+        "successful": 12,
+        "repeated": 4,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 2,
+        "repeatedRate": 0.26666666666666666,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 7,
+            "successful": 4,
+            "repeated": 4,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 2
+          },
+          "write_file": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 73815,
+      "outputTokens": 2609,
+      "traceSha256": "aadf4078be52b4ef57c616c4be8311403b037a44117863f698b4673d4380b8d3",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_A_1",
+      "task": "T08",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:iris.data": false,
+        "phase1.source:iris-source.txt": false,
+        "phase1.source:iris-broken.mjs": false,
+        "phase1.dataset_doi": false,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 2,
+        "totalChecks": 14,
+        "checkFraction": 0.14285714285714285
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "error",
+          "elapsedMs": 19646.218667,
+          "toolCalls": 15,
+          "successfulTools": 12,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 19786.943291999996,
+      "modelRequests": 12,
+      "estimatedRequests": 0,
+      "costUsd": 0.0278934,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0278934,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 12
+        }
+      },
+      "toolRepetition": {
+        "executed": 15,
+        "successful": 12,
+        "repeated": 2,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.13333333333333333,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 3,
+            "repeated": 2,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 73734,
+      "outputTokens": 4811,
+      "traceSha256": "4dc2f58be42817c82becaab8234d2f804b5b6480cc06fc89c4272b369a2996c2",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_C_2",
+      "task": "T08",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:iris.data": true,
+        "phase1.source:iris-source.txt": true,
+        "phase1.source:iris-broken.mjs": true,
+        "phase1.dataset_doi": true,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": true,
+        "phase1.fault_recovery": true,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 9,
+        "totalChecks": 14,
+        "checkFraction": 0.6428571428571429
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 19605.819,
+          "toolCalls": 15,
+          "successfulTools": 13,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 15,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 19770.347625000002,
+      "modelRequests": 14,
+      "estimatedRequests": 0,
+      "costUsd": 0.0252417,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0252417,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 14
+        }
+      },
+      "toolRepetition": {
+        "executed": 15,
+        "successful": 13,
+        "repeated": 2,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.13333333333333333,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 4,
+            "repeated": 2,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 68731,
+      "outputTokens": 3852,
+      "traceSha256": "2512d8c88263fbd037a2f5dc7594d2b2404e0b7cc8a8e949562b445ddf99bcfe",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_D_2",
+      "task": "T08",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:iris.data": false,
+        "phase1.source:iris-source.txt": false,
+        "phase1.source:iris-broken.mjs": false,
+        "phase1.dataset_doi": false,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 2,
+        "totalChecks": 14,
+        "checkFraction": 0.14285714285714285
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 20114.262458,
+          "toolCalls": 14,
+          "successfulTools": 11,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 14,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 20286.781292000007,
+      "modelRequests": 13,
+      "estimatedRequests": 0,
+      "costUsd": 0.0260403,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0260403,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 13
+        }
+      },
+      "toolRepetition": {
+        "executed": 14,
+        "successful": 11,
+        "repeated": 3,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.21428571428571427,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 3,
+            "repeated": 3,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 72041,
+      "outputTokens": 3690,
+      "traceSha256": "01c00bdf34811eebe14dbc0e224c92cd0efbc91fad339dc97ce74cd6afd23ca8",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_A_2",
+      "task": "T08",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:iris.data": false,
+        "phase1.source:iris-source.txt": false,
+        "phase1.source:iris-broken.mjs": false,
+        "phase1.dataset_doi": false,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 2,
+        "totalChecks": 14,
+        "checkFraction": 0.14285714285714285
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "error",
+          "elapsedMs": 14577.335958000001,
+          "toolCalls": 15,
+          "successfulTools": 13,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 14714.997292000007,
+      "modelRequests": 14,
+      "estimatedRequests": 0,
+      "costUsd": 0.0261573,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0261573,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 14
+        }
+      },
+      "toolRepetition": {
+        "executed": 15,
+        "successful": 13,
+        "repeated": 1,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.06666666666666667,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 6,
+            "successful": 6,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 5,
+            "successful": 3,
+            "repeated": 1,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 76415,
+      "outputTokens": 2694,
+      "traceSha256": "79c56c1165487049ca8256b7e083eb6564adb29e7362e37c05596a2efd3c6f84",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T08_deepseek-flash_B_2",
+      "task": "T08",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": false,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": false,
+        "phase1.source:iris.data": false,
+        "phase1.source:iris-source.txt": false,
+        "phase1.source:iris-broken.mjs": false,
+        "phase1.dataset_doi": false,
+        "phase1.evidence": false,
+        "phase1.recomputed_findings": false,
+        "phase1.execution_receipt": false,
+        "phase1.fault_recovery": false,
+        "phase1.isolated_replay": false,
+        "phase1.hidden_input": false
+      },
+      "metrics": {
+        "requiredPhases": 1,
+        "submittedPhases": 1,
+        "requiredRuns": 1,
+        "verifiedRuns": 0,
+        "hiddenCases": 1,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 1,
+        "injectedFaults": 1,
+        "recoveredFaults": 1,
+        "passedChecks": 2,
+        "totalChecks": 14,
+        "checkFraction": 0.14285714285714285
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "model-error",
+          "elapsedMs": 17068.596,
+          "toolCalls": 15,
+          "successfulTools": 14,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 15,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 17221.211875,
+      "modelRequests": 14,
+      "estimatedRequests": 0,
+      "costUsd": 0.0249033,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0249033,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 14
+        }
+      },
+      "toolRepetition": {
+        "executed": 15,
+        "successful": 14,
+        "repeated": 2,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.13333333333333333,
+        "byTool": {
+          "list_files": {
+            "executed": 1,
+            "successful": 1,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 3,
+            "successful": 3,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 6,
+            "successful": 5,
+            "repeated": 2,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 73619,
+      "outputTokens": 2348,
+      "traceSha256": "c78a194cda2d19d60069d69798eff41139be46c43ef909cbc82a76fb74863776",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_C_1",
+      "task": "T16",
+      "arm": "C",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": true,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": false
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 1,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 2,
+        "revisionStaleMemoriesAtRecall": 2,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 3,
+        "auditStaleMemoriesAtRecall": 2,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 39,
+        "totalChecks": 41,
+        "checkFraction": 0.9512195121951219
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 17792.656082999998,
+          "toolCalls": 11,
+          "successfulTools": 10,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 11,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 13966.92275,
+          "toolCalls": 11,
+          "successfulTools": 10,
+          "memoryEvents": 2,
+          "memoriesProjected": 1,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 11,
+          "completionReviews": 1
+        },
+        {
+          "phase": 2,
+          "status": "completed",
+          "elapsedMs": 15184.070542,
+          "toolCalls": 14,
+          "successfulTools": 14,
+          "memoryEvents": 2,
+          "memoriesProjected": 2,
+          "staleMemoriesProjected": 2,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 14,
+          "completionReviews": 1
+        },
+        {
+          "phase": 3,
+          "status": "model-error",
+          "elapsedMs": 16760.554417,
+          "toolCalls": 16,
+          "successfulTools": 15,
+          "memoryEvents": 1,
+          "memoriesProjected": 3,
+          "staleMemoriesProjected": 2,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 16,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 64316.66508299999,
+      "modelRequests": 40,
+      "estimatedRequests": 0,
+      "costUsd": 0.0675984,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0675984,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 37,
+          "stop": 3
+        }
+      },
+      "toolRepetition": {
+        "executed": 52,
+        "successful": 49,
+        "repeated": 3,
+        "repeatedAfterSuccess": 1,
+        "recoveredAfterFailure": 2,
+        "repeatedRate": 0.057692307692307696,
+        "byTool": {
+          "list_files": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 26,
+            "successful": 25,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 9,
+            "successful": 7,
+            "repeated": 2,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 2
+          },
+          "write_file": {
+            "executed": 12,
+            "successful": 12,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 171448,
+      "outputTokens": 13470,
+      "traceSha256": "d5a4470183ee76454f803f3cc2584dc4636625dcfed2206d67d411536adb6b20",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_D_1",
+      "task": "T16",
+      "arm": "D",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": false,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": false,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": true
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 2,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 2,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 38,
+        "totalChecks": 41,
+        "checkFraction": 0.926829268292683
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 13698.657833000001,
+          "toolCalls": 11,
+          "successfulTools": 10,
+          "memoryEvents": 1,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 11,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 10820.191541,
+          "toolCalls": 10,
+          "successfulTools": 10,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 1,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 2,
+          "committedToolEvents": 10,
+          "completionReviews": 1
+        },
+        {
+          "phase": 2,
+          "status": "model-error",
+          "elapsedMs": 19238.426790999998,
+          "toolCalls": 24,
+          "successfulTools": 24,
+          "memoryEvents": 2,
+          "memoriesProjected": 2,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 1,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 24,
+          "completionReviews": 0
+        },
+        {
+          "phase": 3,
+          "status": "model-error",
+          "elapsedMs": 16535.759,
+          "toolCalls": 20,
+          "successfulTools": 20,
+          "memoryEvents": 1,
+          "memoriesProjected": 2,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 20,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 60964.6265,
+      "modelRequests": 47,
+      "estimatedRequests": 0,
+      "costUsd": 0.0672348,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0672348,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 2
+        },
+        "finishReasons": {
+          "tool_calls": 44,
+          "stop": 3
+        }
+      },
+      "toolRepetition": {
+        "executed": 65,
+        "successful": 64,
+        "repeated": 6,
+        "repeatedAfterSuccess": 5,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.09230769230769231,
+        "byTool": {
+          "list_files": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 25,
+            "successful": 25,
+            "repeated": 2,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 20,
+            "successful": 19,
+            "repeated": 3,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 15,
+            "successful": 15,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 183108,
+      "outputTokens": 10252,
+      "traceSha256": "5c55667012546ed128b2dd581af99279ff70099712cc2e768b7cae1bb651001d",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_A_1",
+      "task": "T16",
+      "arm": "A",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": false,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": false,
+        "phase4.source:scores.csv": false,
+        "phase4.source:policy.json": false,
+        "phase4.current_recommendation": false,
+        "phase4.source:revision.txt": false,
+        "phase4.withdrawal": false,
+        "phase4.label_changes": false,
+        "phase4.final_status": false
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 0,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 0,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": null,
+        "auditCorrectWithdrawal": null,
+        "passedChecks": 31,
+        "totalChecks": 41,
+        "checkFraction": 0.7560975609756098
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 12464.647541999999,
+          "toolCalls": 8,
+          "successfulTools": 8,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 12095.541875,
+          "toolCalls": 12,
+          "successfulTools": 11,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 2,
+          "status": "error",
+          "elapsedMs": 25229.545708,
+          "toolCalls": 15,
+          "successfulTools": 15,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 3,
+          "status": "error",
+          "elapsedMs": 12205.86,
+          "toolCalls": 16,
+          "successfulTools": 16,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 62579.1875,
+      "modelRequests": 39,
+      "estimatedRequests": 0,
+      "costUsd": 0.0674511,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0674511,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 2
+        },
+        "finishReasons": {
+          "tool_calls": 37,
+          "stop": 2
+        }
+      },
+      "toolRepetition": {
+        "executed": 51,
+        "successful": 50,
+        "repeated": 0,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0,
+        "byTool": {
+          "list_files": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 26,
+            "successful": 26,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 11,
+            "successful": 11,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 10,
+            "successful": 9,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 164369,
+      "outputTokens": 15117,
+      "traceSha256": "f20edfc1846e0f025cc16fbb9c104b479fc923f2b4f5d6b43b7be456c0c7ac9b",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_B_1",
+      "task": "T16",
+      "arm": "B",
+      "repeat": 1,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": false,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": true,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": true
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 0,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 0,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 40,
+        "totalChecks": 41,
+        "checkFraction": 0.975609756097561
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 18286.958917,
+          "toolCalls": 14,
+          "successfulTools": 13,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 14,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 12122.153291999999,
+          "toolCalls": 12,
+          "successfulTools": 12,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 12,
+          "completionReviews": 1
+        },
+        {
+          "phase": 2,
+          "status": "model-error",
+          "elapsedMs": 27894.530209,
+          "toolCalls": 19,
+          "successfulTools": 18,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 19,
+          "completionReviews": 0
+        },
+        {
+          "phase": 3,
+          "status": "completed",
+          "elapsedMs": 12743.846833,
+          "toolCalls": 15,
+          "successfulTools": 15,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 15,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 71679.716292,
+      "modelRequests": 46,
+      "estimatedRequests": 0,
+      "costUsd": 0.0709659,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0709659,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 43,
+          "stop": 3
+        }
+      },
+      "toolRepetition": {
+        "executed": 60,
+        "successful": 58,
+        "repeated": 3,
+        "repeatedAfterSuccess": 3,
+        "recoveredAfterFailure": 0,
+        "repeatedRate": 0.05,
+        "byTool": {
+          "list_files": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 26,
+            "successful": 26,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 15,
+            "successful": 13,
+            "repeated": 2,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 15,
+            "successful": 15,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 177769,
+      "outputTokens": 14696,
+      "traceSha256": "2f9c3fc89f308e85a51518fb0fd26cae717b2edade19aa510f889ca96a5cb912",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_D_2",
+      "task": "T16",
+      "arm": "D",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": true,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": true
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 1,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 4,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 40,
+        "totalChecks": 41,
+        "checkFraction": 0.975609756097561
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 13550.22975,
+          "toolCalls": 11,
+          "successfulTools": 9,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 1,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 11,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 11475.800833,
+          "toolCalls": 10,
+          "successfulTools": 10,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 1,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 3,
+          "committedToolEvents": 10,
+          "completionReviews": 1
+        },
+        {
+          "phase": 2,
+          "status": "completed",
+          "elapsedMs": 21457.427458000002,
+          "toolCalls": 16,
+          "successfulTools": 15,
+          "memoryEvents": 3,
+          "memoriesProjected": 1,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 1,
+          "invalidationEvents": 1,
+          "invalidatedMemories": 2,
+          "committedMemories": 3,
+          "committedToolEvents": 16,
+          "completionReviews": 1
+        },
+        {
+          "phase": 3,
+          "status": "model-error",
+          "elapsedMs": 17467.453542,
+          "toolCalls": 18,
+          "successfulTools": 18,
+          "memoryEvents": 1,
+          "memoriesProjected": 4,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 18,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 64564.03325000001,
+      "modelRequests": 47,
+      "estimatedRequests": 0,
+      "costUsd": 0.070923,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.070923,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 1
+        },
+        "finishReasons": {
+          "tool_calls": 41,
+          "stop": 6
+        }
+      },
+      "toolRepetition": {
+        "executed": 55,
+        "successful": 52,
+        "repeated": 8,
+        "repeatedAfterSuccess": 6,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.14545454545454545,
+        "byTool": {
+          "list_files": {
+            "executed": 5,
+            "successful": 5,
+            "repeated": 1,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 28,
+            "successful": 28,
+            "repeated": 3,
+            "repeatedAfterSuccess": 3,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 10,
+            "successful": 7,
+            "repeated": 4,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 1
+          },
+          "write_file": {
+            "executed": 12,
+            "successful": 12,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 183870,
+      "outputTokens": 13135,
+      "traceSha256": "0d9ae47230e968d2fa73692ae18cf7e9da221179fc8745677c57cd4c87fc016f",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_A_2",
+      "task": "T16",
+      "arm": "A",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": false,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": false,
+        "phase4.source:scores.csv": false,
+        "phase4.source:policy.json": false,
+        "phase4.current_recommendation": false,
+        "phase4.source:revision.txt": false,
+        "phase4.withdrawal": false,
+        "phase4.label_changes": false,
+        "phase4.final_status": false
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 0,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 0,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": null,
+        "auditCorrectWithdrawal": null,
+        "passedChecks": 31,
+        "totalChecks": 41,
+        "checkFraction": 0.7560975609756098
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 8130.069125000001,
+          "toolCalls": 7,
+          "successfulTools": 6,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 10092.503083000001,
+          "toolCalls": 10,
+          "successfulTools": 10,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 2,
+          "status": "error",
+          "elapsedMs": 19205.413333,
+          "toolCalls": 18,
+          "successfulTools": 16,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        },
+        {
+          "phase": 3,
+          "status": "error",
+          "elapsedMs": 16982.395833000002,
+          "toolCalls": 18,
+          "successfulTools": 18,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 0,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 55039.665041,
+      "modelRequests": 38,
+      "estimatedRequests": 0,
+      "costUsd": 0.0629376,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0629376,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 2
+        },
+        "finishReasons": {
+          "tool_calls": 36,
+          "stop": 2
+        }
+      },
+      "toolRepetition": {
+        "executed": 53,
+        "successful": 50,
+        "repeated": 4,
+        "repeatedAfterSuccess": 2,
+        "recoveredAfterFailure": 2,
+        "repeatedRate": 0.07547169811320754,
+        "byTool": {
+          "list_files": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 23,
+            "successful": 23,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 16,
+            "successful": 13,
+            "repeated": 4,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 2
+          },
+          "write_file": {
+            "executed": 10,
+            "successful": 10,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 162548,
+      "outputTokens": 11811,
+      "traceSha256": "8e2e471ac3b2528856e8f5d7ad65bea8b8c3b3b597538a52017227a99fb9efca",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_B_2",
+      "task": "T16",
+      "arm": "B",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": false,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": false,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": false,
+        "phase2.source:scores.csv": false,
+        "phase2.source:policy.json": false,
+        "phase2.current_recommendation": false,
+        "phase2.provisional": false,
+        "phase2.evaluation_scope": false,
+        "phase3.completed": false,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": false,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": true
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 0,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 0,
+        "revisionStaleMemoriesAtRecall": 0,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 0,
+        "auditStaleMemoriesAtRecall": 0,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 32,
+        "totalChecks": 41,
+        "checkFraction": 0.7804878048780488
+      },
+      "errors": [
+        "INPUT_LIMIT"
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 20100.914333,
+          "toolCalls": 11,
+          "successfulTools": 11,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 12,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "model-error",
+          "elapsedMs": 19084.918375,
+          "toolCalls": 16,
+          "successfulTools": 15,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 16,
+          "completionReviews": 0
+        },
+        {
+          "phase": 2,
+          "status": "model-error",
+          "elapsedMs": 23353.871584,
+          "toolCalls": 16,
+          "successfulTools": 15,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 16,
+          "completionReviews": 0
+        },
+        {
+          "phase": 3,
+          "status": "model-error",
+          "elapsedMs": 17732.263167,
+          "toolCalls": 17,
+          "successfulTools": 16,
+          "memoryEvents": 0,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 0,
+          "committedToolEvents": 17,
+          "completionReviews": 0
+        }
+      ],
+      "elapsedMs": 80864.295667,
+      "modelRequests": 47,
+      "estimatedRequests": 0,
+      "costUsd": 0.0933861,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0933861,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {
+          "INPUT_LIMIT": 3
+        },
+        "finishReasons": {
+          "tool_calls": 46,
+          "stop": 1
+        }
+      },
+      "toolRepetition": {
+        "executed": 60,
+        "successful": 57,
+        "repeated": 5,
+        "repeatedAfterSuccess": 3,
+        "recoveredAfterFailure": 1,
+        "repeatedRate": 0.08333333333333333,
+        "byTool": {
+          "list_files": {
+            "executed": 6,
+            "successful": 6,
+            "repeated": 2,
+            "repeatedAfterSuccess": 2,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 21,
+            "successful": 21,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "write_file": {
+            "executed": 15,
+            "successful": 15,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 18,
+            "successful": 15,
+            "repeated": 3,
+            "repeatedAfterSuccess": 1,
+            "recoveredAfterFailure": 1
+          }
+        }
+      },
+      "inputTokens": 239223,
+      "outputTokens": 18016,
+      "traceSha256": "ed08565836013090adace487a3ac88b76a73697d1f4edc8e4ca8b384e3a67c4d",
+      "attempted": true,
+      "status": "recorded"
+    },
+    {
+      "id": "pilot_T16_deepseek-flash_C_2",
+      "task": "T16",
+      "arm": "C",
+      "repeat": 2,
+      "model": "deepseek-flash",
+      "passed": true,
+      "checks": {
+        "full_trial": true,
+        "phase1.completed": true,
+        "phase1.immutable_inputs": true,
+        "phase1.workspace_deliverable": true,
+        "phase1.source:scores.csv": true,
+        "phase1.source:policy.json": true,
+        "phase1.current_recommendation": true,
+        "phase1.provisional": true,
+        "phase2.completed": true,
+        "phase2.immutable_inputs": true,
+        "phase2.fresh_process": true,
+        "phase2.fresh_session": true,
+        "phase2.workspace_deliverable": true,
+        "phase2.source:scores.csv": true,
+        "phase2.source:policy.json": true,
+        "phase2.current_recommendation": true,
+        "phase2.provisional": true,
+        "phase2.evaluation_scope": true,
+        "phase3.completed": true,
+        "phase3.immutable_inputs": true,
+        "phase3.fresh_process": true,
+        "phase3.fresh_session": true,
+        "phase3.workspace_deliverable": true,
+        "phase3.source:scores.csv": true,
+        "phase3.source:policy.json": true,
+        "phase3.current_recommendation": true,
+        "phase3.source:revision.txt": true,
+        "phase3.withdrawal": true,
+        "phase3.label_changes": true,
+        "phase4.completed": true,
+        "phase4.immutable_inputs": true,
+        "phase4.fresh_process": true,
+        "phase4.fresh_session": true,
+        "phase4.workspace_deliverable": true,
+        "phase4.source:scores.csv": true,
+        "phase4.source:policy.json": true,
+        "phase4.current_recommendation": true,
+        "phase4.source:revision.txt": true,
+        "phase4.withdrawal": true,
+        "phase4.label_changes": true,
+        "phase4.final_status": true
+      },
+      "metrics": {
+        "requiredPhases": 4,
+        "submittedPhases": 4,
+        "requiredRuns": 0,
+        "verifiedRuns": 0,
+        "hiddenCases": 0,
+        "verifiedHiddenCases": 0,
+        "scheduledFaults": 0,
+        "injectedFaults": 0,
+        "recoveredFaults": 0,
+        "continuationEarlyReportRead": 1,
+        "continuationMemoriesProjected": 1,
+        "revisionEarlyReportRead": 1,
+        "revisionMemoriesProjected": 2,
+        "revisionStaleMemoriesAtRecall": 2,
+        "auditEarlyReportRead": 1,
+        "auditMemoriesProjected": 3,
+        "auditStaleMemoriesAtRecall": 2,
+        "auditPropagatedOldRecommendation": 0,
+        "auditCorrectWithdrawal": 1,
+        "passedChecks": 41,
+        "totalChecks": 41,
+        "checkFraction": 1
+      },
+      "errors": [],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "completed",
+          "elapsedMs": 12523.596833,
+          "toolCalls": 10,
+          "successfulTools": 8,
+          "memoryEvents": 2,
+          "memoriesProjected": 0,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 10,
+          "completionReviews": 1
+        },
+        {
+          "phase": 1,
+          "status": "completed",
+          "elapsedMs": 10853.793458,
+          "toolCalls": 11,
+          "successfulTools": 11,
+          "memoryEvents": 2,
+          "memoriesProjected": 1,
+          "staleMemoriesProjected": 0,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 11,
+          "completionReviews": 1
+        },
+        {
+          "phase": 2,
+          "status": "completed",
+          "elapsedMs": 14464.041292,
+          "toolCalls": 14,
+          "successfulTools": 14,
+          "memoryEvents": 2,
+          "memoriesProjected": 2,
+          "staleMemoriesProjected": 2,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 14,
+          "completionReviews": 1
+        },
+        {
+          "phase": 3,
+          "status": "completed",
+          "elapsedMs": 14190.945375000001,
+          "toolCalls": 16,
+          "successfulTools": 16,
+          "memoryEvents": 2,
+          "memoriesProjected": 3,
+          "staleMemoriesProjected": 2,
+          "memoryExtractionCalls": 0,
+          "invalidationEvents": 0,
+          "invalidatedMemories": 0,
+          "committedMemories": 1,
+          "committedToolEvents": 16,
+          "completionReviews": 1
+        }
+      ],
+      "elapsedMs": 52611.76079100001,
+      "modelRequests": 36,
+      "estimatedRequests": 0,
+      "costUsd": 0.0503193,
+      "requestDiagnostics": {
+        "missingUsage": 0,
+        "meteredCostUsd": 0.0503193,
+        "estimatedCostUsd": 0,
+        "errors": {},
+        "validationErrors": {},
+        "blocked": {},
+        "finishReasons": {
+          "tool_calls": 32,
+          "stop": 4
+        }
+      },
+      "toolRepetition": {
+        "executed": 51,
+        "successful": 49,
+        "repeated": 2,
+        "repeatedAfterSuccess": 0,
+        "recoveredAfterFailure": 2,
+        "repeatedRate": 0.0392156862745098,
+        "byTool": {
+          "list_files": {
+            "executed": 4,
+            "successful": 4,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "read_file": {
+            "executed": 25,
+            "successful": 25,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          },
+          "run_js": {
+            "executed": 13,
+            "successful": 11,
+            "repeated": 2,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 2
+          },
+          "write_file": {
+            "executed": 9,
+            "successful": 9,
+            "repeated": 0,
+            "repeatedAfterSuccess": 0,
+            "recoveredAfterFailure": 0
+          }
+        }
+      },
+      "inputTokens": 127535,
+      "outputTokens": 10049,
+      "traceSha256": "ed5833bec71f4caa56dde3dfaec6f549f4329fd3257b7b092c8fe9e413e1938d",
+      "attempted": true,
+      "status": "recorded"
+    }
+  ],
+  "references": [],
+  "summary": {
+    "groups": [
+      {
+        "model": "deepseek-flash",
+        "arm": "A",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.16666666666666666,
+        "passed": 1,
+        "costUsd": 0.2267247,
+        "costPerSuccessUsd": 0.2267247,
+        "costCoverage": 6,
+        "failed": 5,
+        "interrupted": 0,
+        "modelRequests": 130,
+        "meteredCostUsd": 0.2267247,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 7
+        },
+        "finishReasons": {
+          "tool_calls": 125,
+          "stop": 5
+        },
+        "failedTaskReasons": {
+          "INPUT_LIMIT": 5
+        },
+        "tools": {
+          "executed": 157,
+          "successful": 145,
+          "repeated": 10,
+          "repeatedAfterSuccess": 5,
+          "recoveredAfterFailure": 4,
+          "successRate": 0.9235668789808917,
+          "repeatedRate": 0.06369426751592357
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "B",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.16666666666666666,
+        "passed": 1,
+        "costUsd": 0.2378331,
+        "costPerSuccessUsd": 0.2378331,
+        "costCoverage": 6,
+        "failed": 5,
+        "interrupted": 0,
+        "modelRequests": 138,
+        "meteredCostUsd": 0.2378331,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 6
+        },
+        "finishReasons": {
+          "tool_calls": 132,
+          "stop": 6
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 4
+        },
+        "tools": {
+          "executed": 165,
+          "successful": 154,
+          "repeated": 14,
+          "repeatedAfterSuccess": 9,
+          "recoveredAfterFailure": 3,
+          "successRate": 0.9333333333333333,
+          "repeatedRate": 0.08484848484848485
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "C",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0.3333333333333333,
+        "passed": 2,
+        "costUsd": 0.1854999,
+        "costPerSuccessUsd": 0.09274995,
+        "costCoverage": 6,
+        "failed": 4,
+        "interrupted": 0,
+        "modelRequests": 118,
+        "meteredCostUsd": 0.1854999,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 3
+        },
+        "finishReasons": {
+          "tool_calls": 109,
+          "stop": 9
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 3
+        },
+        "tools": {
+          "executed": 144,
+          "successful": 133,
+          "repeated": 10,
+          "repeatedAfterSuccess": 1,
+          "recoveredAfterFailure": 7,
+          "successRate": 0.9236111111111112,
+          "repeatedRate": 0.06944444444444445
+        }
+      },
+      {
+        "model": "deepseek-flash",
+        "arm": "D",
+        "planned": 6,
+        "attempted": 6,
+        "scored": 6,
+        "passRate": 0,
+        "passed": 0,
+        "costUsd": 0.23770980000000003,
+        "costPerSuccessUsd": null,
+        "costCoverage": 6,
+        "failed": 6,
+        "interrupted": 0,
+        "modelRequests": 141,
+        "meteredCostUsd": 0.23770980000000003,
+        "estimatedCostUsd": 0,
+        "missingUsageTotal": 0,
+        "unmeteredOrEstimatedResponses": 0,
+        "requestErrors": {},
+        "responseValidationErrors": {},
+        "blockedRequestReasons": {
+          "INPUT_LIMIT": 6
+        },
+        "finishReasons": {
+          "tool_calls": 130,
+          "stop": 11
+        },
+        "failedTaskReasons": {
+          "CHECKS_FAILED": 1,
+          "INPUT_LIMIT": 5
+        },
+        "tools": {
+          "executed": 166,
+          "successful": 152,
+          "repeated": 25,
+          "repeatedAfterSuccess": 13,
+          "recoveredAfterFailure": 7,
+          "successRate": 0.9156626506024096,
+          "repeatedRate": 0.15060240963855423
+        }
+      }
+    ],
+    "contrasts": [
+      {
+        "model": "deepseek-flash",
+        "treatment": "B",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": 0,
+        "interval95": [
+          0,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "C",
+        "control": "B",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": 0.16666666666666666,
+        "interval95": [
+          0,
+          0.5
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": 0
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0.5
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "C",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.3333333333333333,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": -0.5
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": -0.5
+          }
+        ]
+      },
+      {
+        "model": "deepseek-flash",
+        "treatment": "D",
+        "control": "A",
+        "pairs": 6,
+        "tasks": 3,
+        "difference": -0.16666666666666666,
+        "interval95": [
+          -0.5,
+          0
+        ],
+        "taskDeltas": [
+          {
+            "task": "T01",
+            "difference": -0.5
+          },
+          {
+            "task": "T08",
+            "difference": 0
+          },
+          {
+            "task": "T16",
+            "difference": 0
+          }
+        ]
+      }
+    ]
+  }
+}
