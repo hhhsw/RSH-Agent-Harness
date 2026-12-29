@@ -37,7 +37,7 @@ node evaluations/e2e/summary.mjs evaluations/e2e-pilot/public.json
 docker pull node@sha256:929c026d5a4e4a59685b3c1dbc1a8c3eb090aa95373d3a4fd668daa2493c8331
 node evaluations/e2e/run.mjs --matrix pilot --live --budget-usd 10 --limit 1
 node evaluations/e2e/run.mjs --matrix pilot --live --budget-usd 10 --concurrency 4
-node evaluations/e2e/summary.mjs .data/e2e/pilot/public.json
+node evaluations/e2e/summary.mjs .data/e2e/v3/pilot/public.json
 ```
 
 [沙箱](sandbox.mjs)使用无网络、只读、非特权容器，每次仅挂载该次实验文件副本。需要能访问本地 Docker Unix 套接字和共享临时目录。没有可用镜像时先导终止。不要改成宿主直接执行。所有轨迹、模型公开答复、回执与中间产物留在本地 `.data/e2e/`，对外分享前单独检查脱敏汇总。删除账本、复制工作区另跑或并行启动其他评测不会继承原预算保护。
@@ -47,7 +47,7 @@ node evaluations/e2e/summary.mjs .data/e2e/pilot/public.json
 第三版执行后，使用相同版本的工作区和本地账本，在隔离容器内重跑程序。旧版的 `e2e-regrade.mjs` 仅用于前两版。已有第二轮完整记录时，可选用对应可信的第二版任务目录进行额外诊断，保留历史成绩。
 
 ```sh
-node evaluations/e2e/review.mjs .data/e2e/pilot
+node evaluations/e2e/review.mjs .data/e2e/v3/pilot
 ```
 
 ## 从第一、二版原始轨迹重评

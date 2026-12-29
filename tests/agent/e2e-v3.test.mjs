@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -195,18 +195,24 @@ test('v3 子进程使用真实公共契约、终态与回执，重评入口复�
   };
   const rates = { mock: { input: 1, output: 1, context: 100_000 } };
   const manifest = { version: 3, matrix: 'pilot', rates, protocol: { tasksSha256: digest(JSON.stringify(tasks)) } };
-  const jobs = ['A', 'B'].map(arm => ({ id: `pilot_T01_mock_${arm}_1`, arm, model: 'mock', task: 'T01', repeat: 1 }));
+  const jobs = ['A', 'B', 'C'].map(arm => ({ id: `pilot_T01_mock_${arm}_1`, arm, model: 'mock', task: 'T01', repeat: 1 }));
+  const pending = rates.mock.context + 4096;
+  await mkdir(join(directory, jobs[2].id));
+  await writeFile(join(directory, jobs[2].id, 'attempt'), '');
+  await writeFile(join(directory, 'budget.jsonl'), JSON.stringify({
+    type: 'reserve', id: jobs[2].id + ':0:1', amount: pending,
+  }) + '\n');
   const result = await runMatrix({ directory, tasks, jobs, manifest, grade: gradeV3,
     rates, transports: { mock: transport }, cap: 10_000_000, readResults });
-  assert.deepEqual(result.rows.map(row => [row.passed, row.benchmark.normalTerminations]), [[true, 1], [true, 1]]);
+  assert.deepEqual(result.rows.map(row => [row.passed, row.benchmark?.normalTerminations]), [[true, 1], [true, 1], [null, undefined]]);
   const archive = { ...manifest, rows: result.rows, summary: summarize(result.rows),
-    budget: { spentUsd: result.budget.spent / 1e9, capUsd: 0.01, unsettledReservationsUsd: 0, unsettledRequests: 0 } };
+    budget: { spentUsd: result.budget.spent / 1e9, capUsd: 0.01, unsettledReservationsUsd: pending / 1e9, unsettledRequests: 1 } };
   await writeJson(join(directory, 'public.json'), archive);
   const review = () => promisify(execFile)(process.execPath, ['evaluations/e2e/review.mjs', directory]);
   const { stdout } = await review();
   const checked = JSON.parse(stdout);
   assert.deepEqual(checked.verification, { verifiedTraces: 2, unchangedStrict: 2, unchangedScientific: 2 });
-  assert.deepEqual([checked.budget.reservations, checked.budget.settlements], [6, 6]);
+  assert.deepEqual([checked.budget.reservations, checked.budget.settlements, checked.budget.unsettledRequests], [7, 6, 1]);
   archive.rows[0].benchmark.delivery['phase1.report'] = 'incorrect';
   await writeJson(join(directory, 'public.json'), archive);
   await assert.rejects(review(), error => error.code === 1 &&

@@ -200,10 +200,11 @@ export function createGrader({ runIsolated: run = runIsolated, protocol = 2, leg
             const candidate = findProgram({ taskId: id, events, inputs, priorFiles, files,
               report: submission.value, legacyReceipts, removed: requirement.remove,
               artifactVersions: actual.artifactVersions, phaseId: actual.labPhaseId });
+            const snapshot = legacyReceipts ? candidate.files : files;
             const received = candidate.path ? outputVerdict(id, candidate.event.value.stdout, expected, exact) : candidate.status;
-            const replay = candidate.path ? await replayProgram({ run, snapshot: candidate.files,
+            const replay = candidate.path ? await replayProgram({ run, snapshot,
               path: candidate.path, taskId: id, expected, exact }) : 'not_executed';
-            const challenge = hidden && candidate.path ? await replayProgram({ run, snapshot: { ...candidate.files, ...hidden },
+            const challenge = hidden && candidate.path ? await replayProgram({ run, snapshot: { ...snapshot, ...hidden },
               path: candidate.path, taskId: id, expected: compute({ ...inputs, ...hidden }), exact }) : 'not_executed';
             executed('program', received);
             executed('public_replay', replay);
