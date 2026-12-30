@@ -68,4 +68,4 @@ corepack pnpm rsh status --data-dir "$study"
 
 开始前确认本轮授权，查看 Git 分支、头提交、暂存区、工作树和未跟踪文件，保留已有改动。待审方案需经授权后进入实施。开发、定向测试及独立只读审核分别保留证据，修订后复审。交接记录包括运行环境、改动范围、回归命令、结果、未验证边界及阻塞。
 
-先运行[对应定向回归](testing/README.md)，再运行 `corepack pnpm check`。评测变更前后保留原始判定和逐项差异。发布时排除凭据、私有会话、个人路径和原始模型轨迹。公开 L/D 汇总通过 `node evaluations/paired-ld/recompute.mjs` 复算。需要新推理时另行确认授权与预算。
+先运行[对应定向回归](testing/README.md)，再运行 `corepack pnpm check`。评测变更前后保留原始判定和逐项差异。发布时排除凭据、私有会话、个人路径和原始模型轨迹。公开实测结果可通过 `node evaluations/paired-ld/recompute.mjs` 复算。需要新推理时另行确认授权与预算。

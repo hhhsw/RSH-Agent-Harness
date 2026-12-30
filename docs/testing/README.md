@@ -39,4 +39,4 @@ docker pull node@sha256:929c026d5a4e4a59685b3c1dbc1a8c3eb090aa95373d3a4fd668daa2
 RSH_E2E_DOCKER_TEST=1 corepack pnpm check
 ```
 
-一般回归跳过需显式启用的 Docker 用例。容器专项仍使用测试材料和固定模型。L/D 实测的脱敏数据和复算入口见[配对报告](../evaluation/README.md)。
+一般回归跳过需显式启用的 Docker 用例。容器专项仍使用测试材料和固定模型。脱敏数据和复算入口见[配对实测报告](../evaluation/README.md)。

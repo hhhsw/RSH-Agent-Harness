@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="790" viewBox="0 0 860 790" role="img" aria-labelledby="title desc">
   <title id="title">System B 的跨会话记忆治理</title>
-  <desc id="desc">主 Agent 提议保留，宿主限定作用域及来源，提取子 Agent 返回只读候选，System B 裁决并审计。已跑的 T16-D1 在续审阶段召回两条记忆。分数表标签更正后，两条依赖旧版本的条目待重核，包括同时引用分数表和政策的一条资格规则。修订阶段没有召回正文，Agent 回读同一政策后正确改为 beta，独立进程随后签发。</desc>
+  <desc id="desc">Agent 提出要保留的内容，宿主核准范围和来源，System B 核对并保存条目。一次实测中，更正两条样本的标签后，两条依赖旧分数表的记忆暂停使用，其中一条记录的计分规则仍有效。Agent 重读规则和更新后的分数表，撤回对 alpha 的推荐，独立进程确认推荐 beta。</desc>
   <defs>
     <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
     <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
@@ -24,8 +24,8 @@
   <path d="M24 119H836" stroke="#c7d4e3"/>
   <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
   <text class="tag blue" x="60" y="36">RSH / SYSTEM B</text>
-  <text class="title" x="29" y="78">跨会话记忆怎样获得使用资格</text>
-  <text class="body dim" x="30" y="105">提取、裁决与召回各有门槛。允许存储的条目仍须通过来源复核。</text>
+  <text class="title" x="29" y="78">跨会话记忆怎样保存和复核</text>
+  <text class="body dim" x="30" y="105">保存时记录来源，跨会话使用前再次核对。</text>
 
   <g>
     <rect x="30" y="143" width="237" height="100" rx="10" fill="#fff" stroke="#b6c9e6"/>
@@ -34,56 +34,56 @@
     <text class="head" x="45" y="172">主 Agent 提议</text>
     <text class="body dim" x="45" y="199">选择值得保留的内容</text>
     <text class="body dim" x="45" y="222">宿主限定范围、来源版本</text>
-    <text class="head" x="322" y="172">只读子 Agent 提取</text>
-    <text class="body dim" x="322" y="199">候选含类型、正文、出处</text>
-    <text class="body dim" x="322" y="222">宿主复验批次及来源</text>
-    <text class="head teal" x="608" y="172">System B 裁决</text>
+    <text class="head" x="322" y="172">只读提取</text>
+    <text class="body dim" x="322" y="199">提供正文和出处</text>
+    <text class="body dim" x="322" y="222">宿主核对范围和出处</text>
+    <text class="head teal" x="608" y="172">System B 审核</text>
     <text class="body dim" x="608" y="199">脱敏、查重、查冲突</text>
-    <text class="body dim" x="608" y="222">提交、待审或拒绝</text>
+    <text class="body dim" x="608" y="222">保存、待审或拒绝</text>
     <path class="line" d="M268 193h37"/>
     <path class="memory" d="M554 193h37"/>
     <path class="memory" d="M711 243v18"/>
     <rect x="30" y="263" width="800" height="55" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
-    <text class="cap teal" x="46" y="297">提交条目</text>
-    <text class="body dim" x="134" y="297">携带来源版本与上游条目依赖，按操作号落审计与回执。</text>
+    <text class="cap teal" x="46" y="297">保存条目</text>
+    <text class="body dim" x="134" y="297">记录来源版本、依赖关系和操作回执，供后续核对。</text>
   </g>
 
   <g>
-    <text class="cap blue" x="30" y="353">实测 · T16-D1</text>
-    <path d="M157 347H830" stroke="#c7d4e3"/>
+    <text class="cap blue" x="30" y="353">实测 · 更正两条标签后</text>
+    <path d="M216 347H830" stroke="#c7d4e3"/>
     <rect x="30" y="371" width="800" height="217" rx="12" fill="#edf3fc" stroke="#b6c9e6"/>
     <rect x="31" y="372" width="798" height="215" rx="11" fill="url(#grid)"/>
 
     <rect x="47" y="388" width="240" height="72" rx="9" fill="#fff2e2" stroke="#e3c9ac"/>
     <rect x="47" y="482" width="240" height="72" rx="9" fill="#e8f5f1" stroke="#95c8be"/>
     <text class="mono amber" x="63" y="415">scores.csv</text>
-    <text class="body dim" x="63" y="440">换版 · 更正 s01、s05 标签</text>
+    <text class="body dim" x="63" y="440">更正两条样本的标签</text>
     <text class="mono teal" x="63" y="509">policy.json</text>
-    <text class="body dim" x="63" y="534">同版 · 仍按已裁定标签计分</text>
+    <text class="body dim" x="63" y="534">定义哪些样本可计分</text>
 
     <path class="recheck" d="M288 425h24v27h27"/>
     <path class="memory" d="M288 518h24v-27h27"/>
     <rect x="341" y="419" width="213" height="105" rx="10" fill="#fff" stroke="#b6c9e6"/>
     <text class="small blue" x="357" y="447">同时依赖两份来源</text>
-    <text class="head" x="357" y="477">已提交的资格规则</text>
-    <text class="body dim" x="357" y="503">按已裁定样本计准确率</text>
+    <text class="head" x="357" y="477">已保存的计分规则</text>
+    <text class="body dim" x="357" y="503">按标签已确认的样本计分</text>
 
     <path class="recheck" d="M555 471h37"/>
     <rect x="594" y="419" width="219" height="105" rx="10" fill="#fff2e2" stroke="#e3c9ac"/>
     <text class="mono amber" x="610" y="447">refreshEvidence</text>
-    <text class="head amber" x="610" y="477">待重核，退出召回</text>
-    <text class="body dim" x="610" y="503">整条处理，含仍有效规则</text>
-    <text class="small dim" x="341" y="553">核验未变的独立片段可以保留。</text>
-    <text class="small dim" x="341" y="576">上游条目退役时，下游依赖也要复核。</text>
+    <text class="head amber" x="610" y="477">待复核，暂不使用</text>
+    <text class="body dim" x="610" y="503">整条记忆暂停使用</text>
+    <text class="small dim" x="341" y="553">独立来源经核实后可以保留。</text>
+    <text class="small dim" x="341" y="576">条目失效时，依赖它的记忆也要复核。</text>
   </g>
 
   <g>
     <path class="memory" d="M430 588v15"/>
     <rect x="30" y="605" width="800" height="56" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
     <text class="cap teal" x="46" y="640">跨会话请求</text>
-    <text class="body dim" x="152" y="640">核对权限、版本和状态，按相关性与预算投影，另记可核验引用。</text>
+    <text class="body dim" x="152" y="640">核对权限、版本和状态后，按相关性和预算选取记忆。</text>
     <rect x="30" y="677" width="800" height="87" rx="10" fill="#edf2f9"/>
-    <text class="body" x="46" y="706">续审阶段召回 2 条。分数表更正后，两条均待重核，修订请求未携带记忆正文。</text>
-    <text class="body teal" x="46" y="735">Agent 回读政策和新旧裁定后改荐 beta，最终由后续进程签发。</text>
+    <text class="body" x="46" y="706">续审时召回两条记忆。分数表更正后，两条都暂停使用。</text>
+    <text class="body teal" x="46" y="735">Agent 重新读取评分规则和分数表，独立进程确认推荐 beta。</text>
   </g>
 </svg>

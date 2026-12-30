@@ -1,6 +1,6 @@
 # RSH 源码导读与开发路线
 
-[运行示例](../README.md#快速开始) · [开发与交接](development-process.md) · [工程回归](testing/README.md) · [L/D 配对实测](evaluation/README.md)
+[运行示例](../README.md#快速开始) · [开发与交接](development-process.md) · [工程回归](testing/README.md) · [配对实测](evaluation/README.md)
 
 | 目标 | 阅读顺序 |
 |---|---|
@@ -24,6 +24,6 @@
 
 维护公共入口的向后兼容性。从 CLI 或 SDK 的正常调用开始复现，使用工具回执、证据和任务终态定位异常。[开发与交接](development-process.md)
 
-科研任务的改动用同名换版、旧回执、缺失来源和错误结束做回归。对 System B 同时检查应离开上下文的旧结论与仍应保留的规则，特别是 T16-D1 中同时绑定规则和分数表的候选。[执行与验收](architecture.md) · [记忆治理](memory.md) · [工程回归](testing/README.md)
+科研任务的改动用同名换版、旧回执、缺失来源和错误结束做回归。对 System B，同时检查已过时的结论和仍有效的规则。实测中，一条记忆同时依赖评分规则和旧分数表，换表后整条记忆暂停使用。[执行与验收](architecture.md) · [记忆治理](memory.md) · [工程回归](testing/README.md)
 
-涉及新模型或新任务的对照另行确认协议、预算与数据授权。当前公开主结果采用已归档的 18 题 L/D 配对。[评测报告](evaluation/README.md)
+涉及新模型或新任务的对照另行确认协议、预算与数据授权。当前公开结果来自 18 个任务的配对实测。[评测报告](evaluation/README.md)

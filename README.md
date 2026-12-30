@@ -4,7 +4,7 @@ RSH 是面向科研任务的 TypeScript Agent SDK。模型选择行动，宿主�
 
 [快速开始](#快速开始) · [科研执行](docs/architecture.md) · [System B](docs/memory.md) · [配对实测](docs/evaluation/README.md) · [源码导读](docs/README.md)
 
-[![RSH 系统结构与 T16-D1 的证据修订过程](docs/assets/rsh-system.svg)](docs/assets/rsh-system.svg)
+[![RSH 系统结构，以及更正两条标签后如何更新推荐](docs/assets/rsh-system.svg)](docs/assets/rsh-system.svg)
 
 ## 快速开始
 
@@ -23,12 +23,12 @@ corepack pnpm rsh status --data-dir "$study"
 
 实验 B 在所列条件下比 A 高 5.2 个百分点。输出同时给出验收检查、报告行号和版本。想试材料更换后的复核，或想接入自己的报告和模型，从[开发指南](docs/development-process.md)继续。嵌入应用时可直接运行[最小 SDK 示例](examples/minimal-agent/src/index.ts)。
 
-## 一次真实的证据修订
+## 更正两条标签后，为什么推荐变了
 
-在正式配对实测的 T16-D1 中，预审按 `policy.json` 只计入有裁定标签的 8 条样本，alpha 为 6/8，beta 为 4/8。宿主换入修订后的 `scores.csv`，其中两条标签变化，当前结果变成 alpha 4/8、beta 6/8。依赖旧表的比较和推荐要重核。记忆中有一条仍适用的资格规则同时绑定了分数表，也被暂停投影。模型回读现行政策并修订建议，随后由独立进程核对并签发 beta，保留撤回 alpha 的记录。[执行与验收](docs/architecture.md) · [记忆重核细节](docs/memory.md)
+在一次实测中，Agent 比较了 alpha 和 beta 两个候选模型。8 条样本中，alpha 预测正确 6 条，beta 预测正确 4 条，因此先推荐 alpha。更正两条样本的标签后，Agent 按原规则重算，alpha 预测正确 4 条，beta 预测正确 6 条。Agent 撤回原推荐，改为推荐 beta，独立进程复核并确认了新推荐。[执行与验收](docs/architecture.md) · [记忆如何处理旧资料](docs/memory.md)
 
 ## 配对实测
 
-DeepSeek Flash 在 18 个已见任务上每题运行三对。简单 Loop 加直接记忆严格通过 **24/54**，RSH Harness 加默认 System B 通过 **48/54**，差 **+44.44 个百分点**，按题配对的 95% 区间为 **[25.93, 62.96]** 个百分点。差值衡量该模型在这批任务上的整套配置。单独机制的贡献及未见任务的表现仍待检验。[分组接线、判分、费用、失败与脱敏复算](docs/evaluation/README.md)
+用同一个 DeepSeek Flash 模型对比两套配置，在 18 项已见科研任务上各运行三次。基础循环直接保存和读取记忆，严格通过 **24/54 次**。RSH 检查交付并用 System B 复核记忆来源，严格通过 **48/54 次**。结果反映两套配置的整体表现。[评分标准、逐题结果与数据复算](docs/evaluation/README.md)
 
 [工程回归](docs/testing/README.md) · [开发与交接](docs/development-process.md) · [MIT 许可证](LICENSE)

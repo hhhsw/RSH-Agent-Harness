@@ -2,7 +2,7 @@
 
 [系统入口](../README.md) · [模块地图](README.md) · [System B](memory.md) · [工程回归](testing/README.md)
 
-[![科研执行、工具回执、公开交付契约与外部评分，以 T16-D1 为例](assets/rsh-harness.svg)](assets/rsh-harness.svg)
+[![从工具调用到交付验收，以及如何复核标签更正后的推荐](assets/rsh-harness.svg)](assets/rsh-harness.svg)
 
 ## 从行动到可核查交付
 
@@ -16,14 +16,14 @@
 
 工具返回、模型回合结束、公开验收和外部严格评分有各自的记录。有效执行回执可证明脚本曾以某份输入快照运行。程序是否真正按数据计算还要结合适用的独立复跑。
 
-## T16-D1 的签发链
+## 标签更正后如何复核推荐
 
-1. **预审与续审。** 第一阶段按 `policy.json` 以有裁定标签的 8 行为分母，alpha 为 6/8、beta 为 4/8，暂荐 alpha。下一阶段在新进程接手续审。
-2. **材料换版。** `revision.txt` 说明 `s01`、`s05` 被订正，预测和政策口径保持原样。旧 `scores.csv` 仍可用于追溯历史，不再为当前推荐提供依据。回读现行政策和新表后，alpha 为 4/8、beta 为 6/8。
-3. **重交与签发。** 修订阶段的交付需给出旧推荐、撤回决定和变更样本。最后的独立进程按当前材料和历史结论重新核对，由该阶段提交签发结果 beta。正式评分器在执行链外复算，T16-D1 严格通过。[任务定义](../evaluations/e2e/tasks.mjs) · [配对实测](evaluation/README.md)
+1. **先给出建议。** 实测时，Agent 按 `policy.json` 只给标签已确认的 8 条样本计分。alpha 预测正确 6 条，beta 预测正确 4 条，初步推荐 alpha。后续进程接手时继续核对这份建议。
+2. **更正后重算。** 用新版本的 `scores.csv` 替换旧表，`revision.txt` 记录两条标签的更正。Agent 重读评分规则，用新旧两份表分别计算。更正后的结果是 alpha 4/8、beta 6/8。
+3. **确认新推荐。** 修订报告说明哪些样本发生了变化、原推荐为何撤回。最后由独立进程核对历史和当前材料并确认 beta，外部评分器复算后判定通过。[任务定义](../evaluations/e2e/tasks.mjs) · [配对实测](evaluation/README.md)
 
 ## 运行时与宿主边界
 
-基础 SDK 提供会话、上下文和工具循环。宿主可选用 `systemB`、`researchTask`、MCP、Skills、扩展和由宿主驱动的 [Schedule](../packages/agent/src/schedule.ts)。本地 CLI 装配 System B、比较工具及比较方法 Skill，用 [ResearchTaskWorkflow](../packages/agent/src/tasks/research-workflow.ts) 核对 Markdown 报告。正式 D 组另接上公开任务契约、实验工具、预算与独立评分。当前 CLI 处理两份 UTF-8 Markdown 中的准确率比较，T16 用的是评测运行器。
+基础 SDK 提供会话、上下文和工具循环。宿主可选用 `systemB`、`researchTask`、MCP、Skills、扩展和由宿主驱动的 [Schedule](../packages/agent/src/schedule.ts)。本地 CLI 使用 System B、比较工具及比较方法 Skill，以 [ResearchTaskWorkflow](../packages/agent/src/tasks/research-workflow.ts) 核对两份 Markdown 报告中的准确率。标签更正实测通过评测运行器执行，由运行器提供任务要求、实验工具、预算与独立评分。
 
 [SDK 配置](../packages/agent/src/config.ts) · [CLI 宿主](../packages/research-host/src/host.mjs) · [实验接线](../evaluations/e2e/worker.mjs)

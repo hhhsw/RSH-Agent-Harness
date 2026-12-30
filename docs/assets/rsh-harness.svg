@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="860" height="814" viewBox="0 0 860 814" role="img" aria-labelledby="title desc">
   <title id="title">科研 Agent Harness 的执行、纠偏与验收</title>
-  <desc id="desc">宿主提供公开阶段契约。模型提出行动，工具执行并提交版本化回执。执行控制器依据进展调整后续请求，终答后核查交付，可以反馈一次有预算的修复。T16-D1 重读四份材料，复算新旧推荐，在独立进程签发 beta 并撤回 alpha，外部评分器另行复算。</desc>
+  <desc id="desc">宿主给出任务和交付要求，模型调用工具，宿主记录工具回执和材料版本，再核对报告。一次实测中，更正两条样本的标签后，Agent 按规则重算新旧分数，撤回对 alpha 的推荐。独立进程确认推荐 beta，外部评分器复算后判定通过。</desc>
   <defs>
     <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
     <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
@@ -25,12 +25,12 @@
   <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
   <text class="tag blue" x="60" y="36">RSH / HARNESS</text>
   <text class="title" x="29" y="78">从工具行动到可核查交付</text>
-  <text class="body dim" x="30" y="105">宿主验收基于公开契约和实际回执。评测另行核查科研结果。</text>
+  <text class="body dim" x="30" y="105">宿主按任务要求和工具回执验收，评测另行核查结果。</text>
 
   <g>
     <rect x="30" y="143" width="800" height="85" rx="11" fill="#eaf1fc" stroke="#9bb6dc"/>
     <path d="M55 161h13l6 6v17H55zM68 161v6h6M59 172h11m-11 5h11" fill="none" stroke="#3157a6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="head blue" x="85" y="180">公开阶段契约</text>
+    <text class="head blue" x="85" y="180">任务与交付要求</text>
     <text class="mono blue" x="614" y="178">ResearchTaskContract</text>
     <text class="body dim" x="47" y="207">宿主定义目标、必要来源、报告字段、工具与预算，可要求程序实跑。</text>
     <path class="line" d="M816 228v220h-41v19"/>
@@ -45,18 +45,18 @@
     <rect x="548" y="280" width="230" height="90" rx="8" fill="#fff" stroke="#b6c9e6"/>
     <text class="head" x="61" y="306">模型提出行动</text>
     <text class="body dim" x="61" y="333">读材料、按需运行</text>
-    <text class="body dim" x="61" y="355">写候选报告</text>
+    <text class="body dim" x="61" y="355">起草报告</text>
     <text class="head" x="310" y="306">工具提交结果</text>
     <text class="body dim" x="310" y="333">宿主校验权限</text>
     <text class="body dim" x="310" y="355">SDK 关联调用与回执</text>
-    <text class="head" x="562" y="306">绑定证据版本</text>
+    <text class="head" x="562" y="306">记录证据版本</text>
     <text class="body dim" x="562" y="333">路径、修订号与摘要</text>
-    <text class="body dim" x="562" y="355">实跑另绑输入与输出</text>
+    <text class="body dim" x="562" y="355">运行程序时记录输入和输出</text>
     <path class="line" d="M259 324h35"/>
     <path class="line" d="M511 324h35"/>
     <path class="line" d="M662 370v23H153v-21"/>
     <rect x="264" y="381" width="289" height="25" rx="6" fill="#edf3fc"/>
-    <text class="small blue" text-anchor="middle" x="409" y="399">工具批次提交后检查进展</text>
+    <text class="small blue" text-anchor="middle" x="409" y="399">工具返回后检查进展</text>
     <text class="body dim" x="47" y="429">停滞时建议换路径，预算收紧时优先处理缺项。</text>
   </g>
 
@@ -64,34 +64,34 @@
     <path class="line" d="M663 446v20"/>
     <rect x="30" y="468" width="800" height="88" rx="11" fill="#fff" stroke="#9bb6dc"/>
     <rect x="30" y="468" width="7" height="88" rx="3.5" fill="#3157a6"/>
-    <text class="head" x="47" y="498">模型收尾后，执行控制器验收</text>
+    <text class="head" x="47" y="498">模型提交报告后，宿主验收</text>
     <text class="mono blue" x="614" y="496">inspectResearchTask</text>
-    <text class="body dim" x="47" y="528">核对当前来源读取、报告写入与声明。旧回执只指向历史版本。</text>
+    <text class="body dim" x="47" y="528">核对报告、声明和当前材料的读取回执。</text>
     <path class="accept" d="M164 556v17"/>
     <path class="line" d="M438 556v17"/>
     <path class="eval" d="M701 556v17"/>
     <rect x="30" y="575" width="244" height="45" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
     <rect x="293" y="575" width="274" height="45" rx="10" fill="#eaf1fc" stroke="#b6c9e6"/>
     <rect x="586" y="575" width="244" height="45" rx="10" fill="#fff2e2" stroke="#e3c9ac"/>
-    <text class="cap teal" text-anchor="middle" x="152" y="603">条件通过 · 可交付</text>
-    <text class="cap blue" text-anchor="middle" x="430" y="603">可修则反馈 · 预算内一次</text>
-    <text class="cap amber" text-anchor="middle" x="708" y="603">缺项未解 · 部分或阻塞</text>
+    <text class="cap teal" text-anchor="middle" x="152" y="603">满足要求，可交付</text>
+    <text class="cap blue" text-anchor="middle" x="430" y="603">预算内反馈一次</text>
+    <text class="cap amber" text-anchor="middle" x="708" y="603">未满足要求，保留状态</text>
     <path class="line" d="M430 620v12H17V319h28"/>
   </g>
 
   <g>
-    <text class="cap blue" x="30" y="654">实测 · T16-D1</text>
-    <path d="M157 648H830" stroke="#c7d4e3"/>
+    <text class="cap blue" x="30" y="654">实测 · 更正两条标签后</text>
+    <path d="M216 648H830" stroke="#c7d4e3"/>
     <rect x="30" y="671" width="483" height="116" rx="10" fill="#edf2f9"/>
     <rect x="537" y="671" width="293" height="116" rx="10" fill="#fff2e2"/>
-    <text class="head" x="47" y="700">修订与签发 · 重读并对比新旧裁定</text>
+    <text class="head" x="47" y="700">按评分规则重算新旧结果</text>
     <text class="mono dim" x="47" y="728">scores.csv · scores-baseline.csv</text>
     <text class="mono dim" x="47" y="753">policy.json · revision.txt</text>
-    <text class="body teal" x="47" y="778">独立进程签发 beta，撤回旧推荐 alpha</text>
+    <text class="body teal" x="47" y="778">撤回 alpha，独立进程确认推荐 beta</text>
     <path class="eval" d="M514 727h21"/>
     <text class="head amber" x="553" y="700">外部评分器</text>
-    <text class="body dim" x="553" y="728">从冻结材料独立计算</text>
-    <text class="body dim" x="553" y="753">核对推荐、变更行和撤回</text>
-    <text class="cap teal" x="553" y="778">本试次严格通过</text>
+    <text class="body dim" x="553" y="728">根据原始材料独立复算</text>
+    <text class="body dim" x="553" y="753">核对新推荐与撤回记录</text>
+    <text class="cap teal" x="553" y="778">本次严格通过</text>
   </g>
 </svg>
