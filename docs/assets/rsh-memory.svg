@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="393" viewBox="0 0 960 393" role="img" aria-labelledby="title desc">
-  <title id="title">RSH Provenance</title>
-  <desc id="desc">Host authorization binds extraction to a purpose, scope and source versions. A read-only extraction produces candidates for governance. Committed records link entries to sources and dependencies. Source changes trigger revalidation and propagate to dependent entries. Only eligible records can reach subsequent requests after filtering, ranking and budgeting. Pending review and retired records are withheld.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="393" viewBox="0 0 960 393" xml:lang="zh-CN" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">RSH Provenance 记忆治理</title>
+  <desc id="desc">宿主授权绑定提取目的、作用域及来源版本。只读提取生成带出处的候选，由治理层裁决。提交的条目保留来源及依赖关系。来源变更触发复核，影响传递到依赖条目。符合条件的条目经筛选、排序并按预算取舍后进入下一次模型请求。待复核和已退役条目不进入后续模型请求。</desc>
   <defs>
     <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#3c5290" d="M0 0 6 3 0 6z"/></marker>
     <marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#08716c" d="M0 0 6 3 0 6z"/></marker>
     <marker id="amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#996019" d="M0 0 6 3 0 6z"/></marker>
   </defs>
   <style>
-    text{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;fill:#142641}
-    .section{font-size:14px;font-weight:720;letter-spacing:1.25px}
-    .head{font-size:20px;font-weight:700;letter-spacing:-.3px}
-    .label{font-size:16px;font-weight:610}
-    .detail{font-size:15px;fill:#415572}
+    text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;fill:#142641}
+    .section{font-size:15px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:16px;font-weight:600}
+    .detail{font-size:16px;fill:#415572}
     .blueText{fill:#334a86}.tealText{fill:#08635f}.amberText{fill:#85500b}
     .rule{fill:none;stroke:#b5c3d5;stroke-width:1.2}
     .flow,.active,.change{fill:none;stroke-width:1.65;stroke-linejoin:round}
@@ -20,60 +20,60 @@
     .change{stroke:#996019;marker-end:url(#amber)}
   </style>
   <rect width="960" height="393" fill="#fff"/>
-  <text class="section blueText" x="22" y="29">ADMISSION</text>
-  <path class="rule" d="M125 24H938"/>
+  <text class="section blueText" x="22" y="29">记忆准入</text>
+  <path class="rule" d="M100 24H938"/>
   <path fill="#f1f4fa" d="M22 47h160v90H22zM212 47h170v90H212zM412 47h170v90H412z"/>
   <path d="M22 47V137M212 47V137M412 47V137" stroke="#3c5290" stroke-width="3"/>
-  <text class="head" x="35" y="74">Authorization</text>
-  <text class="detail" x="35" y="101">Purpose · Scope</text>
-  <text class="detail" x="35" y="122">Source versions</text>
+  <text class="head" x="35" y="74">宿主授权</text>
+  <text class="detail" x="35" y="99">目的 · 作用域</text>
+  <text class="detail" x="35" y="124">来源版本</text>
   <path class="flow" d="M182 93H212"/>
-  <text class="head" x="225" y="74">Extraction</text>
-  <text class="detail" x="225" y="101">Read-only candidates</text>
-  <text class="detail" x="225" y="122">Source references</text>
+  <text class="head" x="225" y="74">只读提取</text>
+  <text class="detail" x="225" y="99">记忆候选</text>
+  <text class="detail" x="225" y="124">来源引用</text>
   <path class="flow" d="M382 93H412"/>
-  <text class="head" x="425" y="74">Governance</text>
-  <text class="detail" x="425" y="101">Validate · Redact</text>
-  <text class="detail" x="425" y="122">Deduplicate · Resolve</text>
+  <text class="head" x="425" y="74">治理裁决</text>
+  <text class="detail" x="425" y="99">校验 · 脱敏</text>
+  <text class="detail" x="425" y="124">去重 · 冲突处理</text>
   <path class="active" d="M582 93H669"/>
-  <text class="detail tealText" x="625" y="82" text-anchor="middle">Commit</text>
+  <text class="detail tealText" x="625" y="82" text-anchor="middle">提交</text>
 
   <rect x="669" y="47" width="269" height="111" rx="5" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
-  <text class="head tealText" x="683" y="75">Scoped store</text>
+  <text class="head tealText" x="683" y="75">按作用域存储</text>
   <path d="M683 86H924M683 122H924" stroke="#a3c8c3" stroke-width="1.2"/>
-  <text class="detail tealText" x="683" y="110">Entries · Source versions · Links</text>
-  <text class="detail tealText" x="683" y="145">Markdown · SQLite · Audit log</text>
+  <text class="detail tealText" x="683" y="110">条目 · 来源版本 · 依赖关系</text>
+  <text class="detail tealText" x="683" y="145">Markdown · SQLite · 审计日志</text>
 
   <path class="change" d="M425 137V163H456"/>
-  <text class="detail amberText" x="465" y="168">Hold · Reject · Duplicate</text>
+  <text class="detail amberText" x="465" y="168">待审 · 拒绝 · 重复</text>
 
-  <text class="section amberText" x="22" y="196">REVALIDATION</text>
-  <path d="M160 191H938" stroke="#d8bf9d" stroke-width="1.2"/>
+  <text class="section amberText" x="22" y="196">依赖复核</text>
+  <path d="M100 191H938" stroke="#d8bf9d" stroke-width="1.2"/>
   <rect x="22" y="210" width="160" height="63" rx="4" fill="#fff6e8"/>
-  <text class="label amberText" x="35" y="235">Source change</text>
-  <text class="detail amberText" x="35" y="257">Host-supplied</text>
+  <text class="label amberText" x="35" y="234">来源变更</text>
+  <text class="detail amberText" x="35" y="258">由宿主传入</text>
   <path class="change" d="M182 240H212"/>
-  <text class="label" x="225" y="235">Recheck bindings</text>
-  <text class="detail" x="225" y="257">Source or fragment</text>
+  <text class="label" x="225" y="234">复核绑定</text>
+  <text class="detail" x="225" y="258">来源或片段</text>
   <path class="change" d="M378 240H412"/>
-  <text class="label" x="425" y="235">Propagate impact</text>
-  <text class="detail" x="425" y="257">Dependent entries</text>
+  <text class="label" x="425" y="234">传递变更影响</text>
+  <text class="detail" x="425" y="258">受影响的依赖条目</text>
   <path class="change" d="M581 240H727V158"/>
   <path class="active" d="M879 158V210"/>
   <path class="change" d="M900 158V177H949V258H938"/>
   <path fill="#edf7f5" d="M747 210H938V240H747z"/>
   <path fill="#fff6e8" d="M747 243H938V273H747z"/>
-  <text class="label tealText" x="757" y="231">Active</text>
-  <text class="label amberText" x="757" y="264">Needs review / retired</text>
+  <text class="label tealText" x="757" y="231">有效</text>
+  <text class="label amberText" x="757" y="264">待复核 / 已退役</text>
 
-  <text class="section tealText" x="22" y="306">PROJECTION</text>
-  <path d="M142 301H938" stroke="#abc8c4" stroke-width="1.2"/>
+  <text class="section tealText" x="22" y="306">记忆投影</text>
+  <path d="M100 301H938" stroke="#abc8c4" stroke-width="1.2"/>
   <path class="active" d="M747 225H737V348H628"/>
   <path class="active" d="M438 348H318"/>
   <rect x="438" y="329" width="190" height="38" rx="4" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
-  <text class="label tealText" x="533" y="354" text-anchor="middle">Filter · Rank · Budget</text>
+  <text class="label tealText" x="533" y="354" text-anchor="middle">筛选 · 排序 · 预算</text>
   <rect x="133" y="329" width="185" height="38" rx="4" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
-  <text class="label tealText" x="225" y="354" text-anchor="middle">Next model request</text>
-  <text class="detail tealText" x="378" y="337" text-anchor="middle">Inject</text>
-  <text class="detail amberText" x="842" y="291" text-anchor="middle">Withheld from context</text>
+  <text class="label tealText" x="225" y="354" text-anchor="middle">下一次模型请求</text>
+  <text class="detail tealText" x="378" y="337" text-anchor="middle">注入</text>
+  <text class="detail amberText" x="842" y="291" text-anchor="middle">不注入上下文</text>
 </svg>

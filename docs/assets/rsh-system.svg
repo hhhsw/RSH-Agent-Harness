@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="382" viewBox="0 0 960 382" role="img" aria-labelledby="title desc">
-  <title id="title">RSH Architecture</title>
-  <desc id="desc">The SDK, CLI and research host enter RSH. The runtime and research tools exchange actions and results. Provenance receives authorized evidence and supplies governed context. Policy and auditing span these layers. A separate benchmark checks delivery with reference computations and strict scoring.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="382" viewBox="0 0 960 382" xml:lang="zh-CN" role="img" aria-labelledby="title" aria-describedby="desc">
+  <title id="title">RSH 系统架构</title>
+  <desc id="desc">SDK、CLI 和科研宿主接入 RSH。运行时向科研工具发出行动请求，并接收执行结果。RSH Provenance 接收经授权的证据，为运行时提供可用记忆。权限、隔离、追踪和审计贯穿整个系统。独立评测通过参考计算和严格评分核查交付。</desc>
   <defs>
     <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#3c5290" d="M0 0 6 3 0 6z"/></marker>
     <marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#08716c" d="M0 0 6 3 0 6z"/></marker>
     <marker id="amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#996019" d="M0 0 6 3 0 6z"/></marker>
   </defs>
   <style>
-    text{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;fill:#142641}
-    .section{font-size:14px;font-weight:720;letter-spacing:1.25px}
-    .head{font-size:20px;font-weight:700;letter-spacing:-.3px}
-    .label{font-size:16px;font-weight:610}
-    .detail{font-size:15px;fill:#415572}
+    text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Hiragino Sans GB","Source Han Sans SC",system-ui,sans-serif;fill:#142641}
+    .section{font-size:15px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:16px;font-weight:600}
+    .detail{font-size:16px;fill:#415572}
     .blueText{fill:#334a86}.tealText{fill:#08635f}.amberText{fill:#85500b}
     .rule{fill:none;stroke:#b5c3d5;stroke-width:1.2}
     .flow,.memory,.grade{fill:none;stroke-width:1.65;stroke-linejoin:round}
@@ -24,51 +24,51 @@
   <path d="M182 54H772" class="rule"/>
   <text class="section blueText" x="202" y="43">RSH</text>
 
-  <text class="section blueText" x="22" y="76">ENTRY POINTS</text>
+  <text class="section blueText" x="22" y="76">接入方式</text>
   <path class="rule" d="M24 91H140M24 124H140M24 157H140M140 91V157"/>
   <text class="label" x="24" y="111">SDK</text>
   <text class="label" x="24" y="145">CLI</text>
-  <text class="label" x="24" y="178">Research host</text>
+  <text class="label" x="24" y="178">科研宿主</text>
   <path class="rule" d="M24 190H140V157"/>
   <path class="flow" d="M140 124H202"/>
   <circle cx="140" cy="124" r="3" fill="#3c5290"/>
 
   <path fill="#eef2fb" d="M202 68h190v123H202z"/>
   <path d="M202 68V191" stroke="#3c5290" stroke-width="3"/>
-  <text class="head" x="217" y="95">Runtime</text>
-  <text class="detail" x="217" y="126">Planning · Context</text>
-  <text class="detail" x="217" y="155">Session · Model</text>
+  <text class="head" x="217" y="95">运行时</text>
+  <text class="detail" x="217" y="126">规划 · 上下文</text>
+  <text class="detail" x="217" y="155">会话 · 模型</text>
 
   <path class="flow" d="M392 118H501"/>
   <path class="flow" d="M501 151H392"/>
-  <text class="detail blueText" x="446" y="108" text-anchor="middle">Actions</text>
-  <text class="detail blueText" x="446" y="173" text-anchor="middle">Results</text>
+  <text class="detail blueText" x="446" y="108" text-anchor="middle">行动</text>
+  <text class="detail blueText" x="446" y="173" text-anchor="middle">结果</text>
 
   <path fill="#edf1fa" d="M501 68h251v123H501z"/>
   <path d="M501 68V191" stroke="#3c5290" stroke-width="3"/>
-  <text class="head" x="516" y="95">Research execution</text>
-  <text class="detail" x="516" y="126">Tools · MCP · Skills</text>
-  <text class="detail" x="516" y="155">Evidence · Delivery</text>
+  <text class="head" x="516" y="95">科研执行</text>
+  <text class="detail" x="516" y="126">工具 · MCP · 技能</text>
+  <text class="detail" x="516" y="155">证据 · 交付</text>
 
   <path class="memory" d="M281 229V191"/>
-  <text class="detail tealText" x="290" y="216">Governed context</text>
+  <text class="detail tealText" x="290" y="216">可用记忆</text>
   <path class="memory" d="M614 191V229"/>
-  <text class="detail tealText" x="623" y="216">Authorized inputs</text>
+  <text class="detail tealText" x="623" y="216">经授权的证据</text>
 
   <path fill="#edf7f5" d="M202 229h550v64H202z"/>
   <path d="M202 229V293" stroke="#08716c" stroke-width="3"/>
-  <text class="head tealText" x="217" y="256">RSH Provenance</text>
-  <text class="detail tealText" x="217" y="280">Governed memory · Source lineage · Revalidation</text>
+  <text class="head tealText" x="217" y="253">RSH Provenance</text>
+  <text class="detail tealText" x="217" y="282">记忆治理 · 来源追溯 · 依赖复核</text>
 
   <path d="M182 305H772M182 331H772" class="rule"/>
   <path d="M202 316h13m-6.5-5v10M202 344h13m-10-4h7m-7 8h7" fill="none" stroke="#3c5290" stroke-width="1.4" stroke-linecap="round"/>
-  <text class="label blueText" x="226" y="322">Permissions &amp; isolation</text>
-  <text class="label blueText" x="226" y="350">Trace &amp; audit</text>
+  <text class="label blueText" x="226" y="322">权限与隔离</text>
+  <text class="label blueText" x="226" y="350">追踪与审计</text>
 
   <rect x="802" y="68" width="136" height="125" rx="5" fill="#fffaf0" stroke="#b28750" stroke-width="1.2"/>
-  <text class="section amberText" x="815" y="91">INDEPENDENT</text>
-  <text class="head" x="815" y="116">Benchmark</text>
-  <text class="detail amberText" x="815" y="146">Reference runs</text>
-  <text class="detail amberText" x="815" y="174">Strict scoring</text>
+  <text class="section amberText" x="815" y="89">独立</text>
+  <text class="head" x="815" y="119">基准评测</text>
+  <text class="detail amberText" x="815" y="146">参考计算</text>
+  <text class="detail amberText" x="815" y="174">严格评分</text>
   <path class="grade" d="M752 152H802"/>
 </svg>
