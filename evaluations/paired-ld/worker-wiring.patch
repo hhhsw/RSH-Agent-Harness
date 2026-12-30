@@ -1,0 +1,95 @@
+--- a/evaluations/e2e/worker.mjs
++++ b/evaluations/e2e/worker.mjs
+@@ -138,7 +138,7 @@
+   return typeof error?.code === 'string' && /^[A-Z0-9_]{1,96}$/u.test(error.code) ? error.code : fallback;
+ }
+ 
+-export function makeWorker({ createLab, openMemory, memoryAblations = [], complete, report }) {
++export function makeWorker({ createLab, openMemory, memoryAblations = [], complete, report, directMemory = false }) {
+   let session;
+   let phaseState;
+   let lastModelError;
+@@ -218,6 +218,9 @@
+     async phase({ spec, phase, taskId, arm, ablation, files, readOnly, protocol, hasNextPhase, temporaryMemoryScope, independentMethodPaths, memoryEvidenceGrant, memorySourceInputs,
+       priorPhaseDependencies, priorReports, researchOptions, observeInterventions = false, terminalRecovery = false,
+       reportInfrastructure = false }) {
++      if (directMemory && (arm !== 'A' || protocol !== 5 || ablation)) {
++        throw new ExperimentError('INVALID_BASELINE_DIRECT_MEMORY');
++      }
+       const directory = process.cwd();
+       const start = performance.now();
+       const bound = protocol === 5 && spec.contract?.version === 3;
+@@ -254,6 +257,8 @@
+       let stopObserving = () => {};
+       lastModelError = undefined;
+       const governed = protocol >= 4 && arm !== 'A';
++      // L reuses C's phase-close authorization while preserving A's execution path.
++      const memoryGoverned = governed || directMemory;
+       const systemBExperiment = protocol === 5 && arm === 'D' && !ablation;
+       const memoryRetention = systemBExperiment && researchOptions?.memoryRetention === true;
+       const extractionValidation = systemBExperiment && researchOptions?.extractionValidation;
+@@ -370,7 +375,8 @@
+         const independentPolicy = (!memoryEvidence || preciseEvidence) && governed &&
+           readOnly?.includes('policy.json') && claimPhases.has(spec.contract?.id) &&
+           spec.contract.semantics?.some(rule => rule.rule === 'adjudicated-accuracy' && rule.method === 'policy.json');
+-        memory = await openMemory({ arm, directory: join(directory, 'memory'), ...(governed ? { governed } : {}),
++        memory = await openMemory({ arm: directMemory ? 'C' : arm, directory: join(directory, 'memory'),
++          ...(memoryGoverned ? { governed: true } : {}),
+           ...(memoryMode ? { memoryValue: memoryMode } : {}),
+           ...(memoryRetention && { memoryRetention }),
+           ...(memoryEvidence && { memoryEvidence }),
+@@ -404,7 +410,7 @@
+           ...((memoryMode || bound || enforceMemoryRead) && { prompt: publicPrompt, requiredSources: spec.contract?.requiredSources, canRead }),
+           ...(memoryEvidence && { canReadNow, grant: memoryEvidenceGrant, originalInputs: originalMemoryInputs }),
+           ...(coverage && { study: taskId, readEvidence: () => ({ events: lab.events, context: readContext() }) }) });
+-        if (bound && memory.inspectCitations && researchOptions?.correction !== false && researchOptions?.citationCorrection !== false) {
++        if (!directMemory && bound && memory.inspectCitations && researchOptions?.correction !== false && researchOptions?.citationCorrection !== false) {
+           phaseState.memoryCorrection = () => {
+             const assessment = currentReview();
+             if (!assessment?.artifact || assessment.issues.length) return;
+@@ -415,7 +421,7 @@
+         }
+         phasesMemory.push(...(recall.events ?? []));
+         report({ type: 'memory_recall', records: recall.events ?? [] });
+-        const opportunity = governed ? await memory.opportunity?.({ phase, prompt: publicPrompt, files: lab.files, readOnly, hasNextPhase,
++        const opportunity = memoryGoverned ? await memory.opportunity?.({ phase, prompt: publicPrompt, files: lab.files, readOnly, hasNextPhase,
+           ...(enforceMemoryRead && { canRead: memoryEvidence ? canReadNow : canRead }),
+           ...((memoryRetention || skipTerminalExtraction) && { temporaryScope: temporaryMemoryScope }) }) : undefined;
+         const memoryLead = memoryMode || memoryEvidence ? 'Project memory leads for phase ' + (phase + 1) + '.'
+@@ -453,7 +459,10 @@
+           ...(spec.contract ? { contractPromptVersion: promptVersion } : {}) });
+         if (arm === 'A') {
+           sessionId = baselineId;
+-          ({ answer, status, finish } = await baseline({ complete, tools: contractTools,
++          // Reuse C's memory-only presentation filter without SDK context or execution control.
++          const completeLoop = directMemory ? (messages, ...args) => complete(
++            memoryPrompts.size ? memoryHistory(messages, canRead) : messages, ...args) : complete;
++          ({ answer, status, finish } = await baseline({ complete: completeLoop, tools: contractTools,
+             definitions: definitions.filter(definition => contractTools.some(tool => tool.function.name === definition.name)),
+             prompt, history, signal,
+             ...(observeInterventions ? { observeFailure: intervention => report({ type: 'baseline_tool_failure', intervention }) } : {}) }));
+@@ -532,12 +541,12 @@
+             if (feedback) report({ type: 'memory_feedback', records: feedback.events ?? [] });
+           }
+         }
+-        if (status === 'completed' || governed) {
++        if (status === 'completed' || memoryGoverned) {
+           const assessment = harnessEvents.findLast(event => event.acceptance)?.acceptance ?? currentReview();
+           const retained = await memory.retain({ files: lab.files, phase, answer: status === 'completed' ? answer : '', events: lab.events, readOnly,
+             ...((memoryRetention || independentMemoryEvidence || extractionValidation || memoryEvidence) && { signal }),
+             ...(preciseEvidence && { readContext: readContext() }),
+-            ...(governed ? { opportunity, verified: status === 'completed' && !!assessment?.artifact && !assessment.issues.length } : {}) });
++            ...(memoryGoverned ? { opportunity, verified: status === 'completed' && !!assessment?.artifact && !assessment.issues.length } : {}) });
+           phasesMemory.push(...(retained.events ?? []));
+           report({ type: 'memory_retain', records: retained.events ?? [] });
+         }
+@@ -631,7 +640,8 @@
+         if (!worker) {
+           const { createLab } = await import(message.dependencies?.tools ?? './tools.mjs');
+           const { openMemory, memoryAblations } = await import(message.dependencies?.memory ?? './memory.mjs');
+-          worker = makeWorker({ createLab, openMemory, memoryAblations, complete, report });
++          worker = makeWorker({ createLab, openMemory, memoryAblations, complete, report,
++            directMemory: message.dependencies?.directMemory === true });
+         }
+         const result = await worker.phase(message.input);
+         if (process.connected) process.send({ type: 'phase_end', result });

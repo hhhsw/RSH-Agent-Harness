@@ -1,42 +1,29 @@
-# 怎样读 RSH
+# RSH 源码导读与开发路线
 
-[R9–R16 设计与验收](roadmap.md)
+[运行示例](../README.md#快速开始) · [开发与交接](development-process.md) · [工程回归](testing/README.md) · [L/D 配对实测](evaluation/README.md)
 
-建议先用[首页示例](../README.md)在本机比较两份报告。读源码时始终追问三个问题。一条结论对应哪份原始材料？哪次操作真正提交了结果？材料变化后，旧结论还能不能参与回答？
-
-## 按目标选入口
-
-| 想做什么 | 推荐顺序 |
+| 目标 | 阅读顺序 |
 |---|---|
-| 了解产品和限制 | [快速开始](../README.md) → [架构](architecture.md) → [评价结果](evaluation/README.md) |
-| 将 Agent 嵌入自己的程序 | [开发指南](development-process.md) → [公共接口](../packages/agent/src/index.ts) → [宿主装配](../packages/research-host/src/host.mjs) |
-| 研究长期记忆 | [治理设计](memory.md) → [存储实现](../packages/memory/src/system-b/store.ts) → [治理用例与计时](../evaluations/govern-cases.md) |
-| 对比自主执行能力 | [端到端实验](evaluation/e2e.md) → [任务与评分](../evaluations/e2e/) |
-| 复核研究结论 | [评分方法](evaluation/README.md) → [场景矩阵](testing/README.md) → [实验命令](../evaluations/README.md) |
-
-首页负责运行示例。这里解释模块之间如何配合。设计文档说明状态归属与失败行为。测试文档从需求定位到可执行的正反例。评测文档记录统计口径和适用范围，原始观测与评分代码放在一起，便于重新计算。
-
-## 第一次读源码的五个停靠点
-
-1. 在 [CLI](../apps/cli/src/main.mjs) 搜索 `--approve` 和 `--data-dir`，看参数怎样映射到一次操作。随后读 [openResearchHost](../packages/research-host/src/host.mjs) 的 `run`，观察宿主如何选会话并限制工具。
-2. 跟进 [createAgent](../packages/agent/src/create-agent.ts)、[bootstrapAgent](../packages/agent/src/bootstrap.ts) 和 [LocalAgentSession](../packages/agent/src/agent-session.ts)。前两处负责组装，第三处接收 prompt、交互请求和事件。只想了解循环，可先读[不带数据库的示例](../examples/minimal-agent/src/index.ts)。
-3. 从[宿主科研服务](../packages/research-host/src/research.mjs)进入 [ResearchTaskWorkflow](../packages/agent/src/tasks/research-workflow.ts)。读[比较函数](../packages/agent/src/research/comparison.ts)，再查看[证据库](../packages/agent/src/research/evidence-store.ts)和[任务库](../packages/agent/src/tasks/store.ts)。用一次缺失报告的情况追踪为什么只能交付部分结果。
-4. 从[会话记忆接入](../packages/agent/src/system-b.ts)进入[受限提取](../packages/memory/src/system-b/extraction.ts)、[候选治理](../packages/memory/src/system-b/governance.ts)和[事务存储](../packages/memory/src/system-b/repository.ts)。对照 `retain`、`retrieve` 与 `correct` 的不同权限。
-5. 回到[独立评分器](../evaluations/research-score.mjs)，看评分如何核对原始答案、工具事件、审批、持久回执和引用。尝试找出[造假反例](../tests/unit/research-score.test.mjs)为何不通过。
+| 运行或嵌入 SDK | [最小示例](../examples/minimal-agent/src/index.ts) → [公共 API](../packages/agent/src/index.ts) → [AgentOptions](../packages/agent/src/config.ts) |
+| 看一次实际科研交付 | [执行与验收](architecture.md) → [会话装配](../packages/agent/src/bootstrap.ts) → [契约检查](../packages/agent/src/tasks/research-contract.ts) |
+| 追查换版后的记忆 | [System B](memory.md) → [会话接入](../packages/agent/src/system-b.ts) → [治理存储](../packages/memory/src/system-b/store.ts) |
+| 复核配对结果 | [评测报告](evaluation/README.md) → [脱敏复算](../evaluations/paired-ld/recompute.mjs) → [独立评分实现](../evaluations/e2e/grader.mjs) |
 
 ## 模块地图
 
-| 源码包 | 主要职责 | 什么时候需要改 |
-|---|---|---|
-| [agent](../packages/agent/src) | 对外会话接口、输入队列、科研工作流、计划与调度 | 新增会话选项、验收条件或任务状态 |
-| [core](../packages/core/src) | 领域模型、循环、上下文构建、工具执行和插件生命周期 | 调整回合边界、调用模型或分配上下文 |
-| [ai](../packages/ai/src) | 模型注册、流式消息和 SSE 处理 | 增加模型配置或排查响应流 |
-| [workspace](../packages/workspace/src) | 路径范围、信任与审批决策 | 改变读写边界或权限模式 |
-| [tools](../packages/tools/src) | 文件、搜索、补丁、命令和网络工具 | 添加工具实现或处理失败回执 |
-| [mcp](../packages/mcp/src) | 外部工具、资源和提示的协议接入 | 调整传输、校验、取消与重连 |
-| [skills](../packages/skills/src) | 查找、固定和加载研究方法 | 增加[比较方法](../skills/research-comparison/SKILL.md)等可选说明 |
-| [extensions](../packages/extensions/src) | 可信扩展的注册、钩子和卸载 | 新增宿主级扩展或清理资源 |
-| [memory](../packages/memory/src) | System B、兼容存储、提取、审计与检索 | 变更候选策略、作用域、排序或持久化 |
-| [research-host](../packages/research-host/src) | 装配本地示例、管理材料与调用授权 | 改变本地演示或把科研流程接入新宿主 |
+| 模块 | 职责 |
+|---|---|
+| [CLI](../apps/cli/src/main.mjs)、[research-host](../packages/research-host/src/host.mjs) | 本地报告演示，装配会话、工具、审批与状态查询 |
+| [agent](../packages/agent/src/index.ts)、[core](../packages/core/src/index.ts)、[ai](../packages/ai/src/index.ts) | 会话与任务、执行循环与上下文、模型注册与传输 |
+| [workspace](../packages/workspace/src/index.ts)、[tools](../packages/tools/src/index.ts)、[mcp](../packages/mcp/src/index.ts) | 工作区权限、工具注册与执行、外部协议接入 |
+| [skills](../packages/skills/src/index.ts)、[extensions](../packages/extensions/src/index.ts) | 方法发现与加载、可信扩展的注册与生命周期 |
+| [memory](../packages/memory/src/index.ts) | System B 提取、治理、存储与检索 |
+| [evaluations](../evaluations)、[tests](../tests) | 实验接线和独立评分、工程回归与反例 |
 
-根目录还包括 [tests](../tests) 的回归和故障夹具、[evaluations](../evaluations) 的实验运行器与脱敏记录、[scripts](../scripts) 的 CI 和包边界检查。部分测试使用编程任务来验证命令、扩展和工作区权限。它们不需要单独安装另一个应用。
+## 当前开发路线
+
+维护公共入口的向后兼容性。从 CLI 或 SDK 的正常调用开始复现，使用工具回执、证据和任务终态定位异常。[开发与交接](development-process.md)
+
+科研任务的改动用同名换版、旧回执、缺失来源和错误结束做回归。对 System B 同时检查应离开上下文的旧结论与仍应保留的规则，特别是 T16-D1 中同时绑定规则和分数表的候选。[执行与验收](architecture.md) · [记忆治理](memory.md) · [工程回归](testing/README.md)
+
+涉及新模型或新任务的对照另行确认协议、预算与数据授权。当前公开主结果采用已归档的 18 题 L/D 配对。[评测报告](evaluation/README.md)

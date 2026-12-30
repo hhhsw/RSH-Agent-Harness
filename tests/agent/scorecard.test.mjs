@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ function changeTrial(arm, scenario, change) {
 test('published offline scorecard is byte-reproducible and has independent expected counts', () => {
   const result = spawnSync(process.execPath, [fileURLToPath(scorecardUrl)], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, readFileSync(new URL('../../evaluations/scorecard.json', import.meta.url), 'utf8'));
+  assert.equal(result.stdout, readFileSync(new URL('../fixtures/evaluation-history/scorecard.json', import.meta.url), 'utf8'));
 
   const report = makeScorecard();
   const [none, workspace, systemB] = report.aggregates;
@@ -54,9 +54,13 @@ test('published offline scorecard is byte-reproducible and has independent expec
 test('CLI rejects changed bytes before interpreting a substitute archive', () => {
   const directory = mkdtempSync(join(tmpdir(), 'rsh-scorecard-'));
   try {
-    const script = join(directory, 'scorecard.mjs');
+    const evaluationDirectory = join(directory, 'evaluations');
+    const fixtures = join(directory, 'tests', 'fixtures', 'evaluation-history');
+    mkdirSync(evaluationDirectory);
+    mkdirSync(fixtures, { recursive: true });
+    const script = join(evaluationDirectory, 'scorecard.mjs');
     copyFileSync(scorecardUrl, script);
-    writeFileSync(join(directory, 'pilot-sample.json'), JSON.stringify(archive));
+    writeFileSync(join(fixtures, 'pilot-sample.json'), JSON.stringify(archive));
     const result = spawnSync(process.execPath, [script], { encoding: 'utf8' });
     assert.equal(result.status, 1);
     assert.equal(result.stdout, '');

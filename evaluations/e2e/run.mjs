@@ -1,17 +1,23 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { lstat, mkdir, readFile, readdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { digest, runMatrix, withRunLock, writeJson } from './driver.mjs';
 import { deepseekModels, limits, makeOpenAiTransport, pricingSource, usd, ExperimentError } from './provider.mjs';
 import { readResults, summarize } from './summary.mjs';
 import { contextCalibration } from './context.mjs';
+import { interventionObservationVersion } from './interventions.mjs';
+import { lockedResearchOptions, parseResearchOption } from './research-options.mjs';
+import { isDeepStrictEqual } from 'node:util';
+import {
+  formal5DefaultOptions, formal5Endpoint, formal5RunId, formal5SandboxStop, sealFormal5, validateFormal5Config,
+} from './formal5-safety.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const data = join(root, '.data', 'e2e', 'v3');
+const defaultProtocolVersion = 4;
 const pilotTasks = ['T01', 'T08', 'T16'];
 const crossTasks = ['T01', 'T04', 'T08', 'T10', 'T13', 'T16'];
 const models = Object.freeze({
-  ...Object.fromEntries(Object.entries(deepseekModels).map(([id, rates]) => [id, { ...rates, endpoint: 'https://api.deepseek.com',
+  ...Object.fromEntries(Object.entries(deepseekModels).map(([id, rates]) => [id, { ...rates, endpoint: formal5Endpoint,
     key: 'DEEPSEEK_API_KEY', source: pricingSource }])),
   'mimo-v2.6-flash': { input: 140, output: 280, context: 1_048_576, endpoint: 'https://api.xiaomimimo.com/v1', key: 'MIMO_API_KEY',
     source: 'https://mimo.mi.com/models/en-US/mimo-v2.6-flash' },
@@ -50,29 +56,38 @@ export function jobsFor(matrix, tasks, selectedModel = 'deepseek-flash') {
 }
 
 const help = `用法：node evaluations/e2e/run.mjs [--plan|--live] [--matrix pilot|formal|cross|ablation]
-  [--model MODEL] [--budget-usd USD] [--concurrency 1-4] [--limit N] [--run-id ID]
+  [--protocol 4|5] [--research-option NAME=VALUE] [--model MODEL] [--budget-usd USD] [--concurrency 1-4] [--limit N] [--run-id ID]
+  [--no-intervention-observation] [--freeze-sha256 SHA256] [--resume-after-halt CODE]
 默认展示 pilot 矩阵。可用 --live --limit 1 运行第一项，再以相同参数（可调整并发及本次项数）继续。
-结果目录为 .data/e2e/v3/RUN_ID。RUN_ID 默认为矩阵名称。`;
+正式协议 5 使用 RUN_ID=${formal5RunId}。先生成指定预算的 --plan 封签，再传入封签摘要。
+结果目录为 .data/e2e/v<协议>/RUN_ID。协议默认为 4，RUN_ID 默认为矩阵名称。`;
 
 export function parseArguments(args) {
   const config = { matrix: 'pilot', mode: 'plan', concurrency: 1 };
   const seen = new Set();
   const keys = { '--matrix': 'matrix', '--model': 'model', '--budget-usd': 'budgetUsd', '--concurrency': 'concurrency',
-    '--limit': 'limit', '--run-id': 'runId' };
+    '--limit': 'limit', '--run-id': 'runId', '--protocol': 'protocolVersion', '--research-option': 'researchOptions',
+    '--freeze-sha256': 'freezeSha256', '--resume-after-halt': 'resumeAfterHalt' };
   for (let index = 0; index < args.length; index++) {
     const flag = args[index];
     if (flag === '--help' && args.length === 1) return { help: true };
-    const key = flag === '--plan' || flag === '--live' ? 'mode' : Object.hasOwn(keys, flag) ? keys[flag] : null;
+    const key = flag === '--plan' || flag === '--live' ? 'mode' : flag === '--no-intervention-observation' ? 'observeInterventions' :
+      Object.hasOwn(keys, flag) ? keys[flag] : null;
     if (!key || seen.has(key)) throw new ExperimentError('INVALID_ARGUMENTS');
     seen.add(key);
     if (key === 'mode') config.mode = flag.slice(2);
+    else if (key === 'observeInterventions') config.observeInterventions = false;
     else {
       const value = args[++index];
       if (!value || value.startsWith('--')) throw new ExperimentError('INVALID_ARGUMENTS');
-      config[key] = value;
+      config[key] = key === 'researchOptions' ? parseResearchOption(value) : value;
     }
   }
   if (!['pilot', 'formal', 'cross', 'ablation'].includes(config.matrix)) throw new ExperimentError('INVALID_MATRIX');
+  if (config.protocolVersion !== undefined && !['4', '5'].includes(config.protocolVersion)) throw new ExperimentError('INVALID_PROTOCOL');
+  if (config.protocolVersion !== undefined) config.protocolVersion = Number(config.protocolVersion);
+  lockedResearchOptions({ version: config.protocolVersion ?? defaultProtocolVersion }, config.researchOptions,
+    config.matrix === 'ablation' ? [{ ablation: true }] : []);
   if (config.model !== undefined && (!Object.hasOwn(models, config.model) || config.matrix === 'cross' ||
       config.matrix === 'pilot' && config.model !== 'deepseek-flash')) throw new ExperimentError('INVALID_MODEL');
   if (config.runId !== undefined && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/u.test(config.runId)) throw new ExperimentError('INVALID_RUN_ID');
@@ -105,25 +120,32 @@ async function treeDigest(path, filter = () => true) {
   return digest(JSON.stringify(digests));
 }
 
-async function provenance(tasks) {
-  const { researchTaskPromptVersion } = await import('../../packages/agent/dist/index.js');
+async function provenance(tasks, version, researchOptions, formalExecution) {
+  const { researchTaskPromptVersion, researchBoundTaskPromptVersion,
+    researchExecutionPolicyVersion } = await import('../../packages/agent/dist/index.js');
   const systemNames = ['agent', 'core', 'workspace', 'tools', 'memory', 'mcp', 'ai', 'skills', 'extensions'];
   const systems = await Promise.all(systemNames.map(async name => {
     const location = join(root, 'packages', name);
     const { version, license } = JSON.parse(await readFile(join(location, 'package.json'), 'utf8'));
-    return [name, { version, license, distSha256: await treeDigest(join(location, 'dist'), filename => filename.endsWith('.js')) }];
+    return [name, { version, license, distSha256: await treeDigest(join(location, 'dist'), filename => filename.endsWith('.js')),
+      ...(formalExecution ? { sourceSha256: await treeDigest(join(location, 'src')) } : {}) }];
   }));
   const modulesSha256 = await treeDigest(fileURLToPath(new URL('.', import.meta.url)), name => !name.endsWith('.md'));
+  const configurationSha256 = formalExecution ? digest(JSON.stringify(await Promise.all(
+    ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.base.json', 'tsconfig.json'].map(async name =>
+      [name, digest(await readFile(join(root, name)))])))) : undefined;
   const protocol = { modulesSha256, tasksSha256: digest(JSON.stringify(tasks)), systems: Object.fromEntries(systems), node: process.version,
-    contractPromptVersion: researchTaskPromptVersion };
+    contractPromptVersion: version === 5 ? researchBoundTaskPromptVersion : researchTaskPromptVersion, researchExecutionPolicyVersion,
+    ...(configurationSha256 ? { configurationSha256 } : {}),
+    ...(version === 5 && researchOptions ? { researchOptions } : {}) };
   return { ...protocol, protocolSha256: digest(JSON.stringify(protocol)) };
 }
 
-async function formalReferences(tasks, model, protocolSha256) {
+async function formalReferences(data, version, tasks, model, protocolSha256) {
   const directory = join(data, 'formal');
   try {
     const previous = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
-    if (previous.version !== 3 || previous.matrix !== 'formal' || previous.protocol?.protocolSha256 !== protocolSha256 ||
+    if (previous.version !== version || previous.matrix !== 'formal' || previous.protocol?.protocolSha256 !== protocolSha256 ||
       !previous.modelIds.includes(model)) return [];
   } catch (error) {
     if (error.code === 'ENOENT') return [];
@@ -133,53 +155,133 @@ async function formalReferences(tasks, model, protocolSha256) {
     .filter(row => row.arm === 'D' && row.status === 'recorded');
 }
 
-export async function main(config) {
+async function privateFormalDirectory(relativeData, runId) {
+  let directory = root;
+  for (const component of [...relativeData.split('/'), runId]) {
+    directory = join(directory, component);
+    try { await mkdir(directory, { mode: 0o700 }); }
+    catch (error) { if (error.code !== 'EEXIST') throw error; }
+    const stat = await lstat(directory);
+    if (!stat.isDirectory()) throw new ExperimentError('FORMAL5_UNSAFE_RUN_DIRECTORY');
+  }
+  if ((await lstat(directory)).mode & 0o077) throw new ExperimentError('FORMAL5_UNSAFE_RUN_DIRECTORY');
+  return directory;
+}
+
+export function main(config) {
+  return run(config);
+}
+
+export function runFormal5Offline(config, transport) {
+  if (typeof transport !== 'function') throw new ExperimentError('FORMAL5_OFFLINE_TRANSPORT_REQUIRED');
+  return run(config, transport);
+}
+
+async function run(config, offlineTransport) {
   if (config.help) return help;
+  if (!['plan', 'live'].includes(config.mode)) throw new ExperimentError('INVALID_RUN_MODE');
+  if (config.mode === 'live' && (!Number.isSafeInteger(config.cap) || config.cap <= 0)) {
+    throw new ExperimentError('EXPLICIT_BUDGET_REQUIRED');
+  }
+  const protocolVersion = config.protocolVersion ?? defaultProtocolVersion;
+  const relativeData = `.data/e2e/v${protocolVersion}`;
+  const data = join(root, relativeData);
   const { loadTasks } = await import('./tasks.mjs');
-  const tasks = await loadTasks();
+  const tasks = await loadTasks({ protocol: protocolVersion });
   const jobs = jobsFor(config.matrix, tasks, config.model);
+  const researchOptions = lockedResearchOptions({ version: protocolVersion }, config.researchOptions, jobs);
   const taskById = new Map(tasks.map(task => [task.id, task]));
   const allowedModels = [...new Set(jobs.map(job => job.model))];
   const rates = Object.fromEntries(allowedModels.map(id => [id, models[id]]));
-  const manifest = { version: 3, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
+  const observeInterventions = config.observeInterventions ?? true;
+  const formal5 = config.matrix === 'formal' && protocolVersion === 5;
+  const offline = Boolean(offlineTransport);
+  const sealed = formal5 && (offline || config.mode === 'live' || config.runId === formal5RunId);
+  if (config.freezeSha256 !== undefined && (!sealed || offline || config.mode !== 'live' ||
+      !/^[a-f0-9]{64}$/u.test(config.freezeSha256))) throw new ExperimentError('INVALID_FREEZE_SHA256');
+  if (config.resumeAfterHalt !== undefined && (!sealed || config.mode !== 'live' ||
+      !/^[A-Z0-9_]{1,96}$/u.test(config.resumeAfterHalt))) throw new ExperimentError('INVALID_RESUME_HALT_CODE');
+  if (offline && (!sealed || config.mode !== 'live')) throw new ExperimentError('FORMAL5_CONFIGURATION_MISMATCH');
+  const interventionObservation = { version: interventionObservationVersion, enabled: observeInterventions };
+  const manifest = { version: protocolVersion, runId: config.runId ?? config.matrix, matrix: config.matrix, modelIds: allowedModels,
     rates: Object.fromEntries(allowedModels.map(model => {
       const { input, output, context, source } = rates[model];
       return [model, { input, output, context, source }];
-    })), thinking: 'disabled', contextCalibration };
+    })), thinking: 'disabled', contextCalibration, interventionObservation,
+    ...(researchOptions ? { researchOptions } : {}) };
   const plan = { ...manifest, planned: jobs.length, runnable: jobs.filter(job => !job.blocked).length,
-    limits, directory: `.data/e2e/v3/${manifest.runId}`,
+    limits, directory: `${relativeData}/${manifest.runId}`,
     budgetUsd: config.cap === null ? null : usd(config.cap),
     phases: jobs.reduce((sum, job) => sum + taskById.get(job.task).phases.length, 0), jobs };
-  if (config.mode === 'plan') return plan;
-  const { gradeV3 } = await import('./grader.mjs');
+  const formalExecution = sealed ? {
+    version: 1, mode: offline ? 'simulated' : 'live', concurrency: config.concurrency,
+    endpoint: `${formal5Endpoint}/chat/completions`,
+    serviceModel: 'DeepSeek-V4.1-Flash-1214',
+    researchDefaults: formal5DefaultOptions,
+  } : undefined;
+  let protocol;
+  let freezeSha256;
+  if (sealed) {
+    validateFormal5Config(config, researchOptions, jobs, plan.phases, offline);
+    protocol = await provenance(tasks, protocolVersion, researchOptions, formalExecution);
+    freezeSha256 = sealFormal5({ ...manifest, protocol, formalExecution }, jobs, config.cap, plan.phases);
+    if (!offline && config.mode === 'live' && config.freezeSha256 !== freezeSha256) {
+      throw new ExperimentError('FORMAL5_FREEZE_MISMATCH');
+    }
+  }
+  const sealedManifest = formalExecution ? { ...manifest, formalExecution, freezeSha256 } : manifest;
+  if (config.mode === 'plan') return sealed ? { ...plan, protocol, formalExecution, freezeSha256 } : plan;
+  const { createGrader, gradeV4, gradeV5 } = await import('./grader.mjs');
   const { runIsolated } = await import('./tools.mjs');
   return withRunLock(async () => {
-    const directory = join(data, manifest.runId);
+    const directory = sealed ? await privateFormalDirectory(relativeData, manifest.runId) : join(data, manifest.runId);
     try {
       const previous = JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8'));
-      if (previous.version !== manifest.version || previous.matrix !== config.matrix) throw new ExperimentError('RUN_MANIFEST_CHANGED');
+      if (previous.version !== manifest.version || previous.matrix !== config.matrix ||
+          previous.interventionObservation?.version !== interventionObservation.version ||
+          previous.interventionObservation.enabled !== interventionObservation.enabled ||
+          !isDeepStrictEqual(previous.researchOptions, researchOptions)) throw new ExperimentError('RUN_MANIFEST_CHANGED');
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     const preflight = await runIsolated({ 'preflight.js': 'console.log("e2e-preflight")' }, 'preflight.js');
     if (!preflight.ok || preflight.value.stdout.trim() !== 'e2e-preflight') throw new ExperimentError('SANDBOX_PREFLIGHT_FAILED');
-    const transports = providerTransports(rates);
     const controller = new AbortController();
     const abort = () => controller.abort();
     process.once('SIGINT', abort);
     process.once('SIGTERM', abort);
     try {
-      const protocol = await provenance(tasks);
-      const { rows, budget } = await runMatrix({ jobs, tasks, directory, transports, rates, cap: config.cap, grade: gradeV3,
+      protocol ??= await provenance(tasks, protocolVersion, researchOptions);
+      let liveTransports;
+      const transports = offline ? { [config.model]: offlineTransport } : sealed ? {
+        [config.model]: request => liveTransports[config.model](request),
+      } : providerTransports(rates);
+      const beforeTrial = sealed ? async () => {
+        const actual = await provenance(tasks, protocolVersion, researchOptions, formalExecution);
+        if (actual.protocolSha256 !== protocol.protocolSha256) throw new ExperimentError('FORMAL5_FREEZE_MISMATCH');
+        if (!offline) liveTransports ??= providerTransports(rates);
+      } : undefined;
+      const gradeFormal5 = sealed ? (task, trial, report) => createGrader({ protocol: 5, runIsolated: async (...args) => {
+        const result = await runIsolated(...args);
+        report(formal5SandboxStop(result?.error));
+        return result;
+      } })(task, trial) : undefined;
+      const { rows, budget, stopCode } = await runMatrix({ jobs, tasks, directory, transports, rates, cap: config.cap,
+        grade: protocolVersion === 5 ? gradeV5 : gradeV4,
         concurrency: config.concurrency, limit: config.limit, signal: controller.signal, readResults,
-        manifest: { ...manifest, protocol } });
-      const references = config.matrix === 'ablation' ? await formalReferences(tasks, config.model, protocol.protocolSha256) : [];
+        manifest: { ...sealedManifest, protocol }, observeInterventions, researchOptions, beforeTrial,
+        resumeAfterHalt: config.resumeAfterHalt, gradeFormal5 });
+      const references = config.matrix === 'ablation' ? await formalReferences(data, protocolVersion, tasks, config.model, protocol.protocolSha256) : [];
       const publicBudget = { capUsd: usd(budget.cap), spentUsd: usd(budget.spent), unsettledReservationsUsd: usd(budget.reserved),
-        unsettledRequests: budget.pending, ...(budget.halted ? { halted: true } : {}) };
-      const archive = { ...manifest, protocol, limits, budget: publicBudget, rows, references, summary: summarize(rows, references) };
+        unsettledRequests: budget.pending, ...(budget.halted ? { halted: true } : {}),
+        ...(formalExecution ? { remoteUnresolvedRequests: budget.remoteUnresolvedRequests,
+          remoteUnresolvedIncludedUsd: usd(budget.remoteUnresolvedAmount) } : {}) };
+      const archive = { ...sealedManifest, protocol, limits, budget: publicBudget, rows, references, summary: summarize(rows, references),
+        ...(stopCode ? { stopCode } : {}) };
       await writeJson(join(directory, 'public.json'), archive);
       if (controller.signal.aborted) process.exitCode = 130;
+      else if (stopCode) process.exitCode = 2;
       return { matrix: config.matrix, planned: jobs.length, attempted: rows.filter(row => row.attempted).length,
-        recorded: rows.filter(row => row.status === 'recorded').length, budget: publicBudget,
-        archive: `.data/e2e/v3/${manifest.runId}/public.json` };
+        recorded: rows.filter(row => row.status === 'recorded').length, budget: publicBudget, ...(stopCode ? { stopCode } : {}),
+        archive: `${relativeData}/${manifest.runId}/public.json` };
     } finally {
       process.removeListener('SIGINT', abort);
       process.removeListener('SIGTERM', abort);

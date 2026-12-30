@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="762" viewBox="0 0 860 762" role="img" aria-labelledby="title desc">
+  <title id="title">RSH 系统结构与证据流</title>
+  <desc id="desc">本地命令行通过研究宿主使用 SDK，评测运行器用自己的宿主接入同一 SDK。运行时关联模型行动、工具回执和材料版本。宿主可接入交付契约和 System B，外部评分独立运行。已跑的 T16-D1 中，分数表改标签后，旧推荐 alpha 被撤回，依赖旧表的资格记忆待重核，最后在独立进程签发 beta。</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
+    <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
+    <marker id="t" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#067064" d="M0 0L8 4 0 8Z"/></marker>
+    <marker id="a" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#a04824" d="M0 0L8 4 0 8Z"/></marker>
+  </defs>
+  <style>
+    text{font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#182941}
+    .title{font-size:37px;font-weight:740;letter-spacing:-.6px}
+    .tag,.cap,.mono,.small{font-size:16px}
+    .tag,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+    .tag,.cap{font-weight:700;letter-spacing:.3px}
+    .head{font-size:21px;font-weight:710}
+    .body{font-size:17px}
+    .dim{fill:#485a71}.blue{fill:#244a95}.teal{fill:#06695c}.amber{fill:#93411e}.white{fill:#fff}
+    .line{fill:none;stroke:#3157a6;stroke-width:2;stroke-linejoin:round;marker-end:url(#b)}
+    .memory{fill:none;stroke:#067064;stroke-width:2;stroke-linejoin:round;marker-end:url(#t)}
+    .eval{fill:none;stroke:#a04824;stroke-width:2;stroke-linejoin:round;stroke-dasharray:5 4;marker-end:url(#a)}
+  </style>
+  <rect width="858" height="760" x="1" y="1" rx="22" fill="#f7f9fc" stroke="#c7d4e3" stroke-width="2"/>
+  <path d="M24 119H836" stroke="#c7d4e3"/>
+  <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
+  <text class="tag blue" x="60" y="36">RSH / SYSTEM</text>
+  <text class="title" x="29" y="78">科研系统如何处理材料变更</text>
+  <text class="body dim" x="30" y="105">两个宿主入口共用执行 SDK。会话、版本化证据和长期记忆各有归属。</text>
+
+  <g>
+    <rect x="30" y="143" width="387" height="97" rx="12" fill="#fff" stroke="#b6c9e6"/>
+    <rect x="443" y="143" width="387" height="97" rx="12" fill="#fffaf3" stroke="#e3c9ac"/>
+    <rect x="47" y="158" width="24" height="21" rx="4" fill="#e7eefc"/>
+    <path d="m52 164 4 4-4 4m7 0h5" fill="none" stroke="#3157a6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="cap blue" x="80" y="175">本地演示入口</text>
+    <text class="head" x="47" y="202">CLI → 本地科研宿主</text>
+    <text class="body dim" x="47" y="225">读取替换报告，审批后复核并显示回执</text>
+    <rect x="460" y="158" width="24" height="21" rx="4" fill="#fae9d2"/>
+    <path d="M465 172v-7h3v7m3 0v-10h3v10m3 0v-5h3v5" fill="none" stroke="#a04824" stroke-width="1.5"/>
+    <text class="cap amber" x="493" y="175">端到端评测入口</text>
+    <text class="head" x="460" y="202">评测运行器 → D 组阶段宿主</text>
+    <text class="body dim" x="460" y="225">装配公开契约、实验工具、独立进程</text>
+    <path class="line" d="M223 240v34"/>
+    <path class="eval" d="M637 240v34"/>
+  </g>
+
+  <g>
+    <rect x="30" y="274" width="800" height="181" rx="12" fill="#eaf1fc" stroke="#9bb6dc"/>
+    <rect x="31" y="275" width="798" height="179" rx="11" fill="url(#grid)"/>
+    <text class="head blue" x="47" y="307">科研 Agent Harness</text>
+    <text class="mono blue" x="646" y="305">@ah/agent + core</text>
+    <rect x="47" y="322" width="225" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
+    <rect x="314" y="322" width="230" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
+    <rect x="586" y="322" width="227" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
+    <text class="head" x="60" y="350">会话与模型</text>
+    <text class="body dim" x="60" y="376">组装上下文，提出行动</text>
+    <text class="head" x="327" y="350">工具与权限</text>
+    <text class="body dim" x="327" y="376">宿主执行，返回真实回执</text>
+    <text class="head" x="599" y="350">证据与交付</text>
+    <text class="body dim" x="599" y="376">关联材料版本与报告</text>
+    <path class="line" d="M273 359h39"/>
+    <path class="line" d="M545 359h39"/>
+    <path class="line" d="M699 397v20H160v-18"/>
+    <rect x="322" y="405" width="216" height="25" rx="6" fill="#eaf1fc"/>
+    <text class="small blue" text-anchor="middle" x="430" y="422">回执与进展进入下一轮</text>
+    <text class="small blue" x="47" y="444">交付契约由宿主接入，按来源、回执和产物验收</text>
+  </g>
+
+  <g>
+    <path class="memory" d="M131 455v31"/>
+    <path class="memory" d="M314 487v-30"/>
+    <text class="small teal" x="143" y="477">提议保留</text>
+    <text class="small teal" x="326" y="477">请求前投影</text>
+    <path class="eval" d="M698 455v31"/>
+    <rect x="30" y="488" width="387" height="88" rx="11" fill="#e8f5f1" stroke="#95c8be"/>
+    <rect x="443" y="488" width="387" height="88" rx="11" fill="#fff2e2" stroke="#e3c9ac"/>
+    <text class="head teal" x="47" y="520">System B · 宿主接入，D 组默认</text>
+    <text class="body dim" x="47" y="547">治理候选，持久化条目、来源与依赖</text>
+    <text class="head amber" x="460" y="520">独立评分 · 仅在评测</text>
+    <text class="body dim" x="460" y="547">读取交付、轨迹与冻结输入，独立复算</text>
+  </g>
+
+  <g>
+    <text class="cap blue" x="30" y="610">实测 · T16-D1</text>
+    <path d="M157 604H830" stroke="#c7d4e3"/>
+    <rect x="30" y="627" width="244" height="108" rx="10" fill="#edf2f9"/>
+    <rect x="308" y="627" width="244" height="108" rx="10" fill="#fff2e2"/>
+    <rect x="586" y="627" width="244" height="108" rx="10" fill="#e8f5f1"/>
+    <path class="line" d="M275 680h31"/>
+    <path class="line" d="M553 680h31"/>
+    <text class="head" x="45" y="660">预审与续审推荐 alpha</text>
+    <text class="mono dim" x="45" y="688">alpha 6/8 · beta 4/8</text>
+    <text class="body dim" x="45" y="713">按已裁定样本计算准确率</text>
+    <text class="head amber" x="323" y="660">更正 s01、s05 标签</text>
+    <text class="body dim" x="323" y="688">依赖旧表的资格记忆待重核</text>
+    <text class="body dim" x="323" y="713">回读政策并重算新旧版</text>
+    <text class="head teal" x="601" y="660">独立进程签发 beta</text>
+    <text class="mono dim" x="601" y="688">alpha 4/8 · beta 6/8</text>
+    <text class="body dim" x="601" y="713">撤回旧推荐，保留历史记录</text>
+  </g>
+</svg>

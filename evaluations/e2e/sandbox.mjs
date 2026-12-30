@@ -42,6 +42,11 @@ export function checkScript(files, path) {
   if (!Object.hasOwn(files, path)) return 'script file not found';
 }
 
+export function validScriptArguments(args) {
+  return Array.isArray(args) && args.length <= 16 && args.every(arg =>
+    typeof arg === 'string' && Buffer.byteLength(arg) <= 256 && !arg.includes('\0'));
+}
+
 async function localSocket() {
   const paths = ['/var/run/docker.sock', join(homedir(), '.docker/run/docker.sock'),
     join(homedir(), '.docker/desktop/docker.sock')];
@@ -88,9 +93,10 @@ async function docker(args, { config, socket }, { time, output }) {
   });
 }
 
-export async function runIsolated(files, path) {
+export async function runIsolated(files, path, args = []) {
   const error = checkFiles(files) ?? checkScript(files, path);
   if (error) return { ok: false, error };
+  if (!validScriptArguments(args)) return { ok: false, error: 'invalid script arguments' };
   const socket = await localSocket();
   if (!socket) return { ok: false, error: 'sandbox unavailable: no local Docker socket' };
   let root;
@@ -133,7 +139,7 @@ export async function runIsolated(files, path) {
         '--ulimit', 'nofile=64:64', '--ulimit', 'core=0:0', '--ulimit', 'fsize=1048576:1048576',
         '--mount', 'type=bind,src=' + workspace + ',dst=/lab,readonly,bind-propagation=rprivate',
         '--workdir', '/lab', '--hostname', 'rsh-e2e', '--entrypoint', '/usr/bin/timeout', installed.Id,
-        '--signal=KILL', String(limits.scriptSeconds), '/usr/local/bin/node', '/lab/' + path,
+        '--signal=KILL', String(limits.scriptSeconds), '/usr/local/bin/node', '/lab/' + path, ...args,
       ], settings, { time: 12_000, output: limits.outputBytes });
     } finally {
       // 宿主超时和输出超限时，Docker 客户端退出不代表容器已退出。

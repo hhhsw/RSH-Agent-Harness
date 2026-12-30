@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { runProbes, verifyComparisonLinks } from '../../evaluations/probes.mjs';
 
-const archiveUrl = new URL('../../evaluations/probes.json', import.meta.url);
+const archiveUrl = new URL('../fixtures/evaluation-history/probes.json', import.meta.url);
 
 test('SDK probes reproduce the archived evidence, isolation and availability observations', async () => {
   const archive = JSON.parse(await readFile(archiveUrl, 'utf8'));

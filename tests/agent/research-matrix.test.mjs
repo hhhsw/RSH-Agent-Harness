@@ -29,7 +29,7 @@ test('research matrix has distinct experiments with complete SDK evidence and co
 
 // 对历史记录独立重算，每条故意伪造的答案都须按预期判为联合失败。
 test('research results archive is independently re-scored from durable observations', async () => {
-  const file = new URL('../../evaluations/research-results.json', import.meta.url);
+  const file = new URL('../fixtures/evaluation-history/research-results.json', import.meta.url);
   const archive = JSON.parse(await readFile(file, 'utf8'));
   assert.deepEqual(scoreResearchMatrix(cases, archive.rows), archive.score);
   assert.equal(archive.score.summary.contract.passed, cases.length);

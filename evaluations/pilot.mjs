@@ -503,7 +503,7 @@ export function writePilotReport(report, output = process.stdout) {
 }
 
 export async function rescoreArchivedPilot() {
-  const raw = await readFile(new URL('./pilot-sample.json', import.meta.url));
+  const raw = await readFile(new URL('../tests/fixtures/evaluation-history/pilot-sample.json', import.meta.url));
   const archive = JSON.parse(raw);
   if (archive.version !== 'rsh-live-comparison-pilot-v1' || archive.results.length !== cases.length * arms.length) {
     throw new Error('Unsupported pilot archive');

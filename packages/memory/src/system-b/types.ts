@@ -1,3 +1,5 @@
+import type { SystemBGroupedComparisonMapping } from './evidence-comparison';
+
 export const SYSTEM_B_TYPES = [
   'architecture', 'convention', 'decision', 'error-solution', 'pattern', 'pitfall', 'preference',
   'hypothesis', 'method', 'experiment', 'finding', 'limitation', 'observation', 'progress',
@@ -38,6 +40,22 @@ export interface SystemBSource extends SystemBSourceRef {
   text: string;
 }
 
+/** Explicit experimental dimensions. Missing dimensions remain unknown. */
+export interface SystemBResearchConditions {
+  subject: string;
+  metric: string;
+  dataset: string;
+  datasetVersion: string;
+  split: string;
+  model?: string;
+  modelVersion?: string;
+  method?: string;
+  setting?: string;
+  batchSize?: string;
+  environment?: string;
+  unit?: string;
+}
+
 export interface SystemBCandidate {
   text: string;
   type: SystemBType;
@@ -47,6 +65,7 @@ export interface SystemBCandidate {
   evidenceIds?: readonly string[];
   corrects?: SystemBEntryRef;
   conditions?: readonly string[];
+  research?: SystemBResearchConditions;
   upstream?: readonly SystemBEntryRef[];
 }
 
@@ -56,6 +75,60 @@ export interface SystemBOptions {
   project?: string;
   session?: string;
   branch?: string;
+  /** Opt in to evidence-bound publication. The trusted host must check live authorization and versions. */
+  evidencePolicy?: SystemBEvidencePolicy;
+}
+
+export type SystemBEvidenceOffer =
+  | { id: string; kind: 'rule'; sourceId: string; sourceVersion: string }
+  | { id: string; kind: 'recheck'; sourceId: string }
+  /** A host-read JSON fragment and the exact version of its containing document. */
+  | { id: string; kind: 'recheck-fragment'; sourceId: string; sourceVersion: string }
+  | { id: string; kind: 'grouped-comparison'; role: 'current' | 'historical'; mapping: SystemBGroupedComparisonMapping };
+
+export interface SystemBRecheckFragmentLocation {
+  path: string;
+  pointer: string;
+  version: string;
+}
+
+export interface SystemBEvidenceGrant {
+  purpose: 'method' | 'result' | 'review';
+  options: readonly SystemBEvidenceOffer[];
+}
+
+export interface SystemBEvidencePolicy {
+  isCurrent(input: { scope: SystemBScope; sources: readonly SystemBSourceRef[]; offer: SystemBEvidenceOffer }):
+    boolean | 'version-changed';
+  coverage?: SystemBEvidenceCoveragePolicy;
+}
+
+/** Stable host study identity and ordinal within the bound project. */
+export interface SystemBEvidenceCoverageContext {
+  study: string;
+  stage: number;
+}
+
+export type SystemBEvidenceCoverageDocument = Pick<SystemBSourceRef, 'id' | 'version'>;
+
+export interface SystemBEvidenceCoveragePolicy {
+  /** Host confirms this document version has a successful read receipt in this stage's retention opportunity. */
+  wasRead(input: SystemBEvidenceCoverageContext & { source: SystemBEvidenceCoverageDocument }): boolean;
+  /** Host confirms the original document is still available under its live read authorization. */
+  isReadable(input: SystemBEvidenceCoverageContext & { id: string }): boolean;
+  /** Host confirms the current document metadata is explicitly public and readable in this stage. */
+  isPublic(input: SystemBEvidenceCoverageContext & { source: SystemBEvidenceCoverageDocument }): boolean;
+}
+
+export interface SystemBEvidenceCoverageItem extends SystemBEvidenceCoverageDocument {
+  status: 'unchanged' | 'version-changed' | 'outside-prior-coverage';
+}
+
+/** Trusted SDK caller selects from the same finite grant used by model extraction. */
+export interface SystemBEvidenceRecord extends Omit<SystemBRecord, 'candidate'> {
+  evidence: SystemBEvidenceGrant;
+  optionId: string;
+  upstream?: readonly SystemBEntryRef[];
 }
 
 export interface SystemBEntry {
@@ -67,7 +140,11 @@ export interface SystemBEntry {
   sources: SystemBSourceRef[];
   evidenceIds: string[];
   conditions?: string[];
+  research?: SystemBResearchConditions;
   upstream?: SystemBEntryRef[];
+  evidenceAction?: SystemBEvidenceAction;
+  /** Location for a fresh authorized read. This does not certify a claim. */
+  recheckFragment?: SystemBRecheckFragmentLocation;
   confidence: SystemBConfidence;
   verification: SystemBVerification;
   state: SystemBState;
@@ -92,6 +169,8 @@ export interface SystemBReceipt {
   digest?: string;
   affectedIds?: string[];
   retainedIds?: string[];
+  evidenceKind?: 'recheck-fragment';
+  evidenceActions?: { id: string; action: SystemBEvidenceAction | 'retain' }[];
   upstream?: SystemBEntryRef[];
   feedback?: SystemBFeedbackItem[];
   checkId?: string;
@@ -101,7 +180,7 @@ export interface SystemBReceipt {
 
 // 治理审计可以保留待审候选。常规写入回执只返回决定和相关元数据。
 export interface SystemBAuditRecord extends SystemBReceipt {
-  pending?: Pick<SystemBCandidate, 'text' | 'type' | 'confidence' | 'tags' | 'evidenceIds' | 'corrects' | 'conditions' | 'upstream'>;
+  pending?: Pick<SystemBCandidate, 'text' | 'type' | 'confidence' | 'tags' | 'evidenceIds' | 'corrects' | 'conditions' | 'research' | 'upstream'>;
 }
 
 export interface SystemBRecord {
@@ -145,8 +224,12 @@ export interface SystemBEvidenceRefresh {
   document: { id: string; version: string };
   replacement?: string;
   granularity?: 'fragment' | 'file';
+  /** Persist the appropriate research follow-up for retired entries. */
+  classify?: boolean;
   signal?: AbortSignal;
 }
+
+export type SystemBEvidenceAction = 'invalidate' | 'recompute' | 'recheck' | 'suspend';
 
 export interface SystemBFeedbackItem extends SystemBEntryRef {
   activity: 'projected' | 'cited' | 'rechecked';
@@ -165,7 +248,8 @@ export interface SystemBFeedback {
 export interface SystemBProjection {
   text: string;
   entries: SystemBEntry[];
-  omitted: { id: string; reason: 'category-limit' | 'token-budget' | 'verification-state' }[];
+  omitted: { id: string; reason: 'category-limit' | 'token-budget' | 'verification-state' | 'evidence-not-current' }[];
+  eligible?: number;
   estimatedTokens: number;
   degraded: string[];
 }
@@ -190,6 +274,14 @@ export interface SystemBExtractionRequest {
   upstream?: readonly SystemBEntryRef[];
   /** Host-observed whole documents required for candidates without an exact narrow source. */
   requiredWholeSources?: readonly string[];
+  /** Only independently authorized exact evidence may omit conservative dependencies. */
+  dependencyMode?: 'atomic';
+  /** Host-declared complete method documents. Only exact standalone quotations may use one independently. */
+  independentMethodSources?: readonly string[];
+  /** Host-authorized purposes and evidence selections. Required for evidence-bound stores. */
+  evidence?: SystemBEvidenceGrant;
+  /** Host context for an authorized, successful research phase. Only for project evidence retention. */
+  coverage?: SystemBEvidenceCoverageContext;
 }
 
 export interface SystemBExtractionResult {
@@ -197,6 +289,34 @@ export interface SystemBExtractionResult {
   requestId: string;
   receipts: SystemBReceipt[];
   error?: string;
+  diagnostics?: SystemBExtractionDiagnostics;
+}
+
+export type SystemBExtractionReason = 'truncated' | 'response-format' | 'response-too-large' | 'field-type'
+  | 'candidate-limit' | 'source-unauthorized' | 'version-changed' | 'dependency-invalid' | 'internal-error' | 'model-error'
+  | 'request-blocked' | 'evidence-insufficient' | 'research-fields-missing' | 'purpose-unauthorized';
+
+/** Fixed categories from a trusted extraction adapter after request admission and metering. */
+export type SystemBExtractionModelFailure = 'response-format' | 'request-blocked' | 'timed-out' | 'cancelled' | 'model-error';
+
+export interface SystemBExtractionIssue {
+  /** Zero-based position in a parsed batch. */
+  candidate: number;
+  field: 'option' | 'candidate' | 'sourceIds' | 'evidenceIds' | 'corrects' | 'upstream' | 'research'
+    | `research.${'subject' | 'metric' | 'dataset' | 'datasetVersion' | 'split'}`;
+  reason: SystemBExtractionReason;
+}
+
+export interface SystemBExtractionDiagnostics {
+  reasons: readonly SystemBExtractionReason[];
+  formatCorrection?: 'unwrapped-json' | 'model-resubmission';
+  issues?: readonly SystemBExtractionIssue[];
+  candidates?: number;
+}
+
+export interface SystemBExtractionValidation {
+  /** Admit at most one format-only resubmission using the same model, budget and ledger. */
+  admitFormatRetry?: (input: { signal: AbortSignal; deadline: number }) => boolean | Promise<boolean>;
 }
 
 /** From the trusted host after a check has verified this exact evidence version. */

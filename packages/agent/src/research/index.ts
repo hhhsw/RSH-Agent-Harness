@@ -11,3 +11,8 @@ export type {
   ResearchDependency, ResearchDependencyInput, ResearchDependencyKind, ResearchEvidenceRelation, ResearchLocation,
   ResearchSourceIssue, ResearchSourceObservation, ResearchSourceVersion,
 } from './evidence-types';
+export { inspectResearchDependencies } from './task-dependencies';
+export type { ResearchDependencyNode, ResearchDependencyImpact } from './task-dependencies';
+export { compareVersionedRows, type VersionedRows } from './version-comparison';
+export type { ResearchVersionSemanticRule } from './version-semantics';
+export type { ResearchPhaseExecution } from './phase-execution';

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { cases } from '../../evaluations/research-fixtures.mjs';
 import { scoreResearchMatrix } from '../../evaluations/research-score.mjs';
 
-const file = new URL('../../evaluations/research-results.json', import.meta.url);
+const file = new URL('../fixtures/evaluation-history/research-results.json', import.meta.url);
 
 async function fixture(id = 'plain--rank-right') {
   const source = JSON.parse(await readFile(file, 'utf8'));

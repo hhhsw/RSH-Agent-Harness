@@ -5,10 +5,10 @@ import { decodeResult } from './scientific-results.mjs';
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const hash = value => createHash('sha256').update(value).digest('hex');
 
-export function hasCurrentReceipt(event, operation, path, content, phase) {
+export function hasCurrentReceipt(event, operation, path, content, phase, version = 1) {
   const receipt = event?.receipt;
   const current = phase.artifactVersions?.find(file => file.path === path);
-  return Boolean(typeof content === 'string' && receipt?.version === 1 && typeof receipt.id === 'string' &&
+  return Boolean(typeof content === 'string' && receipt?.version === version && typeof receipt.id === 'string' &&
     typeof phase.labPhaseId === 'string' && receipt.phaseId === phase.labPhaseId &&
     receipt.operation === operation && receipt.outcome === 'success' &&
     receipt.file?.path === path && receipt.file.sha256 === hash(content) &&

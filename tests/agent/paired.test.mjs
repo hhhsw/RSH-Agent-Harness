@@ -81,7 +81,8 @@ test('evaluation commands run offline through a symlinked directory', async () =
     ];
     const [paired, probes, scorecard] = await Promise.all(commands.map(async ([name, args]) =>
       JSON.parse((await execute(process.execPath, [join(alias, name + '.mjs'), ...args])).stdout)));
-    const load = async file => JSON.parse(await readFile(new URL(file, evaluations), 'utf8'));
+    const fixtures = new URL('../fixtures/evaluation-history/', import.meta.url);
+    const load = async file => JSON.parse(await readFile(new URL(file, fixtures), 'utf8'));
     // 对账逐臂聚合和逐条分数，历史采集脚本摘要仍取自冻结归档。
     const archivedPaired = await load('./paired-sample.json');
     assert.deepEqual(paired.aggregates, archivedPaired.aggregates);

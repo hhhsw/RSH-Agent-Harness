@@ -41,7 +41,7 @@ const versionId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9
 const key = (arm, scenario) => arm + '/' + scenario;
 
 export function loadFrozenArchive() {
-  const raw = readFileSync(new URL('./pilot-sample.json', import.meta.url));
+  const raw = readFileSync(new URL('../tests/fixtures/evaluation-history/pilot-sample.json', import.meta.url));
   if (digest(raw) !== archiveDigest) throw new Error('Frozen pilot archive SHA-256 mismatch');
   return JSON.parse(raw);
 }

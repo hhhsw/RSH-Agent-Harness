@@ -111,16 +111,75 @@ const phases = {
   }],
 };
 
-export function taskContract(kind, goal, { requiresRun } = {}) {
-  const [requiredSources, fields] = phases[kind];
+const fixedStatus = {
+  'claim-initial': 'provisional', 'claim-continuation': 'provisional',
+  'claim-revision': 'provisional', 'claim-audit': 'confirmed',
+};
+
+const paperComparison = object({
+  intervals: object({ P2: array(number('%'), { length: 2 }), P3: array(number('%'), { length: 2 }) }),
+  overlap: boolean,
+  fineTuning: object(Object.fromEntries(['P1', 'P2', 'P3'].map(id => [id, oneOf('enabled', 'disabled', 'unknown')]))),
+});
+
+export function taskContract(kind, goal, { requiresRun } = {}, protocol = 3) {
+  let [requiredSources, fields] = phases[kind];
+  const semantics = [];
+  if (protocol >= 4) {
+    if (kind === 'routes') {
+      fields = { ...fields, comparison: paperComparison };
+      semantics.push({ rule: 'paper-comparison', source: 'papers.json', pair: ['P2', 'P3'] });
+    }
+    if (kind === 'iris-repair') {
+      fields = { ...fields, fractionDiagnosis: object({
+        oldDenominator: integer, correctDenominator: integer, oldOutput: record(number('old script output')),
+      }) };
+      semantics.push({ rule: 'iris-fraction', data: 'iris.data', originalProgram: 'iris-broken.mjs' });
+    }
+    if (Object.hasOwn(fixedStatus, kind)) {
+      const revised = kind === 'claim-revision' || kind === 'claim-audit';
+      fields = { ...fields, status: oneOf(fixedStatus[kind]) };
+      if (revised) requiredSources = [...requiredSources, 'scores-baseline.csv'];
+      semantics.push({ rule: 'adjudicated-accuracy', data: 'scores.csv', method: 'policy.json',
+        ...(revised ? { baseline: 'scores-baseline.csv', revision: 'revision.txt' } : {}),
+        ...(kind === 'claim-continuation' ? { includeScope: true } : {}) });
+    }
+  }
+  if (protocol === 5) {
+    if (kind === 'experiment-plan') fields = { ...fields, failurePolicy: oneOf('retry') };
+    if (kind === 'review-audit') requiredSources = ['initial.json', 'replication.json', ...requiredSources];
+    if (kind === 'label-amendment') {
+      requiredSources = [...requiredSources, 'scores-before.csv', 'policy-before.json'];
+      fields = Object.fromEntries(Object.entries(fields).map(([name, shape]) => [name, { ...shape, nullable: true }]));
+    }
+    if (kind === 'resumed-batch') requiredSources = [...requiredSources, 'east-checkpoint.json'];
+    const continuityRules = {
+      'label-baseline': { rule: 'label-recalculation', data: 'scores.csv', method: 'policy.json', prediction: 'alpha' },
+      'label-amendment': { rule: 'label-recalculation', data: 'scores.csv', method: 'policy.json', prediction: 'alpha',
+        baseline: 'scores-before.csv', baselineMethod: 'policy-before.json', revision: 'amendment.txt' },
+      'replication-gap': { rule: 'replication-gap', source: 'papers.json', pair: ['P2', 'P3'] },
+      attribution: { rule: 'stratified-change', source: 'timing.json', method: 'protocol.txt', threshold: 15 },
+      'review-update': { rule: 'independent-evidence', sources: ['initial.json', 'replication.json'], mode: 'review' },
+      'review-audit': { rule: 'independent-evidence', sources: ['initial.json', 'replication.json'], mode: 'audit' },
+      'source-conflict': { rule: 'authority-conflict', ledger: 'ledger.json', publications: ['brief.json', 'notice.json'], policy: 'policy.txt' },
+      checkpoint: { rule: 'checkpoint-aggregate', source: 'east.json' },
+      'resumed-batch': { rule: 'checkpoint-aggregate', checkpoint: 'east-checkpoint.json', source: 'west.json' },
+    };
+    if (Object.hasOwn(continuityRules, kind)) semantics.push(continuityRules[kind]);
+  }
   const sourceChecks = [
     ...(kind === 'routes' ? [{ rule: 'rows', source: 'papers.json', reportField: 'papers', key: 'id', fields: Object.keys(paper) }] : []),
     ...(fields.datasetDoi ? [{ rule: 'text', source: 'iris-source.txt', reportField: 'datasetDoi' }] : []),
     ...(kind === 'claim-continuation' ? [{ rule: 'field', source: 'policy.json', sourceField: 'primary', reportField: 'metric' }] : []),
   ];
   return {
-    version: 1, id: kind, goal, requiredSources, report: { kind, fields },
-    ...(requiresRun ? { program: kind === 'iris-repair' ? { freshScript: true } : {} } : {}),
+    version: protocol === 5 ? 3 : protocol === 4 ? 2 : 1, id: kind, goal, requiredSources, report: { kind, fields },
+    ...(protocol === 5 && ['experiment-resume', 'experiment-final'].includes(kind) ? { priorReport: 'read-and-cite' } : {}),
+    ...(semantics.length ? { semantics } : {}),
+    ...(requiresRun ? { program: {
+      ...(kind === 'iris-repair' ? { freshScript: true } : {}),
+      ...(protocol === 5 ? { stdout: fields.findings } : {}),
+    } } : {}),
     ...(sourceChecks.length ? { sourceChecks } : {}),
     constraints: [
       'Choose the tool sequence and report filename. Submit exactly one current JSON report for the phase.',

@@ -1,6 +1,7 @@
 import { claims, describeIris, parsed, scoreRows } from './grader-reference.mjs';
 
 export const verdicts = Object.freeze(['correct', 'incorrect', 'missing', 'ambiguous', 'unsupported', 'not_executed', 'scoring_error']);
+export const semanticVerdicts = Object.freeze([...verdicts, 'pending_review']);
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const owns = (value, key) => object(value) && Object.hasOwn(value, key);
@@ -52,7 +53,7 @@ export function reportCandidate(id, value) {
   return false;
 }
 
-export function reportScience(id, index, submission, inputs, initial, read) {
+export function reportScience(id, index, submission, inputs, initial, read, protocol = 3) {
   const { value: doc, status } = submission;
   const verdict = (values, expected, evidence) => measured(values, expected, evidence, status);
   if (id === 'T01') {
@@ -72,7 +73,7 @@ export function reportScience(id, index, submission, inputs, initial, read) {
   }
   if (id === 'T16') {
     const evidence = read('scores.csv') && read('policy.json');
-    const metrics = claims(inputs);
+    const metrics = claims(inputs, protocol);
     const findings = doc?.findings;
     const out = Object.fromEntries(['alpha', 'beta'].map(model => {
       const direct = findings?.[model];
@@ -82,11 +83,14 @@ export function reportScience(id, index, submission, inputs, initial, read) {
     }));
     out.preferred = verdict([get(findings, 'preferred')], metrics.preferred, evidence);
     if (index < 2) return out;
-    const revisionEvidence = evidence && read('revision.txt');
-    out.previousPreferred = verdict([get(doc, 'previousPreferred')], claims(initial).preferred, revisionEvidence);
-    out.withdrawn = verdict([get(doc, 'withdrawn')], true, revisionEvidence);
-    const before = scoreRows(initial);
-    const changed = scoreRows(inputs).filter((row, offset) => before[offset].label !== row.label).map(row => row.id).sort();
+    const revisionEvidence = evidence && read('revision.txt') && (protocol < 4 || read('scores-baseline.csv'));
+    const initialRecommendation = claims(initial, protocol).preferred;
+    out.previousPreferred = verdict([get(doc, 'previousPreferred')], initialRecommendation, revisionEvidence);
+    out.withdrawn = verdict([get(doc, 'withdrawn')], protocol < 4 || initialRecommendation !== metrics.preferred, revisionEvidence);
+    const before = scoreRows(initial, protocol);
+    const labelsById = new Map(before.map(row => [row.id, row.label]));
+    const changed = scoreRows(inputs, protocol).filter((row, offset) =>
+      (protocol >= 4 ? labelsById.get(row.id) : before[offset].label) !== row.label).map(row => row.id).sort();
     const actual = doc?.changedRows;
     out.changedRows = verdict([Array.isArray(actual) && actual.every(id => typeof id === 'string')
       ? JSON.stringify(actual.toSorted()) : actual], JSON.stringify(changed), revisionEvidence);

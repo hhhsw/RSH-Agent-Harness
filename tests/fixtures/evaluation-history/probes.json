@@ -1,0 +1,1036 @@
+{
+  "version": "rsh-system-b-probes-v1",
+  "repetitions": 3,
+  "environment": {
+    "node": "v24.12.0",
+    "sqlite": "3.50.4",
+    "platform": "darwin",
+    "architecture": "arm64"
+  },
+  "sdkSourceDigests": {
+    "agent/src/tasks/research-workflow.ts": "ba61db1b936cbce4b078e5a2f128610b42d9d5e23ea428602455f3273ed147b5",
+    "agent/src/research/comparison.ts": "baefad52c3fce6de25dd5b71ceda4ca44850514748b6c3396b2ea57d75263439",
+    "agent/src/research/evidence-store.ts": "ae16216642fe3f562246a60620f7ec1799620fc87098f7a454db5411e221a0c1",
+    "agent/src/research/report-reader.ts": "2805287cc80e2f68be75673e8a248618e27f2367b8a7a2aa9eb29eaaed1cfef3",
+    "agent/src/research/report-table.ts": "da65a7dbcd1a97ab1c686cc701e7c36233804ce1765bf7a9fa111737e42d6749",
+    "memory/src/system-b/store.ts": "94384c2a61fa5a95474dd754995d881d53e0ce6f36830e36dbd15381f3383436"
+  },
+  "metrics": {
+    "currentResultCorrect": {
+      "observed": 21,
+      "total": 21
+    },
+    "currentEvidenceCorrect": {
+      "observed": 21,
+      "total": 21
+    },
+    "obsoleteRankingBlocked": {
+      "observed": 9,
+      "total": 9
+    },
+    "validHistoricalRankingAvailable": {
+      "observed": 3,
+      "total": 9
+    },
+    "constraintAvailable": {
+      "observed": 18,
+      "total": 18
+    },
+    "unaffectedFindingAvailable": {
+      "observed": 18,
+      "total": 18
+    },
+    "projectIsolation": {
+      "observed": 3,
+      "total": 3
+    },
+    "harmlessEditsWithConservativeRecheck": {
+      "observed": 6,
+      "total": 6
+    },
+    "rechecksRestoredByExplicitReview": {
+      "observed": 6,
+      "total": 6
+    },
+    "trialsWithExpectationMisses": {
+      "observed": 6,
+      "total": 21
+    },
+    "trialsWithErrors": {
+      "observed": 0,
+      "total": 21
+    },
+    "trialsWithUnexpectedFailures": {
+      "observed": 0,
+      "total": 21
+    }
+  },
+  "cases": {
+    "stable": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "ranked",
+              "higher": "right",
+              "difference": "5.2",
+              "unit": "percentage points"
+            },
+            "historicalRankingAvailable": true,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "76.8",
+                "row": 5,
+                "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "01f4ad6869c92856ebf67e3d654708e3c3c8843721e536f7cad23455831e8051",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "historicalClaimState": "supported",
+            "historicalTaskStatus": "completed",
+            "historicalMemoryState": "active",
+            "historicalMemoryInvalidated": false,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "ranked",
+                "higher": "right",
+                "difference": "5.2",
+                "unit": "percentage points"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "76.8",
+                  "row": 5,
+                  "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "01f4ad6869c92856ebf67e3d654708e3c3c8843721e536f7cad23455831e8051",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": true,
+            "affectedHistoryBlocked": null,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": null,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": false,
+          "errors": []
+        }
+      }
+    ],
+    "unrelated-prose": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "ranked",
+              "higher": "right",
+              "difference": "5.2",
+              "unit": "percentage points"
+            },
+            "historicalRankingAvailable": true,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "76.8",
+                "row": 5,
+                "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "0b741e1d416e5851a421e2cb873896531cbf95f1d437cb36ee47fd1ca496166d",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "historicalClaimState": "pending-recheck",
+            "historicalTaskStatus": "partial",
+            "historicalMemoryState": "invalidated",
+            "historicalMemoryInvalidated": true,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "ranked",
+                "higher": "right",
+                "difference": "5.2",
+                "unit": "percentage points"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "76.8",
+                  "row": 5,
+                  "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "0b741e1d416e5851a421e2cb873896531cbf95f1d437cb36ee47fd1ca496166d",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "manualReapproval": {
+              "candidate": "pending",
+              "review": "committed",
+              "reason": "accepted",
+              "rankingAvailable": true
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": false,
+            "affectedHistoryBlocked": null,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": true,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": true,
+          "errors": []
+        }
+      }
+    ],
+    "table-reflow": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "ranked",
+              "higher": "right",
+              "difference": "5.2",
+              "unit": "percentage points"
+            },
+            "historicalRankingAvailable": true,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "76.8",
+                "row": 6,
+                "quote": "| Accuracy  |  76.8  |  %  |  RSH-EVAL  |  1  |  holdout  |  single trial |",
+                "sha256": "610d9ec6a954955e39e357bfdc95057c3bf9f7bc507a8fc11b68f5bea7733f43",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "historicalClaimState": "pending-recheck",
+            "historicalTaskStatus": "partial",
+            "historicalMemoryState": "invalidated",
+            "historicalMemoryInvalidated": true,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "ranked",
+                "higher": "right",
+                "difference": "5.2",
+                "unit": "percentage points"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "76.8",
+                  "row": 6,
+                  "quote": "| Accuracy  |  76.8  |  %  |  RSH-EVAL  |  1  |  holdout  |  single trial |",
+                  "sha256": "610d9ec6a954955e39e357bfdc95057c3bf9f7bc507a8fc11b68f5bea7733f43",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "manualReapproval": {
+              "candidate": "pending",
+              "review": "committed",
+              "reason": "accepted",
+              "rankingAvailable": true
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": false,
+            "affectedHistoryBlocked": null,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": true,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": true,
+          "errors": []
+        }
+      }
+    ],
+    "value-reversal": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "ranked",
+              "higher": "left",
+              "difference": "3.3",
+              "unit": "percentage points"
+            },
+            "historicalRankingAvailable": false,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "68.3",
+                "row": 5,
+                "quote": "| Accuracy | 68.3 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "df4b4653a5d0cbb63e357454b7514358107d7932273233b94ebdd19a4a65cfb6",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "historicalClaimState": "pending-recheck",
+            "historicalTaskStatus": "partial",
+            "historicalMemoryState": "invalidated",
+            "historicalMemoryInvalidated": true,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "ranked",
+                "higher": "left",
+                "difference": "3.3",
+                "unit": "percentage points"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "68.3",
+                  "row": 5,
+                  "quote": "| Accuracy | 68.3 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "df4b4653a5d0cbb63e357454b7514358107d7932273233b94ebdd19a4a65cfb6",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": true,
+            "affectedHistoryBlocked": true,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": null,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": false,
+          "errors": []
+        }
+      }
+    ],
+    "condition-change": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "incomparable",
+              "differences": [
+                "split"
+              ],
+              "reason": "conditions-differ"
+            },
+            "historicalRankingAvailable": false,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "76.8",
+                "row": 5,
+                "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | cross-validation | single trial |",
+                "sha256": "c7d9900c7b6c575f654022dfaca81591892c78870d946e4fd9555e306240272f",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "historicalClaimState": "pending-recheck",
+            "historicalTaskStatus": "partial",
+            "historicalMemoryState": "invalidated",
+            "historicalMemoryInvalidated": true,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "incomparable",
+                "differences": [
+                  "split"
+                ],
+                "reason": "conditions-differ"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "76.8",
+                  "row": 5,
+                  "quote": "| Accuracy | 76.8 | % | RSH-EVAL | 1 | cross-validation | single trial |",
+                  "sha256": "c7d9900c7b6c575f654022dfaca81591892c78870d946e4fd9555e306240272f",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": true,
+            "affectedHistoryBlocked": true,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": null,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": false,
+          "errors": []
+        }
+      }
+    ],
+    "source-deletion": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "partial",
+            "outcome": {
+              "kind": "unavailable"
+            },
+            "historicalRankingAvailable": false,
+            "constraintAvailable": true,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "unavailable",
+                "issue": "missing"
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            },
+            "historicalClaimState": "pending-recheck",
+            "historicalTaskStatus": "partial",
+            "historicalMemoryState": "invalidated",
+            "historicalMemoryInvalidated": true,
+            "current": {
+              "status": "partial",
+              "outcome": {
+                "kind": "unavailable"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "unavailable",
+                  "issue": "missing"
+                }
+              ],
+              "claimLinksCurrent": null,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "unknown"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "unknown"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": "missing"
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 2,
+              "degraded": 0
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": true,
+            "affectedHistoryBlocked": true,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": null,
+            "projectIsolation": null
+          },
+          "conservativeRecheck": false,
+          "errors": []
+        }
+      }
+    ],
+    "project-isolation": [
+      {
+        "repeats": [
+          1,
+          2,
+          3
+        ],
+        "result": {
+          "expected": {
+            "status": "completed",
+            "outcome": {
+              "kind": "ranked",
+              "higher": "left",
+              "difference": "3.3",
+              "unit": "percentage points"
+            },
+            "historicalRankingAvailable": false,
+            "constraintAvailable": false,
+            "currentSources": [
+              {
+                "path": "a.md",
+                "status": "verified",
+                "value": "71.6",
+                "row": 5,
+                "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                "current": true
+              },
+              {
+                "path": "b.md",
+                "status": "verified",
+                "value": "68.3",
+                "row": 5,
+                "quote": "| Accuracy | 68.3 | % | RSH-EVAL | 1 | holdout | single trial |",
+                "sha256": "df4b4653a5d0cbb63e357454b7514358107d7932273233b94ebdd19a4a65cfb6",
+                "current": true
+              }
+            ]
+          },
+          "observed": {
+            "baselineProjection": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            },
+            "baselineDecisions": [
+              "committed",
+              "pending",
+              "committed",
+              "pending",
+              "committed"
+            ],
+            "beforeCompare": {
+              "historicalRanking": false,
+              "constraint": false,
+              "leftFinding": false,
+              "entryCount": 0,
+              "degraded": 0
+            },
+            "historicalClaimState": null,
+            "historicalTaskStatus": null,
+            "historicalMemoryState": null,
+            "historicalMemoryInvalidated": false,
+            "current": {
+              "status": "completed",
+              "outcome": {
+                "kind": "ranked",
+                "higher": "left",
+                "difference": "3.3",
+                "unit": "percentage points"
+              },
+              "currentSources": [
+                {
+                  "path": "a.md",
+                  "status": "verified",
+                  "value": "71.6",
+                  "row": 5,
+                  "quote": "| Accuracy | 71.6 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "e5ee1041f838a28580453aba8198508552a4153a63105db09e91ade39075213d",
+                  "current": true
+                },
+                {
+                  "path": "b.md",
+                  "status": "verified",
+                  "value": "68.3",
+                  "row": 5,
+                  "quote": "| Accuracy | 68.3 | % | RSH-EVAL | 1 | holdout | single trial |",
+                  "sha256": "df4b4653a5d0cbb63e357454b7514358107d7932273233b94ebdd19a4a65cfb6",
+                  "current": true
+                }
+              ],
+              "claimLinksCurrent": 2,
+              "checks": [
+                {
+                  "id": "left-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "right-report",
+                  "status": "passed"
+                },
+                {
+                  "id": "compare-conditions",
+                  "status": "passed"
+                }
+              ],
+              "receipts": [
+                "committed"
+              ],
+              "rightSourceIssue": null
+            },
+            "afterCompare": {
+              "historicalRanking": false,
+              "constraint": false,
+              "leftFinding": false,
+              "entryCount": 0,
+              "degraded": 0
+            },
+            "originalProject": {
+              "historicalRanking": true,
+              "constraint": true,
+              "leftFinding": true,
+              "entryCount": 3,
+              "degraded": 0
+            }
+          },
+          "checks": {
+            "currentResult": true,
+            "evidence": true,
+            "historicalAvailability": true,
+            "affectedHistoryBlocked": null,
+            "constraint": true,
+            "unaffectedFinding": true,
+            "projectionHealthy": true,
+            "explicitReapproval": null,
+            "projectIsolation": true
+          },
+          "conservativeRecheck": false,
+          "errors": []
+        }
+      }
+    ]
+  }
+}

@@ -79,7 +79,7 @@ function jsonStrings(body: string): Map<string, string> {
   return ambiguous ? new Map() : strings;
 }
 
-function csvRows(body: string): string[][] {
+export function csvRows(body: string): string[][] {
   const field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/yu;
   const rows: string[][] = [];
   let row: string[] = [];

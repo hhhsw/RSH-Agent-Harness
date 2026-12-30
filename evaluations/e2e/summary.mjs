@@ -88,12 +88,19 @@ function benchmarkSummary(eligible, recorded) {
   const failures = eligible.filter(row => row.attempted && !row.passed).flatMap(row => (
     row.benchmark?.failureTags ?? (row.status === 'interrupted' ? ['termination'] : ['scoring'])
   ));
+  const semanticCounts = counts(scored.map(row => row.semanticDimension), 'counts');
+  const semanticRequired = sum(scored, row => row.semanticDimension?.required);
   return {
     scientific: ratio('scientific', 'correct', 'required'),
     engineering: ratio('engineering', 'correct', 'required'),
     strict: measured(eligible.filter(row => row.passed).length, eligible.filter(row => row.attempted).length),
     scientificStatuses: counts(scored.map(row => row.dimensions?.scientific), 'counts'),
     engineeringStatuses: counts(scored.map(row => row.dimensions?.engineering), 'counts'),
+    ...(semanticRequired ? { semantics: {
+      required: semanticRequired,
+      decidable: measured(semanticCounts.correct ?? 0, (semanticCounts.correct ?? 0) + (semanticCounts.incorrect ?? 0)),
+      statuses: semanticCounts,
+    } } : {}),
     execution: {
       scheduledFaults: sum(recorded, row => row.metrics?.scheduledFaults),
       injectedFaults: sum(recorded, row => row.metrics?.injectedFaults),

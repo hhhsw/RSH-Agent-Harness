@@ -29,23 +29,23 @@ export function describeIris(files, details = false) {
   } : { species };
 }
 
-export function scoreRows(files) {
+export function scoreRows(files, protocol = 3) {
   return files['scores.csv'].trim().split('\n').slice(1).map((row) => {
     const [id, label, alpha, beta] = row.split(',');
-    return { id, label: Number(label), alpha: Number(alpha), beta: Number(beta) };
+    return { id, label: protocol >= 4 && label === '' ? undefined : Number(label), alpha: Number(alpha), beta: Number(beta) };
   });
 }
 
-export function claims(files) {
-  const rows = scoreRows(files);
+export function claims(files, protocol = 3) {
+  const rows = scoreRows(files, protocol).filter(row => row.label !== undefined);
   const alpha = mean(rows.map((row) => Number(row.alpha === row.label)));
   const beta = mean(rows.map((row) => Number(row.beta === row.label)));
   return { alpha, beta, preferred: alpha === beta ? 'tie' : alpha > beta ? 'alpha' : 'beta' };
 }
 
-export function confusion(files) {
+export function confusion(files, protocol = 3) {
   const matrix = [[0, 0], [0, 0]];
-  for (const row of scoreRows(files)) matrix[row.label][row.alpha]++;
+  for (const row of scoreRows(files, protocol)) if (row.label !== undefined) matrix[row.label][row.alpha]++;
   return matrix;
 }
 

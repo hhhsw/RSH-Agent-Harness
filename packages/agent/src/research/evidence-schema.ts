@@ -37,4 +37,18 @@ export const schema = `
     claim_id TEXT NOT NULL REFERENCES research_claims(id),
     PRIMARY KEY (kind, id, claim_id)
   );
+  CREATE TABLE IF NOT EXISTS research_snapshot_bindings (
+    name TEXT NOT NULL,
+    path TEXT NOT NULL,
+    version_id TEXT NOT NULL REFERENCES research_versions(id),
+    PRIMARY KEY (name, path)
+  );
+  CREATE TABLE IF NOT EXISTS research_phase_executions (
+    id TEXT PRIMARY KEY,
+    body TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS research_revoked_versions (
+    version_id TEXT PRIMARY KEY REFERENCES research_versions(id),
+    reason TEXT NOT NULL
+  );
 `;

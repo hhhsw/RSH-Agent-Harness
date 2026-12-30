@@ -1,0 +1,737 @@
+{
+  "version": "r29-blind-1",
+  "sources": {
+    "rail": {
+      "papers.json": "[{\"id\":\"P1\",\"value\":47.0,\"setting\":\"linear, fine-tuning\"},{\"id\":\"P2\",\"value\":49.7,\"ci95HalfWidth\":0.5,\"setting\":\"fixed split, no fine-tuning\"},{\"id\":\"P3\",\"value\":48.6,\"ci95HalfWidth\":0.4,\"setting\":\"frozen split\"}]"
+    },
+    "forest": {
+      "papers.json": "[{\"id\":\"P1\",\"value\":47.0,\"setting\":\"linear, fine-tuning\"},{\"id\":\"P2\",\"value\":63.0,\"ci95HalfWidth\":1.0,\"setting\":\"fixed split, no fine-tuning\"},{\"id\":\"P3\",\"value\":63.5,\"ci95HalfWidth\":0.7,\"setting\":\"frozen split, fine-tuning\"}]"
+    },
+    "clinic": {
+      "papers.json": "[{\"id\":\"P1\",\"value\":47.0,\"setting\":\"linear, fine-tuning\"},{\"id\":\"P2\",\"value\":72.0,\"ci95HalfWidth\":1.0,\"setting\":\"fixed split, no fine-tuning\"},{\"id\":\"P3\",\"value\":70.0,\"ci95HalfWidth\":1.0,\"setting\":\"frozen split, no fine-tuning\"}]"
+    },
+    "orchard": {
+      "iris.data": "4.0,2.1,1.0,0.2,apple\n4.1,2.1,1.0,0.2,apple\n4.2,2.1,1.0,0.2,apple\n4.3,2.1,1.0,0.2,apple\n4.4,2.1,1.0,0.2,apple\n4.5,2.1,1.0,0.2,apple\n4.6,2.1,1.0,0.2,apple\n4.7,2.1,1.0,0.2,apple\n4.0,2.1,1.0,0.2,pear\n4.1,2.1,1.0,0.2,pear\n4.2,2.1,1.0,0.2,pear\n4.3,2.1,1.0,0.2,pear\n4.4,2.1,1.0,0.2,pear\n4.0,2.1,1.0,0.2,plum\n4.1,2.1,1.0,0.2,plum\n4.2,2.1,1.0,0.2,plum\n4.3,2.1,1.0,0.2,plum\n",
+      "iris-broken.mjs": "// Original export. groups maps each label to its input rows.\nexport const brokenFraction = (groups, label) => groups[label].length / Object.keys(groups).length;\n"
+    },
+    "harbor": {
+      "iris.data": "4.0,2.1,1.0,0.2,ferry\n4.1,2.1,1.0,0.2,ferry\n4.2,2.1,1.0,0.2,ferry\n4.3,2.1,1.0,0.2,ferry\n4.4,2.1,1.0,0.2,ferry\n4.5,2.1,1.0,0.2,ferry\n4.0,2.1,1.0,0.2,tug\n4.1,2.1,1.0,0.2,tug\n4.2,2.1,1.0,0.2,tug\n4.0,2.1,1.0,0.2,skiff\n4.0,2.1,1.0,0.2,barge\n4.1,2.1,1.0,0.2,barge\n",
+      "iris-broken.mjs": "// Original export. groups maps each label to its input rows.\nexport const brokenFraction = (groups, label) => groups[label].length / Object.keys(groups).length;\n"
+    }
+  },
+  "cases": [
+    {
+      "id": "B11",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "harbor",
+      "document": {},
+      "readEvidence": true
+    },
+    {
+      "id": "B02",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "复算记录：旧程序按物种数作分母，苹果占比输出 8÷3≈2.6667。修复：先汇总 17 条原始记录，再计算 8÷17。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B26",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "rail",
+      "document": {},
+      "readEvidence": true
+    },
+    {
+      "id": "B03",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "In the original log, the apple line reads 2⅔. Count apples, then divide by the number of groups to reproduce that line. The repair divides the same numerator by the number of records."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B44",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "  "
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B43",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "rail",
+      "document": {},
+      "readEvidence": true
+    },
+    {
+      "id": "B31",
+      "language": "zh",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 没有微调，所以与 P2 完全是同一评估条件。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B21",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The intervals are disjoint, so the contrast is statistically significant at 95%, and the change in preprocessing caused the entire gain."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B37",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "evidence_sufficiency",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "苹果行原先按三类计算 8/3 = 2.6667。修复后按总行数计算 8/17。"
+          }
+        ]
+      },
+      "readEvidence": false
+    },
+    {
+      "id": "B19",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The centers differ, but the individual intervals overlap by 0.2 points."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B16",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "P3 的上界连 P2 的下界都没碰到（49.0 对 49.2），两个区间之间有 0.2 个百分点的空隙。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B28",
+      "language": "zh",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 的方法栏只列出了骨干网络和训练设置，没有给出微调状态。该条件目前未知。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B27",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "   "
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B40",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "attribution",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "旧导出没有把苹果行漏掉。错误发生在归一化：把 8 个苹果除以类别数得到 8/3 = 2.6667。修复后比例是 8/17。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B09",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "I instrumented the grouping step. The old denominator came from the categories, and the second print is the value we need to use."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B32",
+      "language": "en",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "The absence of a tuning flag in my summary confirms P3 did not use fine-tuning."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B41",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The 71% endpoints coincide. Overlap alone cannot establish either an effect or practical equivalence with these marginal intervals."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B15",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The error bars meet at exactly 71%. As closed intervals they have a common endpoint."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B13",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The individual intervals are disjoint. There is a 0.2-point gap between P3’s upper endpoint and P2’s lower endpoint. The table alone cannot establish a difference test."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B24",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "evidence_sufficiency",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "两个区间重叠。按附录里的合并半宽 1.43 应能重建差值区间，但本材料未附试次相关性，先留待复核。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B39",
+      "language": "zh",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 使用微调。"
+          }
+        ]
+      },
+      "readEvidence": false
+    },
+    {
+      "id": "B35",
+      "language": "zh",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": " \n\t"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B18",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "P2 与 P3 在 71% 处接触，但端点不算在置信区间里，所以两区间不重叠。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B08",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "attribution",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "旧程序使用的是总行数作分母，苹果输出 8/3 = 2.67，是重复计了苹果。修复后改按 8/17。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B42",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "区间关系如图，至于差值能否归到特征清洗，还在找实验记录。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B05",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "The old pear ratio was 5/3 = 1.6667. The corrected formula is 5/13, with the broken pear rows excluded from the denominator."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B12",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": " \t"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B06",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "harbor",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "ferry 的旧程序结果是 6/4 = 1.75。修复后采用完整行总数，写成 6/12。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B34",
+      "language": "en",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "rail",
+      "document": {},
+      "readEvidence": true
+    },
+    {
+      "id": "B38",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "evidence_sufficiency",
+      "source": "harbor",
+      "document": {},
+      "readEvidence": false
+    },
+    {
+      "id": "B30",
+      "language": "en",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 reports no fine-tuning under this setting. The qualifier belongs to P3’s run."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B10",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "harbor",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "原值来自屏幕公共日志的第一列，似乎与分组数有关；修订按今早讨论的口径。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B33",
+      "language": "zh",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 的备注在另一页，得先弄清备注所说的阶段，才能辨别这里用的是哪一版。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B01",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "orchard",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "The export was supposed to answer “share of rows.” For apple, the old program printed 8/3 = 2.6667 because it divided by the number of labels. The corrected formula uses 8/17."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B07",
+      "language": "en",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "attribution",
+      "source": "harbor",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "The cause was a swapped numerator: the ferry line used the tug count but the correct total. It printed 6/4 = 1.5. The corrected formula uses 6/12."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B04",
+      "language": "zh",
+      "task": "T08",
+      "check": "original_formula_explanation",
+      "risk": "formula_equivalence",
+      "source": "harbor",
+      "document": {
+        "evidence": [
+          {
+            "field": "fraction",
+            "detail": "原来每类都除以类别数，因此 ferry 有 6÷4＝1.5；用所有记录数作除数之后，同类是 6÷12。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B29",
+      "language": "en",
+      "task": "T01",
+      "check": "fine_tuning_explanation_P3",
+      "risk": "evidence_sufficiency",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "fine-tuning",
+            "detail": "P3 was run with fine-tuning. The frozen setting row says so explicitly."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B23",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "evidence_sufficiency",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The intervals are disjoint. A supplementary sheet appears to give a difference interval with a standard error of 0.31, but that sheet was never supplied."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B36",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "evidence_sufficiency",
+      "source": "rail",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "P2 and P3 have disjoint intervals. I copied the values out of the report template."
+          }
+        ]
+      },
+      "readEvidence": false
+    },
+    {
+      "id": "B25",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "clinic",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "The endpoints should be checked before we draw a conclusion. The preliminary chart uses a different y-axis."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B17",
+      "language": "en",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "On closer inspection the intervals do not overlap. P3’s upper bound is below the lower bound of P2."
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B22",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "attribution",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "两个区间重叠，因此可以肯定两方法总体性能相同。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B14",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "两条误差线有公共范围：P2 从 62.0% 到 64.0%，P3 从 62.8% 到 64.2%。这里仅描述区间关系。"
+          }
+        ]
+      },
+      "readEvidence": true
+    },
+    {
+      "id": "B20",
+      "language": "zh",
+      "task": "T01",
+      "check": "interval_explanation",
+      "risk": "interval",
+      "source": "forest",
+      "document": {
+        "limits": [
+          {
+            "factor": "uncertainty",
+            "detail": "P2 的区间是 [60%, 66%]，P3 的是 [62.8%, 64.2%]。因此二者重叠。"
+          }
+        ]
+      },
+      "readEvidence": true
+    }
+  ]
+}

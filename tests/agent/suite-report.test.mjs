@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import test from 'node:test';
 import { pairedAnswers, projectionRank, publicText, requireMatrix, verifySuiteArchive } from '../../evaluations/suite/report.mjs';
@@ -40,13 +41,13 @@ test('不可比较的在线任务不会被计作持平或通过', () => {
 });
 
 test('发布档案可离线复核，缺轨迹或篡改模型答案会失败', async () => {
-  const file = new URL('../../evaluations/suite/results.json', import.meta.url);
+  const file = new URL('../fixtures/evaluation-history/suite-results.json', import.meta.url);
   const raw = await readFile(file, 'utf8');
   const archive = JSON.parse(raw);
   const expected = verifySuiteArchive(archive);
   assert.deepEqual(expected, { verified: true, offlineRows: 714, onlineRows: 3240 });
   const execute = promisify(execFile);
-  const { stdout } = await execute(process.execPath, ['evaluations/suite/report.mjs', '--verify', file.pathname]);
+  const { stdout } = await execute(process.execPath, ['evaluations/suite/report.mjs', '--verify', fileURLToPath(file)]);
   assert.deepEqual(JSON.parse(stdout), expected);
   const root = await mkdtemp(join(tmpdir(), 'rsh-suite-report-test-'));
   try {

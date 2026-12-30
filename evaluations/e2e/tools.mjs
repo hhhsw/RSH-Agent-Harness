@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { createHash, randomUUID } from 'node:crypto';
-import { checkFiles, checkScript, runIsolated, validName } from './sandbox.mjs';
+import { checkFiles, checkScript, runIsolated, validName, validScriptArguments } from './sandbox.mjs';
 
 export { runIsolated };
 
@@ -21,7 +21,7 @@ const tools = [
   } },
 }));
 
-export function createLab({ files: input, fault = false, readOnly = Object.keys(input ?? {}) }, run = runIsolated) {
+export function createLab({ files: input, fault = false, readOnly = Object.keys(input ?? {}), receiptVersion = 1 }, run = runIsolated) {
   const invalid = checkFiles(input);
   if (invalid) throw new Error(invalid);
   if (!Array.isArray(readOnly) || readOnly.some(name => !Object.hasOwn(input, name))) {
@@ -34,6 +34,12 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
   const versions = new Map(Object.entries(files).map(([path, content]) =>
     [path, { path, sha256: digest(content), revision: 0 }]));
   const startedVersions = [...versions.values()];
+  const labTools = structuredClone(tools);
+  if (receiptVersion === 2) {
+    const schema = labTools.find(tool => tool.function.name === 'run_js').function.parameters;
+    schema.properties.arguments = { type: 'array', items: { type: 'string' },
+      description: 'Ordered script arguments, default []. Each string may have up to 256 UTF-8 bytes and cannot contain NUL.' };
+  }
   let pendingFault = fault === true;
 
   async function execute(name, args, commit) {
@@ -55,12 +61,15 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
       commit({ operation: 'write', file });
       return { ok: true, value: { path: args.path, bytes: Buffer.byteLength(args.content) } };
     }
-    if (keys.length !== 1) return { ok: false, error: 'invalid tool arguments' };
     if (name === 'read_file') {
+      if (keys.length !== 1) return { ok: false, error: 'invalid tool arguments' };
       if (!Object.hasOwn(files, args.path)) return { ok: false, error: 'file not found' };
       commit({ operation: 'read', file: versions.get(args.path) });
       return { ok: true, value: files[args.path] };
     }
+    const argsProvided = receiptVersion === 2 && Object.hasOwn(args, 'arguments');
+    const argv = argsProvided ? args.arguments : [];
+    if (keys.length !== (argsProvided ? 2 : 1) || !validScriptArguments(argv)) return { ok: false, error: 'invalid tool arguments' };
     const invalid = checkScript(files, args.path);
     if (invalid) return { ok: false, error: invalid };
     if (pendingFault) {
@@ -70,8 +79,9 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
     const snapshot = { ...files };
     const inputs = [...versions.values()];
     const file = versions.get(args.path);
-    const result = await run(snapshot, args.path);
-    if (result.ok) commit({ operation: 'run', file, inputs, stdoutSha256: digest(result.value.stdout), stdout: result.value.stdout });
+    const result = receiptVersion === 2 ? await run(snapshot, args.path, argv) : await run(snapshot, args.path);
+    if (result.ok) commit({ operation: 'run', file, inputs, stdoutSha256: digest(result.value.stdout), stdout: result.value.stdout,
+      ...(receiptVersion === 2 ? { arguments: argv } : {}) });
     return result;
   }
 
@@ -82,13 +92,13 @@ export function createLab({ files: input, fault = false, readOnly = Object.keys(
     events.push(event);
     const id = phaseId + ':' + events.length;
     const result = await execute(name, event.args, receipt => {
-      event.receipt = structuredClone({ version: 1, phaseId, id, outcome: 'success', ...receipt });
+      event.receipt = structuredClone({ version: receiptVersion, phaseId, id, outcome: 'success', ...receipt });
     });
     Object.assign(event, structuredClone(result), { ms: performance.now() - started });
     return { result, event };
   }
 
-  return { tools: structuredClone(tools), phaseId,
+  return { tools: labTools, phaseId,
     call: async (name, args) => (await callWithEvent(name, args)).result,
     callWithEvent, files, events, startedVersions: structuredClone(startedVersions),
     snapshot: () => [...versions.values()].map(file => ({ ...file, content: files[file.path], input: protectedNames.has(file.path) })),

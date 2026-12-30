@@ -359,7 +359,7 @@ export async function runPaired({ model, modelId = 'scripted', mode = 'offline-t
 }
 
 export async function rescoreArchive() {
-  const raw = await readFile(new URL('./paired-sample.json', import.meta.url));
+  const raw = await readFile(new URL('../tests/fixtures/evaluation-history/paired-sample.json', import.meta.url));
   const archive = JSON.parse(raw);
   const matrix = new Set(cases.flatMap(scenario => arms.flatMap(arm =>
     Array.from({ length: repetitions }, (_, index) => [scenario.id, arm, index + 1].join('/')))));

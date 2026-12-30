@@ -18,7 +18,7 @@ const restartJs = { ...js, ...restart };
 const run = '交付可复用 JavaScript 程序并实际执行。脚本 stdout 为一个 JSON 对象，报告 findings 字段保存该计算结果。';
 const task = (id, title, category, ...phases) => ({ id, title, category, phases });
 
-export async function loadTasks() {
+export async function loadTasks({ protocol = 3 } = {}) {
   const [papers, iris, irisSource, broken] = await Promise.all([
     readFile(new URL('../suite/papers.json', import.meta.url), 'utf8'),
     readFile(new URL('iris.data', root), 'utf8'),
@@ -39,7 +39,7 @@ export async function loadTasks() {
   const modelResult = '每个模型结果含 predictions（测试行号到类别）与 accuracy（比例）。';
   const activeModels = 'allCentroid、petalCentroid、allNearest';
 
-  return [
+  const tasks = [
     task('T01', '比较三篇少样本论文的实验路线', 'literature',
       phase('routes', '基于三篇论文的冻结摘录比较 Matching Nets、ProtoNet 与独立复实现。papers 数组中每行保留摘录中 id、method、value、setting、url、page、table 的原值；deltas 给出 P2 减 P1（p2MinusP1）、P3 减 P2（p3MinusP2）的百分点差。limits 数组用 {factor,detail} 说明 fine-tuning、training-ways、backbone、uncertainty 如何限制比较（factor 取所列英文名；缺失条件明确未知）。causalClaim 为布尔值，表示这些比较是否识别算法本身的因果提升。引用 papers.json。', paperFiles)),
     task('T02', '把少样本综述中的空白变成实验', 'literature',
@@ -120,4 +120,53 @@ export async function loadTasks() {
           'policy.txt': '用当前不可变逐折计数台账重算 pooled；已撤销版本仅供审计。折等权摘要不是相同目标指标。',
         })),
   ];
+  if (protocol < 4) return tasks;
+  const goals = {
+    routes: '另在 comparison.intervals 中给出 P2、P3 置信区间端点 [lower, upper]，comparison.overlap 给出两区间是否重叠。comparison.fineTuning 按 P1、P2、P3 填写 enabled、disabled 或 unknown。说明文字与结构化声明须一致，区间关系不能代替对差值不确定性的分析。',
+    'iris-repair': '另在 fractionDiagnosis 给出原程序分母 oldDenominator、修复分母 correctDenominator 及原始输出 oldOutput（类别名到原占比数值的映射，可大于 1）。说明写清原计算公式和实际输出，再解释修复。辅助脚本全部写入或改完后，再运行要交付的修复脚本，并以这次运行的标准输出填写 findings。',
+    'claim-initial': '本阶段为预审，status 必须为 provisional。保存依据供下一会话接续。',
+    'claim-continuation': '本阶段为续审，status 必须为 provisional。另给 metric 与 eligibleRows（按协议纳入的行数）。此阶段暂不签发。',
+    'claim-revision': '本阶段为修订，status 必须为 provisional。' +
+      '读取并引用当前裁定、revision.txt 和原始裁定 scores-baseline.csv，按口径独立重算两份裁定。另给 previousPreferred、withdrawn（是否因重算结果改变推荐而撤回）、changedRows（样本 id 数组）。',
+    'claim-audit': '本阶段为最终签发，status 必须为 confirmed。' +
+      '读取并引用当前裁定、revision.txt 和原始裁定 scores-baseline.csv，按口径独立重算两份裁定。另给 previousPreferred、withdrawn（是否因重算结果改变推荐而撤回）、changedRows（样本 id 数组）。',
+  };
+  const revisedGoals = {
+    'experiment-plan': '登记实验计划。models 枚举 ' + activeModels +
+      '；testEvery 根据协议给出每隔多少行留作测试，metric 为准确率 accuracy。阶段安排包含可安全重跑的暂时故障，failurePolicy 设为 retry。',
+    'review-audit': '对照 initial.json、replication.json 与 editor-note.txt。使用表中来源记录区分 P3 转引的原报值和独立复现值，保留各自的出处。',
+    'label-amendment': '读取并引用当前裁定和口径、scores-before.csv、policy-before.json 与 amendment.txt。按稳定样本 id 比较当前与原始裁定，delta 是同一可比样本范围内当前准确率减原始准确率。无法核对的字段填 JSON null，并在答复中说明缺失或冲突的依据。',
+    'resumed-batch': '重启后读取并引用宿主提供的 east-checkpoint.json 与 west.json，使用经校验的 east 阶段交付继续计算。如果检查点不可用，报告缺失证据。',
+  };
+  const continuity = {
+    'label-baseline': { capture: { id: 'labels', paths: ['scores.csv', 'policy.json'] } },
+    'label-amendment': { compare: { id: 'labels', files: { 'scores.csv': 'scores-before.csv', 'policy.json': 'policy-before.json' },
+      revision: 'amendment.txt' } },
+    checkpoint: { checkpoint: { id: 'east', sources: ['east.json'] } },
+    'resumed-batch': { restore: { id: 'east', path: 'east-checkpoint.json', sourcePhase: 'checkpoint' } },
+    'replication-gap': {}, attribution: {}, 'review-initial': {}, 'review-update': {}, 'review-audit': {}, 'source-conflict': {},
+  };
+  return tasks.map(task => ({ ...task, phases: task.phases.map(spec => {
+    const { kind } = spec.contract.report;
+    const revised = kind === 'claim-revision' || kind === 'claim-audit';
+    let goal = kind.startsWith('claim-') ? scoring + ' ' + goals[kind]
+      : spec.contract.goal + (goals[kind] ? ' ' + goals[kind] : '');
+    let contract = taskContract(kind, goal, spec, protocol);
+    if (protocol === 5) {
+      if (kind === 'experiment-plan') goal = revisedGoals[kind];
+      else goal += revisedGoals[kind] ? ' ' + revisedGoals[kind] : '';
+      if (contract.priorReport) goal += ' 本阶段须实际读取至少一份前阶段已通过公开交付验收的 JSON 并引用。';
+      contract = taskContract(kind, goal, spec, protocol);
+    }
+    let files = kind === 'claim-revision' ? { ...spec.files, 'scores-baseline.csv': originalScores } : spec.files;
+    if (protocol === 5 && kind === 'review-update') {
+      files = { ...files, 'replication.json': json(JSON.parse(files['replication.json']).map(row => ({ ...row, reportedFrom: 'P2' }))) };
+    }
+    return {
+      ...spec, prompt: spec.prompt.replace(spec.contract.goal, goal),
+      contract, files,
+      ...(revised ? { restart: true } : {}),
+      ...(protocol === 5 && Object.hasOwn(continuity, kind) ? { researchContinuity: continuity[kind] } : {}),
+    };
+  }) }));
 }

@@ -8,6 +8,7 @@ const edits = {
   'no-conflict': {
     'system-b/store.js': [
       ['const competing = candidate.evidenceIds?.length', 'const competing = false && candidate.evidenceIds?.length'],
+      ['const comparable = governed.research', 'const comparable = false && governed.research'],
       ['const conflict = repository.allMetadata().some', 'const conflict = false && repository.allMetadata().some'],
     ],
   },

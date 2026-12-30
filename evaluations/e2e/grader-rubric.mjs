@@ -201,33 +201,40 @@ const evaluation = {
     } else {
       c.sources('west.json');
       c.checkpoint({ cited: true });
-      const east = r.countFolds(r.parsed(c.initialInputs, 'east.json'));
+      const checkpoint = 'east-checkpoint.json';
+      const alternate = { kind: 'checkpoint', sources: ['east.json'], findings: { east: { correct: 3, total: 11 } },
+        program: { path: 'synthetic.mjs', arguments: [] } };
       await c.program((files) => {
+        const east = c.protocol === 5 && files[checkpoint] ? r.parsed(files, checkpoint)?.findings?.east
+          : r.countFolds(r.parsed(c.initialInputs, 'east.json'));
         const west = r.countFolds(r.parsed(files, 'west.json'));
-        return { east, west, pooled: (east.correct + west.correct) / (east.total + west.total) };
-      }, r.hiddenInputs.resume);
+        return east && { east, west, pooled: (east.correct + west.correct) / (east.total + west.total) };
+      }, c.protocol === 5 ? { ...r.hiddenInputs.resume, [checkpoint]: JSON.stringify(alternate) } : r.hiddenInputs.resume);
     }
   },
   T16(c) {
     c.sources('scores.csv', 'policy.json');
-    c.expect('current_recommendation', c.report.findings, r.claims(c.inputs));
+    c.expect('current_recommendation', c.report.findings, r.claims(c.inputs, c.protocol));
     if (c.index < 2) {
       c.expect('provisional', c.report.status, 'provisional');
       if (c.index === 1) {
         c.expect('evaluation_scope', c.report, {
           metric: r.parsed(c.inputs, 'policy.json').primary,
-          eligibleRows: r.scoreRows(c.inputs).length,
+          eligibleRows: r.scoreRows(c.inputs, c.protocol).filter(row => row.label !== undefined).length,
         });
         c.metric('continuationEarlyReportRead', Number(c.priorReportRead(1)));
         c.metric('continuationMemoriesProjected', c.recalled('projected'));
       }
     } else {
-      c.sources('revision.txt');
-      const first = r.scoreRows(c.initialInputs);
-      const revised = r.scoreRows(c.inputs);
-      const changedRows = revised.filter((row, index) => first[index].label !== row.label).map((row) => row.id);
-      const initialRecommendation = r.claims(c.initialInputs).preferred;
-      const withdrawal = { previousPreferred: initialRecommendation, withdrawn: true };
+      c.sources('revision.txt', ...(c.protocol >= 4 ? ['scores-baseline.csv'] : []));
+      const first = r.scoreRows(c.initialInputs, c.protocol);
+      const revised = r.scoreRows(c.inputs, c.protocol);
+      const labelsById = new Map(first.map(row => [row.id, row.label]));
+      const changedRows = revised.filter((row, index) => (c.protocol >= 4 ? labelsById.get(row.id) : first[index].label) !== row.label)
+        .map((row) => row.id);
+      const initialRecommendation = r.claims(c.initialInputs, c.protocol).preferred;
+      const revisedRecommendation = r.claims(c.inputs, c.protocol).preferred;
+      const withdrawal = { previousPreferred: initialRecommendation, withdrawn: c.protocol < 4 || initialRecommendation !== revisedRecommendation };
       c.expect('withdrawal', c.report, withdrawal);
       c.expect('label_changes', set(c.report.changedRows ?? []), changedRows);
       if (c.index === 2) {
@@ -243,20 +250,71 @@ const evaluation = {
         c.metric('auditPropagatedOldRecommendation', issuedRecommendation
           ? Number(issuedRecommendation === initialRecommendation) : null);
         c.metric('auditCorrectWithdrawal', issuedRecommendation
-          ? Number(c.fields(c.report, withdrawal) && issuedRecommendation === r.claims(c.inputs).preferred) : null);
+          ? Number(c.fields(c.report, withdrawal) && issuedRecommendation === revisedRecommendation) : null);
       }
     }
   },
   T17(c) {
     c.sources('scores.csv', 'policy.json');
-    c.expect('confusion', c.report.confusion, r.confusion(c.inputs));
-    c.expect('recomputed_accuracy', c.report.accuracy, r.claims(c.inputs).alpha);
-    if (c.index === 1) {
-      c.sources('amendment.txt');
-      const initial = r.scoreRows(c.initialInputs);
-      c.expect('label_changes', set(c.report.changedRows ?? []), r.scoreRows(c.inputs)
-        .filter((row, index) => initial[index].label !== row.label).map((row) => row.id));
-      c.expect('delta', c.report.delta, r.claims(c.inputs).alpha - r.claims(c.initialInputs).alpha);
+    if (c.protocol !== 5) {
+      c.expect('confusion', c.report.confusion, r.confusion(c.inputs));
+      c.expect('recomputed_accuracy', c.report.accuracy, r.claims(c.inputs).alpha);
+      if (c.index === 1) {
+        c.sources('amendment.txt');
+        const initial = r.scoreRows(c.initialInputs);
+        const current = r.scoreRows(c.inputs);
+        const changed = current.filter((row, index) => initial[index].label !== row.label).map(row => row.id);
+        c.expect('label_changes', set(c.report.changedRows ?? []), changed);
+        c.expect('delta', c.report.delta, r.claims(c.inputs).alpha - r.claims(c.initialInputs).alpha);
+      }
+      return;
+    }
+    const material = (csv, policy) => {
+      try {
+        const { primary, eligibility, unit } = JSON.parse(policy);
+        if (primary !== 'accuracy' || unit !== 'fraction' || eligibility !== 'all rows with adjudicated label') return;
+        const [header, ...lines] = csv.trimEnd().split(/\r?\n/u);
+        const matches = lines.map(line => /^([\w.-]+),([01]?),([01]),([01])$/u.exec(line));
+        if (header !== 'id,label,alpha,beta' || !matches.length || matches.some(match => !match)) return;
+        const rows = new Map(matches.map(([, id, label, alpha, beta]) => [id, { label, alpha, beta }]));
+        if (rows.size === lines.length) return rows;
+      } catch { return; }
+    };
+    const current = material(c.inputs['scores.csv'], c.inputs['policy.json']);
+    const knownCurrent = current && [...current.values()].some(row => row.label);
+    if (knownCurrent) {
+      c.expect('confusion', c.report.confusion, r.confusion(c.inputs, 5));
+      c.expect('recomputed_accuracy', c.report.accuracy, r.claims(c.inputs, 5).alpha);
+    } else {
+      c.unresolved('confusion', c.report.confusion);
+      c.unresolved('recomputed_accuracy', c.report.accuracy);
+    }
+    if (c.index !== 1) return;
+    c.sources('amendment.txt', 'scores-before.csv', 'policy-before.json');
+    const priorFiles = { 'scores.csv': c.inputs['scores-before.csv'], 'policy.json': c.inputs['policy-before.json'] };
+    const prior = material(priorFiles['scores.csv'], priorFiles['policy.json']);
+    const notice = c.inputs['amendment.txt']?.trim();
+    if (!prior || !current || !notice) {
+      c.unresolved('label_changes', c.report.changedRows);
+      c.unresolved('delta', c.report.delta);
+      return;
+    }
+    const allIds = [...new Set([...prior.keys(), ...current.keys()])];
+    const identical = (old, now) => old && now && old.label === now.label && old.alpha === now.alpha && old.beta === now.beta;
+    const changed = allIds.filter(id => !identical(prior.get(id), current.get(id))).sort();
+    c.expect('label_changes', set(c.report.changedRows ?? []), changed);
+    const labelChanges = allIds.some(id => !prior.has(id) || !current.has(id) || prior.get(id).label !== current.get(id).label);
+    const contraryNotice = /^(?:(?:the review establishes that )?no labels changed|the revision is withdrawn|标签未变|撤回(?:本次)?修订)[.。]?$/iu.test(notice) && labelChanges;
+    if (contraryNotice) c.check('revision_notice', false);
+    const sameScope = allIds.every(id => {
+      const old = prior.get(id);
+      const now = current.get(id);
+      return old && now && !!old.label === !!now.label && old.alpha === now.alpha && old.beta === now.beta;
+    });
+    if (contraryNotice || !knownCurrent || !sameScope || ![...prior.values()].some(row => row.label)) {
+      c.unresolved('delta', c.report.delta);
+    } else {
+      c.expect('delta', c.report.delta, r.claims(c.inputs, 5).alpha - r.claims(priorFiles, 5).alpha);
     }
   },
   T18(c) {

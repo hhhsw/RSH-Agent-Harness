@@ -1,16 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import {
   closeSync, fsyncSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync,
-  renameSync, rmSync, writeFileSync,
+  readSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { digestOf } from '../provider';
+import { recheckFragmentLocation, recheckFragmentText } from './evidence';
+import type { CoverageAudit } from './evidence-coverage';
 import { ftsTerms, validDigest } from './governance';
-import type { SystemBAuditRecord, SystemBEntry, SystemBEntryRef, SystemBReconciliation, SystemBSourceRef } from './types';
+import type { SystemBAuditRecord, SystemBEntry, SystemBEntryRef, SystemBEvidenceOffer, SystemBReconciliation, SystemBSourceRef } from './types';
 
-export type StoredEntry = Omit<SystemBEntry, 'text'> & { key: string };
+export type StoredEntry = Omit<SystemBEntry, 'text'> & { key: string; publication?: { version: 1; offer: SystemBEvidenceOffer } };
 export type EntryMatch = { entry: SystemBEntry; rank: number };
+const projectionHeading = '# System B memory\n\n';
 
 export function missing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException)?.code === 'ENOENT';
@@ -72,7 +75,7 @@ type JournalChange =
   | { kind: 'retire'; id: string; version: string }
   | { kind: 'refresh'; id: string; version: string; exceptions: string[] }
   | { kind: 'extraction'; request: string; fingerprint: string; plan: string }
-  | { kind: 'audit'; fingerprint: string; audit: SystemBAuditRecord };
+  | { kind: 'audit'; fingerprint: string; audit: CoverageAudit };
 
 interface JournalRecord {
   format: 1;
@@ -339,16 +342,21 @@ export class SystemBRepository {
     this.#record({ kind: 'refresh', id, version, exceptions });
   }
 
-  isReferenceRetired(source: SystemBSourceRef): boolean {
+  isReferenceRevoked(source: SystemBSourceRef): boolean {
     if (this.isSourceRetired(source.id, source.version)) return true;
     const fragment = source.fragment;
-    if (fragment && this.isSourceRetired(fragment.documentId, fragment.documentVersion)) return true;
+    return Boolean(fragment && this.isSourceRetired(fragment.documentId, fragment.documentVersion));
+  }
+
+  isReferenceRetired(source: SystemBSourceRef): boolean {
+    if (this.isReferenceRevoked(source)) return true;
+    const fragment = source.fragment;
     const checked = this.db.prepare('SELECT exceptions FROM checked_documents WHERE id = ? AND version = ?')
       .get(fragment?.documentId ?? source.id, fragment?.documentVersion ?? source.version);
     return Boolean(checked && (!fragment || !(JSON.parse(String(checked.exceptions)) as string[]).includes(source.id + '@' + source.version)));
   }
 
-  validDependencies(refs: readonly SystemBEntryRef[] = [], forbidden?: string): boolean {
+  validDependencies(refs: readonly SystemBEntryRef[] = [], forbidden?: string, authorized?: (entry: StoredEntry) => boolean): boolean {
     const stack = refs.map(ref => ({ ref, complete: false }));
     const visiting = new Set<string>();
     const verified = new Map<string, string>();
@@ -367,7 +375,7 @@ export class SystemBRepository {
       const entry = this.metadata(ref.id);
       if (!entry || entry.digest !== ref.digest || entry.state !== 'active' || !this.#validChain(entry)
         || ['conflicted', 'refuted', 'needs-review'].includes(entry.verification)
-        || entry.sources.some(source => this.isReferenceRetired(source))) return false;
+        || entry.sources.some(source => this.isReferenceRetired(source)) || authorized && !authorized(entry)) return false;
       try { this.read(entry); } catch { return false; }
       visiting.add(ref.id);
       stack.push({ ref, complete: true });
@@ -376,7 +384,7 @@ export class SystemBRepository {
     return true;
   }
 
-  receipt(operation: string): { fingerprint: string; audit: SystemBAuditRecord } | undefined {
+  receipt(operation: string): { fingerprint: string; audit: CoverageAudit } | undefined {
     return this.#readCurrent(() => {
       const row = this.db.prepare('SELECT fingerprint, record FROM audit WHERE operation = ?').get(operation);
       return row && { fingerprint: String(row.fingerprint), audit: JSON.parse(String(row.record)) };
@@ -402,11 +410,38 @@ export class SystemBRepository {
     `).get(operation));
   }
 
-  audit(): SystemBAuditRecord[] {
-    return this.#readCurrent(() => this.db.prepare('SELECT record FROM audit ORDER BY rowid').all().map(row => JSON.parse(String(row.record))));
+  hasManualInvalidation(id: string): boolean {
+    return Boolean(this.db.prepare(`
+      SELECT 1 FROM audit
+      WHERE json_extract(record, '$.entryId') = ?
+        AND json_extract(record, '$.decision') = 'transitioned'
+        AND json_extract(record, '$.reason') = 'invalidated'
+      LIMIT 1
+    `).get(id));
   }
 
-  append(fingerprint: string, audit: SystemBAuditRecord): void {
+  audit(): SystemBAuditRecord[] {
+    return this.#readCurrent(() => this.db.prepare('SELECT record FROM audit ORDER BY rowid').all().map(row => {
+      const audit = JSON.parse(String(row.record)) as CoverageAudit;
+      delete audit.coverage;
+      return audit;
+    }));
+  }
+
+  latestCoverage(study: string): CoverageAudit[] {
+    const latest = this.db.prepare(`
+      SELECT json_extract(record, '$.coverage.batch') AS batch FROM audit
+      WHERE json_extract(record, '$.coverage.study') = ?
+      ORDER BY json_extract(record, '$.coverage.stage') DESC, rowid DESC LIMIT 1
+    `).get(study);
+    if (!latest) return [];
+    return this.db.prepare(`
+      SELECT record FROM audit
+      WHERE json_extract(record, '$.coverage.study') = ? AND json_extract(record, '$.coverage.batch') = ?
+    `).all(study, latest.batch).map(row => JSON.parse(String(row.record)) as CoverageAudit);
+  }
+
+  append(fingerprint: string, audit: CoverageAudit): void {
     this.#record({ kind: 'audit', fingerprint, audit });
   }
 
@@ -439,8 +474,14 @@ export class SystemBRepository {
     if (body !== markdown(text) || digestOf(body) !== meta.digest) {
       throw new Error('System B Markdown digest mismatch');
     }
-    const entry: SystemBEntry = { ...meta, text };
+    const entry = { ...meta, text };
+    if (entry.publication?.offer.kind === 'recheck-fragment') {
+      const location = recheckFragmentLocation(entry.publication.offer, entry.sources);
+      if (!location || text !== recheckFragmentText(location)) throw new Error('System B fragment recheck binding mismatch');
+      entry.recheckFragment = location;
+    }
     delete (entry as Partial<StoredEntry>).key;
+    delete entry.publication;
     return entry;
   }
 
@@ -534,11 +575,11 @@ export class SystemBRepository {
     } catch { this.db.exec('ROLLBACK TO update_index; RELEASE update_index'); }
   }
 
-  find(query: string | undefined, degraded: string[]): EntryMatch[] {
-    return this.#readCurrent(() => this.#find(query, degraded));
+  find(query: string | undefined, degraded: string[], authorized?: (entry: StoredEntry) => boolean): EntryMatch[] {
+    return this.#readCurrent(() => this.#find(query, degraded, authorized));
   }
 
-  #find(query: string | undefined, degraded: string[]): EntryMatch[] {
+  #find(query: string | undefined, degraded: string[], authorized?: (entry: StoredEntry) => boolean): EntryMatch[] {
     let rows: Record<string, unknown>[];
     if (query === undefined) {
       rows = this.db.prepare("SELECT metadata, accesses, 0 AS rank FROM entries WHERE state = 'active'").all();
@@ -560,6 +601,7 @@ export class SystemBRepository {
     const result: EntryMatch[] = [];
     for (const row of rows) {
       const entry = this.#metadata(row);
+      if (authorized && (!authorized(entry) || ['conflicted', 'refuted', 'needs-review'].includes(entry.verification))) continue;
       if (entry.sources.some(source => this.isReferenceRetired(source))) {
         degraded.push(entry.id + ':retired-source');
         continue;
@@ -568,7 +610,7 @@ export class SystemBRepository {
         degraded.push(entry.id + ':version-link');
         continue;
       }
-      if (!this.validDependencies(entry.upstream, entry.id)) {
+      if (!this.validDependencies(entry.upstream, entry.id, authorized)) {
         degraded.push(entry.id + ':upstream');
         continue;
       }
@@ -596,14 +638,24 @@ export class SystemBRepository {
     this.db.prepare("UPDATE entries SET accesses = accesses + 1 WHERE id = ? AND state = 'active'").run(id);
   }
 
-  clearProjection(): void {
+  clearProjection(managedOnly = false): void {
+    const path = join(this.root, 'MEMORY.md');
     try {
-      rmSync(join(this.root, 'MEMORY.md'));
+      if (managedOnly) {
+        const entry = lstatSync(path);
+        if (!entry.isFile() || entry.nlink !== 1) return;
+        const header = Buffer.alloc(Buffer.byteLength(projectionHeading));
+        const fd = openSync(path, 'r');
+        try {
+          if (readSync(fd, header) !== header.length || header.toString('utf8') !== projectionHeading) return;
+        } finally { closeSync(fd); }
+      }
+      rmSync(path);
       syncDirectory(this.root);
     } catch (error) { if (!missing(error)) throw error; }
   }
 
   project(text: string): void {
-    publish(join(this.root, 'MEMORY.md'), text);
+    publish(join(this.root, 'MEMORY.md'), projectionHeading + text + '\n');
   }
 }

@@ -43,14 +43,20 @@ export { openWorkspaceMemory } from './local-memory';
 export type { LocalMemoryChange, LocalMemoryKind } from './local-memory';
 export { openSystemB, resolveSystemBDirectory, SystemBStore } from './system-b/store';
 export { extractSystemBMemory } from './system-b/extraction';
+export { recheckFragmentLocation } from './system-b/evidence';
 export { listSystemBLocators, makeSystemBFragmentSource, systemBSourceCurrent } from './system-b/fragments';
+export { validId as validSystemBSourceId } from './system-b/governance';
 export { SYSTEM_B_TYPES } from './system-b/types';
 export type {
   SystemBAuditRecord, SystemBCandidate, SystemBConfidence, SystemBEntry, SystemBEntryRef, SystemBEvidenceInvalidation,
+  SystemBEvidenceAction, SystemBEvidenceGrant, SystemBEvidenceOffer, SystemBEvidencePolicy, SystemBEvidenceRecord,
+  SystemBEvidenceCoverageContext, SystemBEvidenceCoverageDocument, SystemBEvidenceCoverageItem, SystemBEvidenceCoveragePolicy,
   SystemBEvidenceRefresh, SystemBFeedback, SystemBFeedbackItem, SystemBFragment,
-  SystemBExtractionRequest, SystemBExtractionResult, SystemBOptions, SystemBPendingReview, SystemBProjection, SystemBReceipt,
-  SystemBLocator, SystemBReconciliation, SystemBRecord, SystemBScope, SystemBSource, SystemBSourceRef, SystemBState,
+  SystemBExtractionDiagnostics, SystemBExtractionIssue, SystemBExtractionModelFailure, SystemBExtractionReason, SystemBExtractionRequest, SystemBExtractionResult,
+  SystemBExtractionValidation, SystemBOptions, SystemBPendingReview, SystemBProjection, SystemBReceipt,
+  SystemBLocator, SystemBRecheckFragmentLocation, SystemBReconciliation, SystemBRecord, SystemBResearchConditions, SystemBScope, SystemBSource, SystemBSourceRef, SystemBState,
   SystemBTransition, SystemBType, SystemBVerification, SystemBVerificationCheck,
 } from './system-b/types';
+export type { SystemBGroupedComparisonMapping } from './system-b/evidence-comparison';
 export { trialMigrateSystemB } from './system-b/migration';
 export type { SystemBMigrationOptions } from './system-b/migration';

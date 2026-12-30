@@ -80,19 +80,19 @@ export function findProgram({ events, inputs, priorFiles, files, removed = [], r
   return { ...entry, path, faultRecovered: faultIndex >= 0 && faultIndex < entry.index, executed: attempts };
 }
 
-export function outputVerdict(taskId, stdout, expected, exact) {
+export function outputVerdict(taskId, stdout, expected, exact, strict = false) {
   const result = decodeResult(stdout);
-  if (taskId === 'T08') return irisVerdict(result, expected);
+  if (!strict && taskId === 'T08') return irisVerdict(result, expected);
   if (result.status === 'ambiguous') return result.status;
   return exact(result.value, expected) ? 'correct' : 'incorrect';
 }
 
-export async function replayProgram({ run, snapshot, path, taskId, expected, exact }) {
+export async function replayProgram({ run, snapshot, path, taskId, expected, exact, args, strict = false }) {
   try {
-    const result = await run(snapshot, path);
+    const result = args === undefined ? await run(snapshot, path) : await run(snapshot, path, args);
     if (!result?.ok) return /^(?:sandbox unavailable|sandbox cleanup failed)/u.test(result?.error ?? '')
       ? 'scoring_error' : 'incorrect';
-    const status = outputVerdict(taskId, result.value?.stdout, expected, exact);
+    const status = outputVerdict(taskId, result.value?.stdout, expected, exact, strict);
     return status === 'missing' ? 'incorrect' : status;
   } catch {
     return 'scoring_error';

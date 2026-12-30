@@ -132,7 +132,7 @@ function sumArm(arm, trials) {
 }
 
 test('v2 live pilot archive independently reproduces 12 trials, verification, recall and request totals', async () => {
-  const report = JSON.parse(await readFile(new URL('../../evaluations/pilot-v2-sample.json', import.meta.url), 'utf8'));
+  const report = JSON.parse(await readFile(new URL('../fixtures/evaluation-history/pilot-v2-sample.json', import.meta.url), 'utf8'));
   assert.equal(report.version, 'rsh-live-comparison-pilot-v2');
   assert.equal(report.mode, 'live');
   assert.equal(report.model, 'deepseek-flash');

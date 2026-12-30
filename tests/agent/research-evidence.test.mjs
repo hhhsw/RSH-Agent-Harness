@@ -93,6 +93,14 @@ test('source versions, exact citation locations, conflicts and dependent state p
     assert.throws(() => restored.addClaimEvidence(rechecked.id, [supports(citation(b.id, '85.00'))]), {
       code: 'RESEARCH_INVALID_CLAIM',
     });
+    otherWriter.revokeVersion(b.id, 'The source verification was withdrawn.');
+    assert.equal(restored.currentVersion('b.md').id, b.id);
+    assert.equal(restored.getClaim(stable.id).status, 'pending-recheck');
+    assert.equal(restored.getDependency('check', 't:2/check:2').status, 'pending-recheck');
+    assert.ok(restored.invalidClaimIds().includes(stable.id));
+    assert.throws(() => restored.recordClaims([{ text: 'Revoked source', links: [supports(citation(b.id, '85.00'))] }]), {
+      code: 'RESEARCH_SOURCE_CHANGED',
+    });
   } finally {
     otherWriter.close();
     restored.close();
