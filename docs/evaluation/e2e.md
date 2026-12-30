@@ -1,6 +1,6 @@
 # 实验设计与实际接线
 
-[评测入口](README.md) · [实测结果](paired-18.md)
+[评测入口](README.md) · [18 项任务说明](tasks.md) · [实测结果](paired-18.md)
 
 Baseline Agent 采用基础循环与直接记忆，归档编号为 L。RSH Agent 采用科研执行框架与默认 RSH Provenance 记忆治理，归档编号为 D。
 
