@@ -2,7 +2,7 @@
 
 [评测入口](README.md) · [实测结果](paired-18.md)
 
-以下用 L 指简单循环加直接记忆，用 D 指 RSH Harness 加默认 System B。
+Baseline Agent 采用基础循环与直接记忆，归档编号为 L。RSH Agent 采用科研执行框架与默认 System B 记忆治理，归档编号为 D。
 
 ## 两组共用条件
 
@@ -12,7 +12,7 @@
 
 运行复用本仓库 MIT 许可下的 Agent 0.2.0、Core 0.1.0 和 Memory 0.1.0。宿主使用 Node.js 24.12.0 子进程和 IPC。适用程序及公开和隐藏输入的复跑使用 Docker Engine 29.10.2 的无外部网络容器，固定镜像为 `node@sha256:929c026d5a4e4a59685b3c1dbc1a8c3eb090aa95373d3a4fd668daa2493c8331`。部分任务使用固定字节的 Iris 数据，随数据保留 CC BY 4.0 归属及版本摘要。 [MIT 许可证](../../LICENSE) · [Iris 数据出处](../../evaluations/e2e/fixtures/iris-source.txt) · [隔离实现](../../evaluations/e2e/sandbox.mjs) · [Node.js IPC](https://nodejs.org/download/release/v24.12.0/docs/api/child_process.html#child_processforkmodulepath-args-options) · [Docker 网络隔离](https://docs.docker.com/engine/network/drivers/none/)
 
-## L · 简单循环加直接记忆
+## Baseline Agent（L）
 
 1. **组成上下文。** 取共用系统角色、进程内普通消息历史和当前阶段用户提示。当前提示由公开任务合同、适用的连续性材料、可用的召回正文以及收尾提议提示组成。发送前移除旧阶段提示中曾注入的记忆正文，当前阶段保留已召回的正文。进程正常存续时，模型可以看到此前的模型消息和工具回执。
 2. **调用工具并结束。** 发起主模型请求，将助手回复加入历史。对已注册的工具调用逐个解码参数，通过共用的 `executeToolCall` 和实验工具执行，追加带调用 ID 的成功结果或错误。模型可继续读、写或重算。达到工具上限后停止提供工具，轮数和阶段预算仍受宿主约束。正常结束要求模型返回 `stop`，且去除记忆提议后仍有答复正文。截断、阶段报错和轮次耗尽均保留终态。报告可由外部评分器判失败，L 的循环没有 SDK 验收反馈或定向纠偏。
@@ -21,7 +21,7 @@
 
 [基础循环与提示](../../evaluations/e2e/worker.mjs) · [直接记忆实现](../../evaluations/e2e/memory.mjs) · [实际接线差异](../../evaluations/paired-ld/worker-wiring.patch)
 
-## D · RSH Harness 加默认 System B
+## RSH Agent（D）
 
 D 使用 SDK 会话、阶段执行控制、证据提交、交付合同检查及受限纠偏。宿主按调用节点和调用 ID 追踪提交回执。交付检查可区分报告、程序执行回执和当前输入版本，失败后在阶段剩余预算内请求修正。两组运行相同评分器，D 在运行时只能看到公开合同和根据当前证据生成的反馈。 [SDK 调用与回执](../../evaluations/e2e/worker.mjs) · [科研合同检查](../../packages/agent/src/tasks/research-contract.ts)
 

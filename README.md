@@ -27,7 +27,9 @@ corepack pnpm rsh status --data-dir "$study"
 
 两组均使用 DeepSeek Flash，每组对 18 项已见任务中的每一项运行 3 次。
 
-| 指标 | 简单 Loop + 直接记忆 | RSH + System B | 变化 |
+Baseline Agent 采用基础循环与直接记忆，RSH Agent 采用科研执行框架与默认 System B 记忆治理。
+
+| 指标 | Baseline Agent | RSH Agent | 变化 |
 | --- | ---: | ---: | ---: |
 | 严格任务通过率 | 24/54（44.44%） | **48/54（88.89%）** | **+44.44 个百分点** |
 | 科研检查正确率 | 269/315（85.40%） | 298/315（94.60%） | +9.21 个百分点 |
