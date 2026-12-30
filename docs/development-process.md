@@ -60,7 +60,7 @@ corepack pnpm rsh status --data-dir "$study"
 
 | 用途 | 当前选择和边界 |
 |---|---|
-| 本地存储 | 验证环境中 Node.js 24.12.0 内置 SQLite 3.50.4。SQLite 为公有领域实现，System B 以 FTS5 和本地文件完成检索与对账。[Node SQLite](https://nodejs.org/download/release/v24.12.0/docs/api/sqlite.html) · [SQLite 许可](https://sqlite.org/copyright.html) |
+| 本地存储 | 验证环境中 Node.js 24.12.0 内置 SQLite 3.50.4。SQLite 为公有领域实现，RSH Provenance 以 FTS5 和本地文件完成检索与对账。[Node SQLite](https://nodejs.org/download/release/v24.12.0/docs/api/sqlite.html) · [SQLite 许可](https://sqlite.org/copyright.html) |
 | 局部证据 | JSON Pointer 与受支持的 CSV 子集，使用可信配置限定片段，完整语义依赖通过宿主校验。[RFC 6901](https://www.rfc-editor.org/rfc/rfc6901.html) · [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180.html) |
 | 实验程序与模型 | 实验程序使用 [固定 Node 镜像](../evaluations/e2e/sandbox.mjs)在本机 Docker 内隔离执行。配对试验使用 DeepSeek Flash，通过对话接口调用。[Docker 容器运行](https://docs.docker.com/reference/cli/docker/container/run/) · [DeepSeek 接口](https://api-docs.deepseek.com/api/create-chat-completion/) |
 

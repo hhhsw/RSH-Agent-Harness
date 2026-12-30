@@ -1,8 +1,10 @@
-# 科研 Agent Harness
+<a name="科研-agent-harness"></a>
 
-[系统入口](../README.md) · [模块地图](README.md) · [System B](memory.md) · [工程回归](testing/README.md)
+# RSH Harness 技术说明
 
-[![从工具调用到交付验收，以及如何复核标签更正后的推荐](assets/rsh-harness.svg)](assets/rsh-harness.svg)
+[系统入口](../README.md) · [模块地图](README.md) · [RSH Provenance](memory.md) · [工程回归](testing/README.md)
+
+[![从 Agent 行动到交付验收与反馈闭环](assets/rsh-harness.svg)](assets/rsh-harness.svg)
 
 ## 从行动到可核查交付
 
@@ -24,6 +26,6 @@
 
 ## 运行时与宿主边界
 
-基础 SDK 提供会话、上下文和工具循环。宿主可选用 `systemB`、`researchTask`、MCP、Skills、扩展和由宿主驱动的 [Schedule](../packages/agent/src/schedule.ts)。本地 CLI 使用 System B、比较工具及比较方法 Skill，以 [ResearchTaskWorkflow](../packages/agent/src/tasks/research-workflow.ts) 核对两份 Markdown 报告中的准确率。标签更正实测通过评测运行器执行，由运行器提供任务要求、实验工具、预算与独立评分。
+基础 SDK 提供会话、上下文和工具循环。宿主可选用 RSH Provenance、`researchTask`、MCP、Skills、扩展和由宿主驱动的 [Schedule](../packages/agent/src/schedule.ts)。本地 CLI 使用 RSH Provenance、比较工具及比较方法 Skill，以 [ResearchTaskWorkflow](../packages/agent/src/tasks/research-workflow.ts) 核对两份 Markdown 报告中的准确率。标签更正实测通过评测运行器执行，由运行器提供任务要求、实验工具、预算与独立评分。
 
 [SDK 配置](../packages/agent/src/config.ts) · [CLI 宿主](../packages/research-host/src/host.mjs) · [实验接线](../evaluations/e2e/worker.mjs)

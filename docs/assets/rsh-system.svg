@@ -1,101 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="762" viewBox="0 0 860 762" role="img" aria-labelledby="title desc">
-  <title id="title">RSH 系统结构与证据流</title>
-  <desc id="desc">本地命令行和评测运行器共用执行 SDK。宿主关联模型行动、工具回执和材料版本，评测另行核对结果。一次实测中，原先推荐在 8 条样本中预测正确 6 条的 alpha。两条标签更正后，beta 预测正确 6 条，alpha 预测正确 4 条。Agent 撤回原推荐，独立进程确认推荐 beta。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="382" viewBox="0 0 960 382" role="img" aria-labelledby="title desc">
+  <title id="title">RSH Architecture</title>
+  <desc id="desc">The SDK, CLI and research host enter RSH. The runtime and research tools exchange actions and results. Provenance receives authorized evidence and supplies governed context. Policy and auditing span these layers. A separate benchmark checks delivery with reference computations and strict scoring.</desc>
   <defs>
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
-    <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="t" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#067064" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="a" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#a04824" d="M0 0L8 4 0 8Z"/></marker>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#3c5290" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#08716c" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#996019" d="M0 0 6 3 0 6z"/></marker>
   </defs>
   <style>
-    text{font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#182941}
-    .title{font-size:37px;font-weight:740;letter-spacing:-.6px}
-    .tag,.cap,.mono,.small{font-size:16px}
-    .tag,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-    .tag,.cap{font-weight:700;letter-spacing:.3px}
-    .head{font-size:21px;font-weight:710}
-    .body{font-size:17px}
-    .dim{fill:#485a71}.blue{fill:#244a95}.teal{fill:#06695c}.amber{fill:#93411e}.white{fill:#fff}
-    .line{fill:none;stroke:#3157a6;stroke-width:2;stroke-linejoin:round;marker-end:url(#b)}
-    .memory{fill:none;stroke:#067064;stroke-width:2;stroke-linejoin:round;marker-end:url(#t)}
-    .eval{fill:none;stroke:#a04824;stroke-width:2;stroke-linejoin:round;stroke-dasharray:5 4;marker-end:url(#a)}
+    text{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;fill:#142641}
+    .section{font-size:14px;font-weight:720;letter-spacing:1.25px}
+    .head{font-size:20px;font-weight:700;letter-spacing:-.3px}
+    .label{font-size:16px;font-weight:610}
+    .detail{font-size:15px;fill:#415572}
+    .blueText{fill:#334a86}.tealText{fill:#08635f}.amberText{fill:#85500b}
+    .rule{fill:none;stroke:#b5c3d5;stroke-width:1.2}
+    .flow,.memory,.grade{fill:none;stroke-width:1.65;stroke-linejoin:round}
+    .flow{stroke:#3c5290;marker-end:url(#blue)}
+    .memory{stroke:#08716c;marker-end:url(#teal)}
+    .grade{stroke:#996019;stroke-dasharray:5 4;marker-end:url(#amber)}
   </style>
-  <rect width="858" height="760" x="1" y="1" rx="22" fill="#f7f9fc" stroke="#c7d4e3" stroke-width="2"/>
-  <path d="M24 119H836" stroke="#c7d4e3"/>
-  <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
-  <text class="tag blue" x="60" y="36">RSH / SYSTEM</text>
-  <text class="title" x="29" y="78">科研系统如何处理材料变更</text>
-  <text class="body dim" x="30" y="105">本地命令行和评测运行器共用执行 SDK。</text>
+  <rect width="960" height="382" fill="#fff"/>
+  <rect x="182" y="22" width="590" height="338" rx="6" fill="#f9fbfe" stroke="#9cacc4" stroke-width="1.4"/>
+  <path d="M182 54H772" class="rule"/>
+  <text class="section blueText" x="202" y="43">RSH</text>
 
-  <g>
-    <rect x="30" y="143" width="387" height="97" rx="12" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="443" y="143" width="387" height="97" rx="12" fill="#fffaf3" stroke="#e3c9ac"/>
-    <rect x="47" y="158" width="24" height="21" rx="4" fill="#e7eefc"/>
-    <path d="m52 164 4 4-4 4m7 0h5" fill="none" stroke="#3157a6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="cap blue" x="80" y="175">本地演示入口</text>
-    <text class="head" x="47" y="202">CLI → 本地科研宿主</text>
-    <text class="body dim" x="47" y="225">读取报告，经批准后复核并显示回执</text>
-    <rect x="460" y="158" width="24" height="21" rx="4" fill="#fae9d2"/>
-    <path d="M465 172v-7h3v7m3 0v-10h3v10m3 0v-5h3v5" fill="none" stroke="#a04824" stroke-width="1.5"/>
-    <text class="cap amber" x="493" y="175">端到端评测入口</text>
-    <text class="head" x="460" y="202">评测运行器 → 评测宿主</text>
-    <text class="body dim" x="460" y="225">提供任务要求、实验工具和独立进程</text>
-    <path class="line" d="M223 240v34"/>
-    <path class="eval" d="M637 240v34"/>
-  </g>
+  <text class="section blueText" x="22" y="76">ENTRY POINTS</text>
+  <path class="rule" d="M24 91H140M24 124H140M24 157H140M140 91V157"/>
+  <text class="label" x="24" y="111">SDK</text>
+  <text class="label" x="24" y="145">CLI</text>
+  <text class="label" x="24" y="178">Research host</text>
+  <path class="rule" d="M24 190H140V157"/>
+  <path class="flow" d="M140 124H202"/>
+  <circle cx="140" cy="124" r="3" fill="#3c5290"/>
 
-  <g>
-    <rect x="30" y="274" width="800" height="181" rx="12" fill="#eaf1fc" stroke="#9bb6dc"/>
-    <rect x="31" y="275" width="798" height="179" rx="11" fill="url(#grid)"/>
-    <text class="head blue" x="47" y="307">科研 Agent Harness</text>
-    <text class="mono blue" x="646" y="305">@ah/agent + core</text>
-    <rect x="47" y="322" width="225" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="314" y="322" width="230" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="586" y="322" width="227" height="75" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <text class="head" x="60" y="350">会话与模型</text>
-    <text class="body dim" x="60" y="376">组装上下文，提出行动</text>
-    <text class="head" x="327" y="350">工具与权限</text>
-    <text class="body dim" x="327" y="376">宿主执行并返回回执</text>
-    <text class="head" x="599" y="350">证据与交付</text>
-    <text class="body dim" x="599" y="376">关联材料版本与报告</text>
-    <path class="line" d="M273 359h39"/>
-    <path class="line" d="M545 359h39"/>
-    <path class="line" d="M699 397v20H160v-18"/>
-    <rect x="322" y="405" width="216" height="25" rx="6" fill="#eaf1fc"/>
-    <text class="small blue" text-anchor="middle" x="430" y="422">回执与进展进入下一轮</text>
-    <text class="small blue" x="47" y="444">宿主按任务要求核对来源、回执和报告</text>
-  </g>
+  <path fill="#eef2fb" d="M202 68h190v123H202z"/>
+  <path d="M202 68V191" stroke="#3c5290" stroke-width="3"/>
+  <text class="head" x="217" y="95">Runtime</text>
+  <text class="detail" x="217" y="126">Planning · Context</text>
+  <text class="detail" x="217" y="155">Session · Model</text>
 
-  <g>
-    <path class="memory" d="M131 455v31"/>
-    <path class="memory" d="M314 487v-30"/>
-    <text class="small teal" x="143" y="477">提议保留</text>
-    <text class="small teal" x="326" y="477">提供可用记忆</text>
-    <path class="eval" d="M698 455v31"/>
-    <rect x="30" y="488" width="387" height="88" rx="11" fill="#e8f5f1" stroke="#95c8be"/>
-    <rect x="443" y="488" width="387" height="88" rx="11" fill="#fff2e2" stroke="#e3c9ac"/>
-    <text class="head teal" x="47" y="520">System B · 长期记忆</text>
-    <text class="body dim" x="47" y="547">核对并保存记忆、来源和依赖关系</text>
-    <text class="head amber" x="460" y="520">评测中的独立评分</text>
-    <text class="body dim" x="460" y="547">用提交的报告、执行记录和输入复算</text>
-  </g>
+  <path class="flow" d="M392 118H501"/>
+  <path class="flow" d="M501 151H392"/>
+  <text class="detail blueText" x="446" y="108" text-anchor="middle">Actions</text>
+  <text class="detail blueText" x="446" y="173" text-anchor="middle">Results</text>
 
-  <g>
-    <text class="cap blue" x="30" y="610">实测 · 更正两条标签后</text>
-    <path d="M216 604H830" stroke="#c7d4e3"/>
-    <rect x="30" y="627" width="244" height="108" rx="10" fill="#edf2f9"/>
-    <rect x="308" y="627" width="244" height="108" rx="10" fill="#fff2e2"/>
-    <rect x="586" y="627" width="244" height="108" rx="10" fill="#e8f5f1"/>
-    <path class="line" d="M275 680h31"/>
-    <path class="line" d="M553 680h31"/>
-    <text class="head" x="45" y="660">先推荐 alpha</text>
-    <text class="mono dim" x="45" y="688">alpha 6/8 · beta 4/8</text>
-    <text class="body dim" x="45" y="713">只给已确认标签的样本计分</text>
-    <text class="head amber" x="323" y="660">更正两条样本的标签</text>
-    <text class="body dim" x="323" y="688">暂停使用依赖旧表的记忆</text>
-    <text class="body dim" x="323" y="713">重新按评分规则计算</text>
-    <text class="head teal" x="601" y="660">独立进程确认推荐 beta</text>
-    <text class="mono dim" x="601" y="688">alpha 4/8 · beta 6/8</text>
-    <text class="body dim" x="601" y="713">撤回旧推荐，保留历史记录</text>
-  </g>
+  <path fill="#edf1fa" d="M501 68h251v123H501z"/>
+  <path d="M501 68V191" stroke="#3c5290" stroke-width="3"/>
+  <text class="head" x="516" y="95">Research execution</text>
+  <text class="detail" x="516" y="126">Tools · MCP · Skills</text>
+  <text class="detail" x="516" y="155">Evidence · Delivery</text>
+
+  <path class="memory" d="M281 229V191"/>
+  <text class="detail tealText" x="290" y="216">Governed context</text>
+  <path class="memory" d="M614 191V229"/>
+  <text class="detail tealText" x="623" y="216">Authorized inputs</text>
+
+  <path fill="#edf7f5" d="M202 229h550v64H202z"/>
+  <path d="M202 229V293" stroke="#08716c" stroke-width="3"/>
+  <text class="head tealText" x="217" y="256">RSH Provenance</text>
+  <text class="detail tealText" x="217" y="280">Governed memory · Source lineage · Revalidation</text>
+
+  <path d="M182 305H772M182 331H772" class="rule"/>
+  <path d="M202 316h13m-6.5-5v10M202 344h13m-10-4h7m-7 8h7" fill="none" stroke="#3c5290" stroke-width="1.4" stroke-linecap="round"/>
+  <text class="label blueText" x="226" y="322">Permissions &amp; isolation</text>
+  <text class="label blueText" x="226" y="350">Trace &amp; audit</text>
+
+  <rect x="802" y="68" width="136" height="125" rx="5" fill="#fffaf0" stroke="#b28750" stroke-width="1.2"/>
+  <text class="section amberText" x="815" y="91">INDEPENDENT</text>
+  <text class="head" x="815" y="116">Benchmark</text>
+  <text class="detail amberText" x="815" y="146">Reference runs</text>
+  <text class="detail amberText" x="815" y="174">Strict scoring</text>
+  <path class="grade" d="M752 152H802"/>
 </svg>

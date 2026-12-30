@@ -10,4 +10,4 @@
 node evaluations/paired-ld/recompute.mjs --verify
 ```
 
-结果衡量单模型在这 18 个已见任务上的两套组合。两组同时改变执行控制和记忆后端，无法隔离 System B 的单独贡献或推断未见任务表现。
+结果衡量单模型在这 18 个已见任务上的两套组合。两组同时改变执行控制和记忆后端，无法隔离 RSH Provenance 的单独贡献或推断未见任务表现。

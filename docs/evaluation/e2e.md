@@ -2,7 +2,7 @@
 
 [评测入口](README.md) · [实测结果](paired-18.md)
 
-Baseline Agent 采用基础循环与直接记忆，归档编号为 L。RSH Agent 采用科研执行框架与默认 System B 记忆治理，归档编号为 D。
+Baseline Agent 采用基础循环与直接记忆，归档编号为 L。RSH Agent 采用科研执行框架与默认 RSH Provenance 记忆治理，归档编号为 D。
 
 ## 两组共用条件
 
@@ -25,7 +25,7 @@ Baseline Agent 采用基础循环与直接记忆，归档编号为 L。RSH Agent
 
 D 使用 SDK 会话、阶段执行控制、证据提交、交付合同检查及受限纠偏。宿主按调用节点和调用 ID 追踪提交回执。交付检查可区分报告、程序执行回执和当前输入版本，失败后在阶段剩余预算内请求修正。两组运行相同评分器，D 在运行时只能看到公开合同和根据当前证据生成的反馈。 [SDK 调用与回执](../../evaluations/e2e/worker.mjs) · [科研合同检查](../../packages/agent/src/tasks/research-contract.ts)
 
-D 的记忆提议触发同一账本内的独立模型提取。System B 校验并治理候选，按来源更新与读取权限选择可用记忆，按查询与预算投影正文及引用。默认版本对来源变更执行重检或失效。配对使用 P5 默认选项，`coverage`、自适应执行、版本化上下文投影和额外记忆策略均未启用。 [System B 评测装配](../../evaluations/e2e/memory.mjs) · [P5 默认选项](../../evaluations/e2e/research-options.mjs) · [治理源码](../../packages/memory/src/system-b/governance.ts)
+D 的记忆提议触发同一账本内的独立模型提取。RSH Provenance 校验并治理候选，按来源更新与读取权限选择可用记忆，按查询与预算投影正文及引用。默认版本对来源变更执行重检或失效。配对使用 P5 默认选项，`coverage`、自适应执行、版本化上下文投影和额外记忆策略均未启用。 [RSH Provenance 评测装配](../../evaluations/e2e/memory.mjs) · [P5 默认选项](../../evaluations/e2e/research-options.mjs) · [治理源码](../../packages/memory/src/system-b/governance.ts)
 
 ## 核对接线与评分
 

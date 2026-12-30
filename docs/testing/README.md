@@ -19,7 +19,7 @@ corepack pnpm check
 | 工作区和交互 | [权限](../../tests/agent/permission-modes.test.mjs) · [MCP](../../tests/agent/mcp.test.mjs) | 拒绝、取消、断连 |
 | 本地科研演示 | [CLI](../../tests/cli/research-cli.test.mjs) · [读取器](../../tests/unit/research-reader.test.mjs) | 版本冲突、不可比报告、范围约束 |
 | 证据与交付 | [证据](../../tests/agent/research-evidence.test.mjs) · [科研契约](../../tests/agent/research-contract.test.mjs) · [跨进程续审](../../tests/agent/e2e-research-continuity.test.mjs) | 同名换版、旧执行回执、提前结束 |
-| System B | [会话提取](../../tests/agent/system-b.test.mjs) · [演化](../../tests/local-memory/system-b-evolution.test.mjs) · [片段重核](../../tests/local-memory/system-b-recheck-fragment.test.mjs) | 授权过程中换源、失效、恢复与范围隔离 |
+| RSH Provenance | [会话提取](../../tests/agent/system-b.test.mjs) · [演化](../../tests/local-memory/system-b-evolution.test.mjs) · [片段重核](../../tests/local-memory/system-b-recheck-fragment.test.mjs) | 授权过程中换源、失效、恢复与范围隔离 |
 | 容器与评分 | [实验沙箱](../../tests/agent/e2e-lab.test.mjs) · [评分任务](../../tests/agent/e2e-tasks.test.mjs) | 程序未执行、交付伪造、超时隔离 |
 
 改动交付契约和换版逻辑时可定向执行以下测试。

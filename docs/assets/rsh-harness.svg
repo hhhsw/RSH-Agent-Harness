@@ -1,97 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="814" viewBox="0 0 860 814" role="img" aria-labelledby="title desc">
-  <title id="title">科研 Agent Harness 的执行、纠偏与验收</title>
-  <desc id="desc">宿主给出任务和交付要求，模型调用工具，宿主记录工具回执和材料版本，再核对报告。一次实测中，更正两条样本的标签后，Agent 按规则重算新旧分数，撤回对 alpha 的推荐。独立进程确认推荐 beta，外部评分器复算后判定通过。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="374" viewBox="0 0 960 374" role="img" aria-labelledby="title desc">
+  <title id="title">RSH Harness</title>
+  <desc id="desc">Tool results return to the next model turn. Trusted receipts link actual actions with source and artifact versions, which are checked against current inputs. Public contract inspection can accept delivery or trigger a bounded correction. Unresolved tasks retain a partial or blocked outcome.</desc>
   <defs>
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
-    <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="t" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#067064" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="a" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#a04824" d="M0 0L8 4 0 8Z"/></marker>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#3c5290" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#08716c" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#996019" d="M0 0 6 3 0 6z"/></marker>
   </defs>
   <style>
-    text{font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#182941}
-    .title{font-size:37px;font-weight:740;letter-spacing:-.6px}
-    .tag,.cap,.mono,.small{font-size:16px}
-    .tag,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-    .tag,.cap{font-weight:700;letter-spacing:.3px}
-    .head{font-size:21px;font-weight:710}
-    .body{font-size:17px}
-    .dim{fill:#485a71}.blue{fill:#244a95}.teal{fill:#06695c}.amber{fill:#93411e}
-    .line{fill:none;stroke:#3157a6;stroke-width:2;stroke-linejoin:round;marker-end:url(#b)}
-    .accept{fill:none;stroke:#067064;stroke-width:2;stroke-linejoin:round;marker-end:url(#t)}
-    .eval{fill:none;stroke:#a04824;stroke-width:2;stroke-linejoin:round;stroke-dasharray:5 4;marker-end:url(#a)}
+    text{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;fill:#142641}
+    .section{font-size:14px;font-weight:720;letter-spacing:1.25px}
+    .head{font-size:20px;font-weight:700;letter-spacing:-.3px}
+    .label{font-size:16px;font-weight:610}
+    .detail{font-size:15px;fill:#415572}
+    .blueText{fill:#334a86}.tealText{fill:#08635f}.amberText{fill:#85500b}
+    .rule{fill:none;stroke:#b5c3d5;stroke-width:1.2}
+    .flow,.evidence,.repair{fill:none;stroke-width:1.65;stroke-linejoin:round}
+    .flow{stroke:#3c5290;marker-end:url(#blue)}
+    .evidence{stroke:#08716c;marker-end:url(#teal)}
+    .repair{stroke:#996019;marker-end:url(#amber)}
   </style>
-  <rect width="858" height="812" x="1" y="1" rx="22" fill="#f7f9fc" stroke="#c7d4e3" stroke-width="2"/>
-  <path d="M24 119H836" stroke="#c7d4e3"/>
-  <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
-  <text class="tag blue" x="60" y="36">RSH / HARNESS</text>
-  <text class="title" x="29" y="78">从工具行动到可核查交付</text>
-  <text class="body dim" x="30" y="105">宿主按任务要求和工具回执验收，评测另行核查结果。</text>
+  <rect width="960" height="374" fill="#fff"/>
 
-  <g>
-    <rect x="30" y="143" width="800" height="85" rx="11" fill="#eaf1fc" stroke="#9bb6dc"/>
-    <path d="M55 161h13l6 6v17H55zM68 161v6h6M59 172h11m-11 5h11" fill="none" stroke="#3157a6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="head blue" x="85" y="180">任务与交付要求</text>
-    <text class="mono blue" x="614" y="178">ResearchTaskContract</text>
-    <text class="body dim" x="47" y="207">宿主定义目标、必要来源、报告字段、工具与预算，可要求程序实跑。</text>
-    <path class="line" d="M816 228v220h-41v19"/>
-  </g>
+  <path class="flow" d="M289 102V48H92V102"/>
+  <rect x="131" y="33" width="118" height="28" rx="3" fill="#eef2fb"/>
+  <text class="section blueText" x="190" y="52" text-anchor="middle">EXECUTION</text>
+  <text class="detail blueText" x="189" y="79" text-anchor="middle">Tool results</text>
 
-  <g>
-    <rect x="30" y="256" width="765" height="190" rx="11" fill="#edf3fc" stroke="#b6c9e6"/>
-    <rect x="31" y="257" width="763" height="188" rx="10" fill="url(#grid)"/>
-    <path class="line" d="M155 228v50"/>
-    <rect x="47" y="280" width="211" height="90" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="296" y="280" width="214" height="90" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="548" y="280" width="230" height="90" rx="8" fill="#fff" stroke="#b6c9e6"/>
-    <text class="head" x="61" y="306">模型提出行动</text>
-    <text class="body dim" x="61" y="333">读材料、按需运行</text>
-    <text class="body dim" x="61" y="355">起草报告</text>
-    <text class="head" x="310" y="306">工具提交结果</text>
-    <text class="body dim" x="310" y="333">宿主校验权限</text>
-    <text class="body dim" x="310" y="355">SDK 关联调用与回执</text>
-    <text class="head" x="562" y="306">记录证据版本</text>
-    <text class="body dim" x="562" y="333">路径、修订号与摘要</text>
-    <text class="body dim" x="562" y="355">运行程序时记录输入和输出</text>
-    <path class="line" d="M259 324h35"/>
-    <path class="line" d="M511 324h35"/>
-    <path class="line" d="M662 370v23H153v-21"/>
-    <rect x="264" y="381" width="289" height="25" rx="6" fill="#edf3fc"/>
-    <text class="small blue" text-anchor="middle" x="409" y="399">工具返回后检查进展</text>
-    <text class="body dim" x="47" y="429">停滞时建议换路径，预算收紧时优先处理缺项。</text>
-  </g>
+  <rect x="22" y="102" width="140" height="105" rx="5" fill="#edf1fa" stroke="#8799bd" stroke-width="1.25"/>
+  <text class="head" x="92" y="132" text-anchor="middle">Agent turn</text>
+  <path class="rule" d="M36 147H148"/>
+  <text class="detail" x="92" y="171" text-anchor="middle">Plan · Model</text>
+  <text class="detail" x="92" y="193" text-anchor="middle">Session state</text>
 
-  <g>
-    <path class="line" d="M663 446v20"/>
-    <rect x="30" y="468" width="800" height="88" rx="11" fill="#fff" stroke="#9bb6dc"/>
-    <rect x="30" y="468" width="7" height="88" rx="3.5" fill="#3157a6"/>
-    <text class="head" x="47" y="498">模型提交报告后，宿主验收</text>
-    <text class="mono blue" x="614" y="496">inspectResearchTask</text>
-    <text class="body dim" x="47" y="528">核对报告、声明和当前材料的读取回执。</text>
-    <path class="accept" d="M164 556v17"/>
-    <path class="line" d="M438 556v17"/>
-    <path class="eval" d="M701 556v17"/>
-    <rect x="30" y="575" width="244" height="45" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
-    <rect x="293" y="575" width="274" height="45" rx="10" fill="#eaf1fc" stroke="#b6c9e6"/>
-    <rect x="586" y="575" width="244" height="45" rx="10" fill="#fff2e2" stroke="#e3c9ac"/>
-    <text class="cap teal" text-anchor="middle" x="152" y="603">满足要求，可交付</text>
-    <text class="cap blue" text-anchor="middle" x="430" y="603">预算内反馈一次</text>
-    <text class="cap amber" text-anchor="middle" x="708" y="603">未满足要求，保留状态</text>
-    <path class="line" d="M430 620v12H17V319h28"/>
-  </g>
+  <path class="flow" d="M162 173H206"/>
+  <rect x="206" y="102" width="166" height="105" rx="5" fill="#edf1fa" stroke="#8799bd" stroke-width="1.25"/>
+  <text class="head" x="289" y="132" text-anchor="middle">Tool execution</text>
+  <path class="rule" d="M220 147H358"/>
+  <text class="detail" x="289" y="171" text-anchor="middle">Permission check</text>
+  <text class="detail" x="289" y="193" text-anchor="middle">Read · Write · Run</text>
 
-  <g>
-    <text class="cap blue" x="30" y="654">实测 · 更正两条标签后</text>
-    <path d="M216 648H830" stroke="#c7d4e3"/>
-    <rect x="30" y="671" width="483" height="116" rx="10" fill="#edf2f9"/>
-    <rect x="537" y="671" width="293" height="116" rx="10" fill="#fff2e2"/>
-    <text class="head" x="47" y="700">按评分规则重算新旧结果</text>
-    <text class="mono dim" x="47" y="728">scores.csv · scores-baseline.csv</text>
-    <text class="mono dim" x="47" y="753">policy.json · revision.txt</text>
-    <text class="body teal" x="47" y="778">撤回 alpha，独立进程确认推荐 beta</text>
-    <path class="eval" d="M514 727h21"/>
-    <text class="head amber" x="553" y="700">外部评分器</text>
-    <text class="body dim" x="553" y="728">根据原始材料独立复算</text>
-    <text class="body dim" x="553" y="753">核对新推荐与撤回记录</text>
-    <text class="cap teal" x="553" y="778">本次严格通过</text>
-  </g>
+  <path class="evidence" d="M372 173H416"/>
+  <rect x="416" y="102" width="182" height="105" rx="5" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
+  <text class="head tealText" x="507" y="132" text-anchor="middle">Evidence record</text>
+  <path d="M430 147H584" stroke="#a3c8c3" stroke-width="1.2"/>
+  <text class="detail tealText" x="507" y="171" text-anchor="middle">Versioned receipts</text>
+  <text class="detail tealText" x="507" y="193" text-anchor="middle">Sources · Artifacts</text>
+
+  <path class="evidence" d="M598 173H642"/>
+  <rect x="642" y="102" width="170" height="105" rx="5" fill="#f2f3fa" stroke="#8799bd" stroke-width="1.25"/>
+  <text class="head" x="727" y="132" text-anchor="middle">Contract check</text>
+  <path class="rule" d="M656 147H798"/>
+  <text class="detail" x="727" y="171" text-anchor="middle">Delivery · Citations</text>
+  <text class="detail" x="727" y="193" text-anchor="middle">Run bindings</text>
+
+  <path class="flow" d="M52 102V21H727V102"/>
+  <rect x="407" y="9" width="145" height="26" rx="3" fill="#fff"/>
+  <text class="detail blueText" x="479" y="27" text-anchor="middle">Candidate delivery</text>
+
+  <path class="flow" d="M812 125H849"/>
+  <text class="label blueText" x="858" y="131">Accepted</text>
+  <path class="repair" d="M812 190H849"/>
+  <text class="label amberText" x="858" y="182">Partial or</text>
+  <text class="label amberText" x="858" y="207">blocked</text>
+
+  <path class="evidence" d="M454 207V275H566V207"/>
+  <circle cx="454" cy="232" r="3" fill="#08716c"/>
+  <path class="evidence" d="M365 232H454"/>
+  <text class="detail tealText" x="352" y="237" text-anchor="end">Source change</text>
+  <rect x="459" y="244" width="102" height="25" rx="3" fill="#edf7f5"/>
+  <text class="section tealText" x="510" y="261" text-anchor="middle">VERSIONING</text>
+  <text class="detail tealText" x="510" y="295" text-anchor="middle">Recheck current dependencies</text>
+
+  <path class="repair" d="M753 207V322H92V207"/>
+  <text class="detail amberText" x="742" y="292" text-anchor="end">If budget allows</text>
+  <rect x="314" y="308" width="215" height="28" rx="3" fill="#fff5e5"/>
+  <text class="section amberText" x="421" y="327" text-anchor="middle">BOUNDED CORRECTION</text>
+  <text class="detail amberText" x="421" y="350" text-anchor="middle">Contract feedback · Reread, rerun or revise</text>
 </svg>

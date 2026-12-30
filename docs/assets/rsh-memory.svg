@@ -1,89 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="790" viewBox="0 0 860 790" role="img" aria-labelledby="title desc">
-  <title id="title">System B 的跨会话记忆治理</title>
-  <desc id="desc">Agent 提出要保留的内容，宿主核准范围和来源，System B 核对并保存条目。一次实测中，更正两条样本的标签后，两条依赖旧分数表的记忆暂停使用，其中一条记录的计分规则仍有效。Agent 重读规则和更新后的分数表，撤回对 alpha 的推荐，独立进程确认推荐 beta。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="393" viewBox="0 0 960 393" role="img" aria-labelledby="title desc">
+  <title id="title">RSH Provenance</title>
+  <desc id="desc">Host authorization binds extraction to a purpose, scope and source versions. A read-only extraction produces candidates for governance. Committed records link entries to sources and dependencies. Source changes trigger revalidation and propagate to dependent entries. Only eligible records can reach subsequent requests after filtering, ranking and budgeting. Pending review and retired records are withheld.</desc>
   <defs>
-    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5H20M.5 0V20" fill="none" stroke="#dce6ef" stroke-width="1" opacity=".65"/></pattern>
-    <marker id="b" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#3157a6" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="t" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#067064" d="M0 0L8 4 0 8Z"/></marker>
-    <marker id="a" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto"><path fill="#a04824" d="M0 0L8 4 0 8Z"/></marker>
+    <marker id="blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#3c5290" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="teal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#08716c" d="M0 0 6 3 0 6z"/></marker>
+    <marker id="amber" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" viewBox="0 0 6 6"><path fill="#996019" d="M0 0 6 3 0 6z"/></marker>
   </defs>
   <style>
-    text{font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#182941}
-    .title{font-size:37px;font-weight:740;letter-spacing:-.6px}
-    .tag,.cap,.mono,.small{font-size:16px}
-    .tag,.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-    .tag,.cap{font-weight:700;letter-spacing:.3px}
-    .head{font-size:21px;font-weight:710}
-    .body{font-size:17px}
-    .dim{fill:#485a71}.blue{fill:#244a95}.teal{fill:#06695c}.amber{fill:#93411e}
-    .line{fill:none;stroke:#3157a6;stroke-width:2;stroke-linejoin:round;marker-end:url(#b)}
-    .memory{fill:none;stroke:#067064;stroke-width:2;stroke-linejoin:round;marker-end:url(#t)}
-    .recheck{fill:none;stroke:#a04824;stroke-width:2;stroke-linejoin:round;stroke-dasharray:5 4;marker-end:url(#a)}
+    text{font-family:Inter,"IBM Plex Sans",system-ui,sans-serif;fill:#142641}
+    .section{font-size:14px;font-weight:720;letter-spacing:1.25px}
+    .head{font-size:20px;font-weight:700;letter-spacing:-.3px}
+    .label{font-size:16px;font-weight:610}
+    .detail{font-size:15px;fill:#415572}
+    .blueText{fill:#334a86}.tealText{fill:#08635f}.amberText{fill:#85500b}
+    .rule{fill:none;stroke:#b5c3d5;stroke-width:1.2}
+    .flow,.active,.change{fill:none;stroke-width:1.65;stroke-linejoin:round}
+    .flow{stroke:#3c5290;marker-end:url(#blue)}
+    .active{stroke:#08716c;marker-end:url(#teal)}
+    .change{stroke:#996019;marker-end:url(#amber)}
   </style>
-  <rect width="858" height="788" x="1" y="1" rx="22" fill="#f7f9fc" stroke="#c7d4e3" stroke-width="2"/>
-  <path d="M24 119H836" stroke="#c7d4e3"/>
-  <rect x="30" y="27" width="20" height="5" rx="2.5" fill="#3157a6"/>
-  <text class="tag blue" x="60" y="36">RSH / SYSTEM B</text>
-  <text class="title" x="29" y="78">跨会话记忆怎样保存和复核</text>
-  <text class="body dim" x="30" y="105">保存时记录来源，跨会话使用前再次核对。</text>
+  <rect width="960" height="393" fill="#fff"/>
+  <text class="section blueText" x="22" y="29">ADMISSION</text>
+  <path class="rule" d="M125 24H938"/>
+  <path fill="#f1f4fa" d="M22 47h160v90H22zM212 47h170v90H212zM412 47h170v90H412z"/>
+  <path d="M22 47V137M212 47V137M412 47V137" stroke="#3c5290" stroke-width="3"/>
+  <text class="head" x="35" y="74">Authorization</text>
+  <text class="detail" x="35" y="101">Purpose · Scope</text>
+  <text class="detail" x="35" y="122">Source versions</text>
+  <path class="flow" d="M182 93H212"/>
+  <text class="head" x="225" y="74">Extraction</text>
+  <text class="detail" x="225" y="101">Read-only candidates</text>
+  <text class="detail" x="225" y="122">Source references</text>
+  <path class="flow" d="M382 93H412"/>
+  <text class="head" x="425" y="74">Governance</text>
+  <text class="detail" x="425" y="101">Validate · Redact</text>
+  <text class="detail" x="425" y="122">Deduplicate · Resolve</text>
+  <path class="active" d="M582 93H669"/>
+  <text class="detail tealText" x="625" y="82" text-anchor="middle">Commit</text>
 
-  <g>
-    <rect x="30" y="143" width="237" height="100" rx="10" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="307" y="143" width="246" height="100" rx="10" fill="#fff" stroke="#b6c9e6"/>
-    <rect x="593" y="143" width="237" height="100" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
-    <text class="head" x="45" y="172">主 Agent 提议</text>
-    <text class="body dim" x="45" y="199">选择值得保留的内容</text>
-    <text class="body dim" x="45" y="222">宿主限定范围、来源版本</text>
-    <text class="head" x="322" y="172">只读提取</text>
-    <text class="body dim" x="322" y="199">提供正文和出处</text>
-    <text class="body dim" x="322" y="222">宿主核对范围和出处</text>
-    <text class="head teal" x="608" y="172">System B 审核</text>
-    <text class="body dim" x="608" y="199">脱敏、查重、查冲突</text>
-    <text class="body dim" x="608" y="222">保存、待审或拒绝</text>
-    <path class="line" d="M268 193h37"/>
-    <path class="memory" d="M554 193h37"/>
-    <path class="memory" d="M711 243v18"/>
-    <rect x="30" y="263" width="800" height="55" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
-    <text class="cap teal" x="46" y="297">保存条目</text>
-    <text class="body dim" x="134" y="297">记录来源版本、依赖关系和操作回执，供后续核对。</text>
-  </g>
+  <rect x="669" y="47" width="269" height="111" rx="5" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
+  <text class="head tealText" x="683" y="75">Scoped store</text>
+  <path d="M683 86H924M683 122H924" stroke="#a3c8c3" stroke-width="1.2"/>
+  <text class="detail tealText" x="683" y="110">Entries · Source versions · Links</text>
+  <text class="detail tealText" x="683" y="145">Markdown · SQLite · Audit log</text>
 
-  <g>
-    <text class="cap blue" x="30" y="353">实测 · 更正两条标签后</text>
-    <path d="M216 347H830" stroke="#c7d4e3"/>
-    <rect x="30" y="371" width="800" height="217" rx="12" fill="#edf3fc" stroke="#b6c9e6"/>
-    <rect x="31" y="372" width="798" height="215" rx="11" fill="url(#grid)"/>
+  <path class="change" d="M425 137V163H456"/>
+  <text class="detail amberText" x="465" y="168">Hold · Reject · Duplicate</text>
 
-    <rect x="47" y="388" width="240" height="72" rx="9" fill="#fff2e2" stroke="#e3c9ac"/>
-    <rect x="47" y="482" width="240" height="72" rx="9" fill="#e8f5f1" stroke="#95c8be"/>
-    <text class="mono amber" x="63" y="415">scores.csv</text>
-    <text class="body dim" x="63" y="440">更正两条样本的标签</text>
-    <text class="mono teal" x="63" y="509">policy.json</text>
-    <text class="body dim" x="63" y="534">定义哪些样本可计分</text>
+  <text class="section amberText" x="22" y="196">REVALIDATION</text>
+  <path d="M160 191H938" stroke="#d8bf9d" stroke-width="1.2"/>
+  <rect x="22" y="210" width="160" height="63" rx="4" fill="#fff6e8"/>
+  <text class="label amberText" x="35" y="235">Source change</text>
+  <text class="detail amberText" x="35" y="257">Host-supplied</text>
+  <path class="change" d="M182 240H212"/>
+  <text class="label" x="225" y="235">Recheck bindings</text>
+  <text class="detail" x="225" y="257">Source or fragment</text>
+  <path class="change" d="M378 240H412"/>
+  <text class="label" x="425" y="235">Propagate impact</text>
+  <text class="detail" x="425" y="257">Dependent entries</text>
+  <path class="change" d="M581 240H727V158"/>
+  <path class="active" d="M879 158V210"/>
+  <path class="change" d="M900 158V177H949V258H938"/>
+  <path fill="#edf7f5" d="M747 210H938V240H747z"/>
+  <path fill="#fff6e8" d="M747 243H938V273H747z"/>
+  <text class="label tealText" x="757" y="231">Active</text>
+  <text class="label amberText" x="757" y="264">Needs review / retired</text>
 
-    <path class="recheck" d="M288 425h24v27h27"/>
-    <path class="memory" d="M288 518h24v-27h27"/>
-    <rect x="341" y="419" width="213" height="105" rx="10" fill="#fff" stroke="#b6c9e6"/>
-    <text class="small blue" x="357" y="447">同时依赖两份来源</text>
-    <text class="head" x="357" y="477">已保存的计分规则</text>
-    <text class="body dim" x="357" y="503">按标签已确认的样本计分</text>
-
-    <path class="recheck" d="M555 471h37"/>
-    <rect x="594" y="419" width="219" height="105" rx="10" fill="#fff2e2" stroke="#e3c9ac"/>
-    <text class="mono amber" x="610" y="447">refreshEvidence</text>
-    <text class="head amber" x="610" y="477">待复核，暂不使用</text>
-    <text class="body dim" x="610" y="503">整条记忆暂停使用</text>
-    <text class="small dim" x="341" y="553">独立来源经核实后可以保留。</text>
-    <text class="small dim" x="341" y="576">条目失效时，依赖它的记忆也要复核。</text>
-  </g>
-
-  <g>
-    <path class="memory" d="M430 588v15"/>
-    <rect x="30" y="605" width="800" height="56" rx="10" fill="#e8f5f1" stroke="#95c8be"/>
-    <text class="cap teal" x="46" y="640">跨会话请求</text>
-    <text class="body dim" x="152" y="640">核对权限、版本和状态后，按相关性和预算选取记忆。</text>
-    <rect x="30" y="677" width="800" height="87" rx="10" fill="#edf2f9"/>
-    <text class="body" x="46" y="706">续审时召回两条记忆。分数表更正后，两条都暂停使用。</text>
-    <text class="body teal" x="46" y="735">Agent 重新读取评分规则和分数表，独立进程确认推荐 beta。</text>
-  </g>
+  <text class="section tealText" x="22" y="306">PROJECTION</text>
+  <path d="M142 301H938" stroke="#abc8c4" stroke-width="1.2"/>
+  <path class="active" d="M747 225H737V348H628"/>
+  <path class="active" d="M438 348H318"/>
+  <rect x="438" y="329" width="190" height="38" rx="4" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
+  <text class="label tealText" x="533" y="354" text-anchor="middle">Filter · Rank · Budget</text>
+  <rect x="133" y="329" width="185" height="38" rx="4" fill="#edf7f5" stroke="#75a8a2" stroke-width="1.25"/>
+  <text class="label tealText" x="225" y="354" text-anchor="middle">Next model request</text>
+  <text class="detail tealText" x="378" y="337" text-anchor="middle">Inject</text>
+  <text class="detail amberText" x="842" y="291" text-anchor="middle">Withheld from context</text>
 </svg>
